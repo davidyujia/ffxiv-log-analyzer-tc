@@ -1,0 +1,14 @@
+# FFXIV 原始戰鬥紀錄與產出的個人報告（含玩家名稱、伺服器與聊天紀錄）
+*.log
+reports/
+*_report.html
+ffxiv_*.html
+
+# OS & 編輯器暫存檔
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
+*.tmp
