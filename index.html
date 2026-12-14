@@ -1087,6 +1087,7 @@
     let curIsPvp = false;
     let currentDuty = null;
     let curDuty = null;
+    let prevEvTs = 0;
 
     const flushEncounter = (forcedOutcome) => {
       if (!curEvents.length || !curHasDmg) {
@@ -1116,6 +1117,25 @@
     for (let i = 0; i < events.length; i++) {
       const ev = events[i];
 
+      // Clear stale duty / PvP state across large time gaps (> 15 min, e.g. ring-buffer skip or logout)
+      if (prevEvTs > 0 && (ev.ts - prevEvTs) > 900) {
+        if (curHasDmg) flushEncounter();
+        currentDuty = null;
+        curDuty = null;
+        inPvpZone = false;
+        curIsPvp = false;
+      }
+      prevEvTs = ev.ts;
+
+      // Returning to / leaving sanctuary (rested area) means we are outside any instance
+      if (ev.code === 0x0039 && /(?:進入|離開)了休息區/.test(ev.text)) {
+        if (curHasDmg) flushEncounter();
+        currentDuty = null;
+        curDuty = null;
+        inPvpZone = false;
+        curIsPvp = false;
+      }
+
       // System boundaries
       if (ev.type === 'sys') {
         if (ev.sysKind === 'duty_start') {
@@ -1129,14 +1149,14 @@
         }
         if (ev.sysKind === 'duty_end') {
           curEvents.push(ev);
-          const endedDuty = curDuty || ev.dutyName;
-          if (!curDuty && ev.dutyName) curDuty = ev.dutyName;
+          const endedDuty = ev.dutyName || curDuty;
+          if (ev.dutyName) curDuty = ev.dutyName;
           if (curHasDmg) {
             const isWipe = deadNow.size >= Math.max(2, Math.floor(activePlayers.size * 0.5));
             flushEncounter(isWipe ? 'wipe' : (curOutcome === 'clear' ? 'clear' : 'pull'));
           }
-          // Backfill preceding encounters if log started mid-duty (missed duty_start)
-          if (endedDuty && !currentDuty) {
+          // Backfill preceding encounters if log started mid-duty (missed duty_start or stale duty)
+          if (endedDuty && currentDuty !== endedDuty) {
             let refTs = ev.ts;
             for (let k = rawEncs.length - 1; k >= 0; k--) {
               const prev = rawEncs[k];
