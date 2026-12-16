@@ -55,7 +55,16 @@
     font-weight: 800; font-size: 16px; color: #fff;
     box-shadow: 0 2px 10px rgba(76, 141, 255, 0.35);
   }
-  .brand h1 { margin: 0; font-size: 17px; font-weight: 700; letter-spacing: 0.3px; }
+  .brand h1 { margin: 0; font-size: 17px; font-weight: 700; letter-spacing: 0.3px; display: flex; align-items: center; gap: 8px; }
+  .ver-badge {
+    font-size: 11px; font-weight: 600; color: #93c5fd;
+    background: rgba(76, 141, 255, 0.16); border: 1px solid rgba(76, 141, 255, 0.35);
+    padding: 1px 7px; border-radius: 999px; font-family: Consolas, monospace;
+  }
+  .landing-footer {
+    margin-top: 14px; text-align: right; font-size: 12px; color: var(--text-3);
+    font-family: Consolas, "Microsoft JhengHei", sans-serif;
+  }
   .brand .sub { font-size: 12px; color: var(--text-2); }
   .header-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
   .btn {
@@ -313,7 +322,7 @@
   <div class="brand">
     <div class="brand-icon">XIV</div>
     <div>
-      <h1>FFXIV 戰鬥紀錄分析器</h1>
+      <h1>FFXIV 戰鬥紀錄分析器 <span class="ver-badge" id="verBadge">v1.1.1</span></h1>
       <div class="sub">FFXIV 繁中原生戰鬥紀錄離線分析 · 支援資料夾自動合併與滅團拆場</div>
     </div>
   </div>
@@ -372,6 +381,7 @@
         <li><strong>24 人團隊副本支援</strong>：系統會自動將「本小隊」與「其他聯盟小隊」的傷害、承傷與死亡紀錄分離顯示，同時保留全團總量統計。</li>
       </ul>
     </div>
+    <div class="landing-footer" id="landingFooterVer">FFXIV Combat Log Analyzer</div>
   </div>
 
   <div id="dashboard" class="hidden">
@@ -727,10 +737,11 @@
     '地星': 'AST', '禮儀之鈴': 'WHM', '朝日小仙女': 'SCH', '夕月小仙女': 'SCH', '熾天使': 'SCH',
     '亞靈巴哈姆特': 'SMN', '亞靈神巴哈姆特': 'SMN', '亞靈不死鳥': 'SMN', '亞靈神鳳凰': 'SMN',
     '日光巴哈姆特': 'SMN', '烈日巴哈姆特': 'SMN',
-    '伊弗利特·紅寶石': 'SMN', '紅晶伊弗利特': 'SMN',
-    '泰坦·黃寶石': 'SMN', '黃晶泰坦': 'SMN',
-    '迦樓羅·綠寶石': 'SMN', '綠晶迦樓羅': 'SMN',
-    '卡邦庫爾': 'SMN', '影分身': 'NIN'
+    '伊弗利特·紅寶石': 'SMN', '紅晶伊弗利特': 'SMN', '伊弗利特-艾基': 'SMN', '伊弗利特之靈': 'SMN',
+    '泰坦·黃寶石': 'SMN', '黃晶泰坦': 'SMN', '泰坦-艾基': 'SMN', '泰坦之靈': 'SMN',
+    '迦樓羅·綠寶石': 'SMN', '綠晶迦樓羅': 'SMN', '迦樓羅-艾基': 'SMN', '迦樓羅之靈': 'SMN',
+    '卡邦庫爾': 'SMN', '紅寶石卡邦庫爾': 'SMN', '黃寶石卡邦庫爾': 'SMN', '綠寶石卡邦庫爾': 'SMN',
+    '影分身': 'NIN'
   };
 
   const SKILL_TO_JOB = new Map();
@@ -821,7 +832,7 @@
   const RE_CLEAR_SYS = /任務完成|已達成目標|攻略成功|攻略完成/;
   const RE_UNSEAL_SYS = /解除封鎖|封鎖已解除|封鎖解除了|任務結束了|攻略結束/;
   const RE_PULL_SYS = /距離戰鬥開始還有|戰鬥開始！|將於\d+秒後封鎖|距.+?被封鎖還有\d+秒|已進入「|開始攻略「|任務開始。/;
-  const RE_PVP_ENTER = /進入了PvP區域|參加了紛爭前線|水晶衝突|烈羽爭鋒|無垢的大地.*可契約/;
+  const RE_PVP_ENTER = /進入了PvP區域|參加了紛爭前線|水晶衝突|烈羽爭鋒|無垢的大地.*可契約|亞拉戈石文|塵封秘岩|昂薩哈凱爾|榮譽野|陣地戰/;
   const RE_PVP_LEAVE = /離開了PvP區域/;
   const RE_DUTY_START = /^(?:「(.+?)」任務開始|開始攻略「(.+?)」)[。！]?$/;
   const RE_DUTY_END = /^(?:「(.+?)」任務結束了|結束了「(.+?)」的攻略)[。！]?$/;
@@ -1210,9 +1221,12 @@
         }
         if (ev.sysKind === 'pull') {
           if (/任務開始。/.test(ev.text) && !RE_PVP_ENTER.test(ev.text)) inPvpZone = false;
-          // Do not split if combat just started within 20s (handles early pull before countdown hits 0)
           const isCountdownZero = /戰鬥開始！/.test(ev.text);
-          if (curHasDmg && (ev.ts - lastCombatTs >= 5) && !(isCountdownZero && (ev.ts - curEvents[0].ts < 25))) {
+          const isArenaSealWarn = /被封鎖還有\d+秒|將於\d+秒後封鎖/.test(ev.text);
+          // Arena seal warning always starts a new Boss encounter (splits off hallway trash even if tank sprinted straight in)
+          if (curHasDmg && isArenaSealWarn && (ev.ts - curEvents[0].ts >= 10)) {
+            flushEncounter();
+          } else if (curHasDmg && (ev.ts - lastCombatTs >= 5) && !(isCountdownZero && (ev.ts - curEvents[0].ts < 25))) {
             flushEncounter();
           }
           curEvents.push(ev);
@@ -1313,11 +1327,11 @@
         if (d > maxD) { maxD = d; boss = name; }
       }
 
-      // Check for Boss NPC dialogue (0x0044) matching the primary boss name
+      // Check for Boss NPC dialogue (0x0044) or single-boss duty; only use duration >= 90s fallback when duty is unknown
       if (!hasBossSignal) {
         if (re.duty && RE_BOSS_DUTY.test(re.duty)) hasBossSignal = true;
         else if (evs.some(e => e.code === 0x0044 && e.text.startsWith(boss))) hasBossSignal = true;
-        else if (duration >= 90) hasBossSignal = true;
+        else if (!re.duty && duration >= 90) hasBossSignal = true;
       }
       const isBoss = !isPvp && hasBossSignal;
 
@@ -1722,6 +1736,12 @@
   };
 
   const $ = id => document.getElementById(id);
+  // 語意化版本 (Semantic Versioning): https://semver.org/lang/zh-TW/
+  // MAJOR.MINOR.PATCH — 主版本(不相容變更).次版本(向下相容新功能).修訂號(向下相容問題修正)
+  const APP_VERSION = '1.1.1';
+  const APP_UPDATED_DATE = '2026-12-16';
+  if ($('verBadge')) $('verBadge').textContent = `v${APP_VERSION}`;
+  if ($('landingFooterVer')) $('landingFooterVer').textContent = `FFXIV Combat Log Analyzer · v${APP_VERSION} (${APP_UPDATED_DATE})`;
 
   function loadBuffers(fileItems) {
     state.rawFileMap.clear();
