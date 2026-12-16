@@ -261,6 +261,7 @@
   .bar-wrap { display: flex; align-items: center; gap: 8px; }
   .bar-track { flex: 1; height: 10px; background: var(--bg-3); border-radius: 5px; overflow: hidden; display: flex; }
   .bar-fill { height: 100%; transition: width 0.3s ease; }
+  .bar-fill-sh { height: 100%; background: #eab308; transition: width 0.3s ease; }
   .bar-fill-oh { height: 100%; background: rgba(34, 197, 94, 0.28); transition: width 0.3s ease; }
   .oh-low { color: #86efac; }
   .oh-mid { color: #fbbf24; }
@@ -322,7 +323,7 @@
   <div class="brand">
     <div class="brand-icon">XIV</div>
     <div>
-      <h1>FFXIV 戰鬥紀錄分析器 <span class="ver-badge" id="verBadge">v1.1.1</span></h1>
+      <h1>FFXIV 戰鬥紀錄分析器 <span class="ver-badge" id="verBadge">v1.2.0</span></h1>
       <div class="sub">FFXIV 繁中原生戰鬥紀錄離線分析 · 支援資料夾自動合併與滅團拆場</div>
     </div>
   </div>
@@ -496,7 +497,7 @@
           <span style="font-size:12px;color:var(--text-2)" id="healSummaryText"></span>
         </div>
         <div style="padding:7px 16px;font-size:12px;color:var(--text-3);background:#121826;border-bottom:1px solid var(--border)">
-          ※ <strong>有效治療 / 過量%(估)</strong> 依「隊友累計承傷缺血量」推算（亮綠＝有效治療、淡綠＝估算過量）。因原生 .log 不含 HoT 跳血、DoT 跳傷與實際最大血量，數值僅供抓明顯空補參考。
+          ※ <strong>有效治療 / 護盾 / 過量%(估)</strong> 依「隊友累計承傷缺血量」與護盾技能倍率推算（<span style="color:#4ade80">亮綠</span>＝有效治療、<span style="color:#eab308">黃色</span>＝護盾量、<span style="color:rgba(74,222,128,0.55)">淡綠</span>＝估算過量）。護盾倍率含鼓舞 180%/暴擊 360%、士氣高揚 160%、均衡診斷 180%/360%、均衡預後 320%、天星交錯 200%、慰藉 100%，數值皆僅供參考。
         </div>
         <div class="table-wrap">
           <table id="healTable">
@@ -507,8 +508,9 @@
                 <th class="num" title="扣除估算過量後的有效 HPS">有效 HPS(估)</th>
                 <th class="num" title="未扣過量的原始總 HPS">原始 HPS</th>
                 <th class="num">總治療量</th>
-                <th class="bar-cell">佔比 (有效/過量)</th>
+                <th class="bar-cell">佔比 (有效/護盾/過量)</th>
                 <th class="num" title="估算過量治療比例">過量%(估)</th>
+                <th class="num" title="依盾補技能倍率估算的護盾總量（滑鼠移至數值可看提前破盾吸收與 0 傷抵銷次數）">護盾量(估)</th>
                 <th class="num">治療次數</th>
                 <th class="num">暴擊%</th>
                 <th class="num">最大治療</th>
@@ -699,7 +701,7 @@
     RPR: { name: '奪魂者', short: '奪魂', role: 'dps', color: '#e11d48', skills: ['切割','增盈切割','地獄切割','暗影之死','靈魂切割','絞決','縊殺','夜遊魂衣','神秘環','虛無收割','交錯收割','團契','暴食','收穫月','旋轉大鐮','噩夢大鐮','死亡之影','靈魂刈割','斷頭台','陰鬱收割','勾魂','靈魂之播種','地獄入境','地獄出境','神秘紋','祭牲','完人'] },
     VPR: { name: '蝰蛇劍士', short: '蝰蛇', role: 'dps', color: '#fb7185', skills: ['壹之牙【咬創】','壹之牙【穿裂】','貳之牙【疾速】','貳之牙【猛襲】','參之牙【側擊】','參之牙【側裂】','參之牙【背擊】','參之牙【背裂】','蛇尾擊','壹之蛇【強碎】','貳之蛇【疾速】','祖靈降臨','祖靈之牙','祖靈大蛇牙','雙牙亂擊','雙牙連擊','蛇行','飛蛇之尾','飛蛇之牙','祖靈之蛇','壹之大牙','貳之大牙','參之大牙'] },
     BRD: { name: '吟遊詩人', short: '詩人', role: 'dps', color: '#eab308', skills: ['強力射擊','爆裂射擊','直線射擊','輝煌箭','失血箭','烈毒咬箭','風蝕箭','毒咬箭','伶牙俐齒','九天連箭','賢者的敘事謠','軍神的讚美歌','放浪神的小步舞曲','戰鬥之聲','光明神的最終樂章','絕峰箭','爆破箭','連珠箭','影噬箭','死亡箭雨','側風誘導箭','完美音調','猛者強擊','紛亂箭','大地神的抒情戀歌','光陰神的禮讚凱歌'] },
-    MCH: { name: '機工士', short: '機工', role: 'dps', color: '#f59e0b', skills: ['分裂彈','獨頭彈','狙擊彈','熱分裂彈','熱獨頭彈','熱狙擊彈','鑽頭','空氣錨','迴轉飛鋸','整備','野火','槍管加熱','超荷','熱衝擊','虹吸彈','彈射','車式浮空炮塔','後式自走人偶','后型自走人偶','散射','霰彈槍','自動弩','毒菌衝擊','火焰噴射器','策動','雙重檢查','將軍','挖掘'] },
+    MCH: { name: '機工士', short: '機工', role: 'dps', color: '#f59e0b', skills: ['分裂彈','獨頭彈','狙擊彈','熱分裂彈','熱獨頭彈','熱狙擊彈','鑽頭','空氣錨','迴轉飛鋸','整備','野火','槍管加熱','超荷','熱衝擊','虹吸彈','彈射','車式浮空炮塔','車型浮游砲塔','後式自走人偶','后型自走人偶','散射','霰彈槍','自動弩','毒菌衝擊','火焰噴射器','策動','雙重檢查','將軍','挖掘'] },
     DNC: { name: '舞者', short: '舞者', role: 'dps', color: '#ec4899', skills: ['瀑瀉','噴泉','逆瀑瀉','墜噴泉','標準舞步','技巧舞步','雙色標準舞步結束','四色技巧舞步結束','小鳥交疊跳','薔薇曲腳步','金冠趾尖轉','綠葉小踢腿','扇舞·序','扇舞·破','扇舞·急','扇舞·終','劍舞','流星舞','進攻之探戈','風車','落刃雨','昇風車','血滴雨','百花爭豔','防守之桑巴','治療之華爾茲','即興表演','拂曉舞','提拉納'] },
     BLM: { name: '黑魔法師', short: '黑魔', role: 'dps', color: '#a855f7', skills: ['火炎','爆炎','熾炎','絕望','冰結','冰封','冰澈','閃雷','暴雷','異言','穢濁','黑魔紋','三連詠唱','星靈移位','火焰','中火焰','大火焰','超火焰','高階中火焰','火光','暴雪','中暴雪','大暴雪','超暴雪','高階中暴雪','冰寒','霜星','耀星','悖論','雷電','中雷電','大雷電','高階中雷電','魔泉','乙太步','魔法護盾','昏沉','核爆','靈極魂','天語','魔罩'] },
     SMN: { name: '召喚師', short: '召喚', role: 'dps', color: '#8b5cf6', skills: ['毀盪','星極脈衝','靈泉之炎','深紅旋風','深紅強襲','大地之怒','螺旋氣流','能量抽取','潰爛爆發','灼熱之光','寶石耀','寶石輝','迸裂','三重災禍','召喚寶石獸','召喚伊弗利特','召喚泰坦','召喚迦樓羅','龍神附體','召喚巴哈姆特','召喚不死鳥','召喚日光巴哈姆特','星極核爆','靈泉之火','死星核爆','蘇生之炎','守護之光'] },
@@ -733,7 +735,7 @@
   }
 
   const PET_TO_JOB = {
-    '英雄的掠影': 'DRK', '後式自走人偶': 'MCH', '后型自走人偶': 'MCH', '車式浮空炮塔': 'MCH', '車型浮空炮塔': 'MCH',
+    '英雄的掠影': 'DRK', '後式自走人偶': 'MCH', '后型自走人偶': 'MCH', '車式浮空炮塔': 'MCH', '車型浮空炮塔': 'MCH', '車型浮游砲塔': 'MCH',
     '地星': 'AST', '禮儀之鈴': 'WHM', '朝日小仙女': 'SCH', '夕月小仙女': 'SCH', '熾天使': 'SCH',
     '亞靈巴哈姆特': 'SMN', '亞靈神巴哈姆特': 'SMN', '亞靈不死鳥': 'SMN', '亞靈神鳳凰': 'SMN',
     '日光巴哈姆特': 'SMN', '烈日巴哈姆特': 'SMN',
@@ -837,7 +839,7 @@
   const RE_DUTY_START = /^(?:「(.+?)」任務開始|開始攻略「(.+?)」)[。！]?$/;
   const RE_DUTY_END = /^(?:「(.+?)」任務結束了|結束了「(.+?)」的攻略)[。！]?$/;
   const RE_ARENA_SEAL = /已被封鎖|被封鎖還有\d+秒|將於\d+秒後封鎖|封鎖解除了|解除封鎖|封鎖已解除/;
-  const RE_BOSS_DUTY = /討伐戰|征魂戰|殲滅戰|殲殛戰|零式|^絕|幻\s|伊甸|萬魔殿|阿卡狄亞|亞歷山大|歐米茄|巴哈姆特/;
+  const RE_BOSS_DUTY = /討伐戰|征魂戰|殲滅戰|殲殛戰|終結之戰|零式|^絕|幻\s|伊甸|萬魔殿|阿卡狄亞|亞歷山大|歐米茄|巴哈姆特/;
   const PVP_ONLY_SKILLS = new Set(['自癒', '淨化', '軍用聖靈藥', '防禦']);
 
   const HEAL_ONLY_PETS = new Set(['禮儀之鈴', '朝日小仙女', '夕月小仙女', '熾天使']);
@@ -1432,7 +1434,7 @@
     };
     const getHealRec = (name, isPet, ambiguousPet) => {
       if (!healMap.has(name)) {
-        healMap.set(name, { name, isPet: !!isPet, ambiguousPet: !!ambiguousPet, total: 0, effective: 0, overheal: 0, hits: 0, crits: 0, maxHit: 0, maxSkill: '', skills: new Map() });
+        healMap.set(name, { name, isPet: !!isPet, ambiguousPet: !!ambiguousPet, total: 0, effective: 0, overheal: 0, shieldApplied: 0, shieldBroken: 0, shieldBlocks: 0, hits: 0, crits: 0, maxHit: 0, maxSkill: '', skills: new Map() });
       }
       return healMap.get(name);
     };
@@ -1443,14 +1445,42 @@
       return takenMap.get(name);
     };
 
-    // Track per-player estimated missing HP for Overheal estimation & identify own party members
+    // Barrier healer shield multipliers (FFXIV 7.x TC skill names)
+    const getShieldMultiplier = (skillName, isCrit) => {
+      const base = skillName.replace(/^\[寵物\]\s*/, '');
+      if (base === '鼓舞激勵之策' || base === '均衡診斷') return isCrit ? 3.6 : 1.8;
+      if (base === '士氣高揚之策' || base === '意氣軒昂之策' || base === '顯現' || base === '降臨') return 1.6;
+      if (base === '均衡預後' || base === '均衡預後II') return 3.2;
+      if (base === '天星交錯') return 2.0;
+      if (base === '慰藉') return 1.0;
+      return 0;
+    };
+    const RE_SHIELD_LOST = /^(.+?)的「(?:鼓舞|激勵|均衡診斷|均衡預後|天星交錯|神祝禱)」狀態效果消失了。$/;
+
+    // Track per-player estimated missing HP for Overheal & active shields for Barrier estimation
     const missingHp = new Map();
+    const activeShield = new Map(); // target -> { actor, total, expiresTs }
     const ownPartySet = new Set();
     let maxObservedHit = 2000;
 
     for (const ev of enc.events) {
       if ((ev.group === 'self' || ev.group === 'party') && ev.actor && !PET_TO_JOB[ev.actor]) {
         ownPartySet.add(ev.actor);
+      }
+      if (ev.type === 'buff') {
+        const sm = ev.text.match(RE_SHIELD_LOST);
+        if (sm) {
+          const tgt = sm[1].trim();
+          const sh = activeShield.get(tgt);
+          if (sh) {
+            // If shield status disappeared >2s before its 30s expiration, it was broken by enemy damage
+            if (ev.ts < sh.expiresTs - 2) {
+              const ownerRec = healMap.get(sh.actor);
+              if (ownerRec) ownerRec.shieldBroken += sh.total;
+            }
+            activeShield.delete(tgt);
+          }
+        }
       }
       if (ev.type === 'death') {
         deathsMap.set(ev.victim, (deathsMap.get(ev.victim) || 0) + 1);
@@ -1492,6 +1522,13 @@
           const sec = Math.max(0, ev.ts - firstDmgTs);
           rec.timeline.set(sec, (rec.timeline.get(sec) || 0) + ev.amount);
         } else if (ev.group === 'enemy') {
+          if (ev.amount === 0) {
+            const sh = activeShield.get(ev.target);
+            if (sh && ev.ts <= sh.expiresTs) {
+              const ownerRec = healMap.get(sh.actor);
+              if (ownerRec) ownerRec.shieldBlocks += 1;
+            }
+          }
           if (ev.amount > maxObservedHit && ev.amount < 500000) maxObservedHit = ev.amount;
           missingHp.set(ev.target, (missingHp.get(ev.target) || 0) + ev.amount);
           const rec = getTakenRec(ev.target);
@@ -1520,15 +1557,59 @@
         const oh = ev.amount - eff;
         missingHp.set(ev.target, curMiss - eff);
 
+        const shMult = getShieldMultiplier(skillLabel, ev.crit);
+        const shAmt = shMult > 0 ? Math.round(ev.amount * shMult) : 0;
+
         const rec = getHealRec(actor, isPet, ambiguousPet);
-        rec.total += ev.amount; rec.effective += eff; rec.overheal += oh; rec.hits += 1;
+        rec.total += ev.amount; rec.effective += eff; rec.overheal += oh; rec.shieldApplied += shAmt; rec.hits += 1;
         if (ev.crit) rec.crits += 1;
         if (ev.amount > rec.maxHit) { rec.maxHit = ev.amount; rec.maxSkill = skillLabel; }
-        if (!rec.skills.has(skillLabel)) rec.skills.set(skillLabel, { skill: skillLabel, total: 0, effective: 0, overheal: 0, hits: 0, crits: 0, maxHit: 0 });
+        if (!rec.skills.has(skillLabel)) rec.skills.set(skillLabel, { skill: skillLabel, total: 0, effective: 0, overheal: 0, shieldApplied: 0, hits: 0, crits: 0, maxHit: 0 });
         const sr = rec.skills.get(skillLabel);
-        sr.total += ev.amount; sr.effective += eff; sr.overheal += oh; sr.hits += 1;
+        sr.total += ev.amount; sr.effective += eff; sr.overheal += oh; sr.shieldApplied += shAmt; sr.hits += 1;
         if (ev.crit) sr.crits += 1;
         if (ev.amount > sr.maxHit) sr.maxHit = ev.amount;
+        if (shAmt > 0 && ev.target) {
+          activeShield.set(ev.target, { actor, total: shAmt, expiresTs: ev.ts + 30 });
+        }
+      }
+    }
+
+    // Merge alliance players whose damage only contains 自動攻擊 / 未知技能 into 「其他小隊玩家」
+    const allyBucketName = '其他小隊玩家';
+    const toMergeAlly = [];
+    for (const [name, rec] of dmgMap.entries()) {
+      if (!rec.isAlliance || rec.isPet || name === allyBucketName) continue;
+      const skillKeys = [...rec.skills.keys()];
+      if (skillKeys.length > 0 && skillKeys.every(sk => sk === '自動攻擊' || sk === '未知技能')) {
+        toMergeAlly.push([name, rec]);
+      }
+    }
+    if (toMergeAlly.length > 0) {
+      const bucket = getDmgRec(allyBucketName, false, true);
+      for (const [name, rec] of toMergeAlly) {
+        const playerLabel = name.split('@')[0];
+        bucket.total += rec.total;
+        bucket.hits += rec.hits;
+        bucket.crits += rec.crits;
+        bucket.dhs += rec.dhs;
+        bucket.cdhs += rec.cdhs;
+        for (const [sec, amt] of rec.timeline.entries()) {
+          bucket.timeline.set(sec, (bucket.timeline.get(sec) || 0) + amt);
+        }
+        const pJobCode = jobMap.get(name) || null;
+        for (const [sk, sr] of rec.skills.entries()) {
+          const mergedSkill = `${sk}(${playerLabel})`;
+          if (sr.maxHit > bucket.maxHit) { bucket.maxHit = sr.maxHit; bucket.maxSkill = mergedSkill; }
+          if (!bucket.skills.has(mergedSkill)) {
+            bucket.skills.set(mergedSkill, { skill: mergedSkill, hasPlayerJob: true, jobCode: pJobCode, total: 0, hits: 0, crits: 0, dhs: 0, cdhs: 0, maxHit: 0 });
+          }
+          const bsr = bucket.skills.get(mergedSkill);
+          bsr.total += sr.total; bsr.hits += sr.hits;
+          bsr.crits += sr.crits; bsr.dhs += sr.dhs; bsr.cdhs += sr.cdhs;
+          if (sr.maxHit > bsr.maxHit) bsr.maxHit = sr.maxHit;
+        }
+        dmgMap.delete(name);
       }
     }
 
@@ -1738,7 +1819,7 @@
   const $ = id => document.getElementById(id);
   // 語意化版本 (Semantic Versioning): https://semver.org/lang/zh-TW/
   // MAJOR.MINOR.PATCH — 主版本(不相容變更).次版本(向下相容新功能).修訂號(向下相容問題修正)
-  const APP_VERSION = '1.1.1';
+  const APP_VERSION = '1.2.0';
   const APP_UPDATED_DATE = '2026-12-16';
   if ($('verBadge')) $('verBadge').textContent = `v${APP_VERSION}`;
   if ($('landingFooterVer')) $('landingFooterVer').textContent = `FFXIV Combat Log Analyzer · v${APP_VERSION} (${APP_UPDATED_DATE})`;
@@ -2207,9 +2288,14 @@
             </tr>
           </thead>
           <tbody>
-            ${aSel.skillsList.map(s => `
+            ${aSel.skillsList.map(s => {
+              const sj = s.jobCode ? JOBS[s.jobCode] : null;
+              const sBadge = s.hasPlayerJob
+                ? `<span class="job-badge ${sj ? 'role-' + sj.role : 'role-unknown'}" title="${escHtml(sj ? sj.name + ' (' + s.jobCode + ')' : '未知職業')}">${escHtml(sj ? sj.short : '未知')}</span>`
+                : '';
+              return `
               <tr>
-                <td><strong>${escHtml(s.skill)}</strong></td>
+                <td>${sBadge}<strong>${escHtml(s.skill)}</strong></td>
                 <td class="num">${fmtInt(s.total)}</td>
                 <td class="bar-cell">
                   <div class="bar-wrap">
@@ -2223,8 +2309,8 @@
                 <td class="num crit-val">${(s.crits / s.hits * 100).toFixed(1)}%</td>
                 <td class="num dh-val">${(s.dhs / s.hits * 100).toFixed(1)}%</td>
                 <td class="num cdh-val">${(s.cdhs / s.hits * 100).toFixed(1)}%</td>
-              </tr>
-            `).join('')}
+              </tr>`;
+            }).join('')}
           </tbody>
         </table>
       </div>
@@ -2234,20 +2320,30 @@
 
   function renderHealTable() {
     const a = state.analysis, list = a.healList;
-    const maxTotal = Math.max(1, ...list.map(r => r.total));
+    const maxBar = Math.max(1, ...list.map(r => r.total + (r.shieldApplied || 0)));
     const totalEff = list.reduce((s, r) => s + r.effective, 0);
+    const totalShield = list.reduce((s, r) => s + (r.shieldApplied || 0), 0);
     const totalOhPct = a.totalRaidHeal ? ((a.totalRaidHeal - totalEff) / a.totalRaidHeal * 100) : 0;
     const ohClass = pct => pct >= 50 ? 'oh-high' : (pct >= 25 ? 'oh-mid' : 'oh-low');
-    $('healSummaryText').textContent = `總治療 ${fmtInt(a.totalRaidHeal)} · 有效 HPS(估) ${fmtDec(totalEff / a.duration, 1)} · 團隊過量(估) ${totalOhPct.toFixed(1)}%`;
+    $('healSummaryText').textContent = `總治療 ${fmtInt(a.totalRaidHeal)} · 有效 HPS(估) ${fmtDec(totalEff / a.duration, 1)} · 過量(估) ${totalOhPct.toFixed(1)}%` +
+      (totalShield > 0 ? ` · 護盾總量(估) ${fmtInt(totalShield)}` : '');
     const tbody = $('healTable').querySelector('tbody');
     if (!list.length) {
-      tbody.innerHTML = `<tr><td colspan="10" class="empty-msg">此區段沒有治療紀錄</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="11" class="empty-msg">此區段沒有治療紀錄</td></tr>`;
       $('healDetail').classList.add('hidden');
       return;
     }
     tbody.innerHTML = list.map((r, idx) => {
-      const effW = (r.effective / maxTotal * 100).toFixed(1);
-      const ohW = (r.overheal / maxTotal * 100).toFixed(1);
+      const effW = (r.effective / maxBar * 100).toFixed(1);
+      const shW = ((r.shieldApplied || 0) / maxBar * 100).toFixed(1);
+      const ohW = (r.overheal / maxBar * 100).toFixed(1);
+      const shTip = r.shieldApplied > 0
+        ? `套上護盾總量(估) ${fmtInt(r.shieldApplied)} / 提前破盾吸收(估) ${fmtInt(r.shieldBroken || 0)} / 0傷完全抵銷 ${r.shieldBlocks || 0} 次`
+        : '';
+      const shCell = r.shieldApplied > 0
+        ? `<span style="color:#eab308;font-weight:600" title="${shTip}">${fmtInt(r.shieldApplied)}</span>` +
+          (r.shieldBlocks > 0 ? `<span class="maxhit-skill" title="0傷完全抵銷次數">(${r.shieldBlocks}擋)</span>` : '')
+        : '<span style="color:var(--text-3)">-</span>';
       return `
       <tr class="player-row ${state.selectedHealPlayer === r.name ? 'selected' : ''}" data-player="${escHtml(r.name)}">
         <td style="color:var(--text-3)">${idx + 1}</td>
@@ -2257,14 +2353,16 @@
         <td class="num">${fmtInt(r.total)}</td>
         <td class="bar-cell">
           <div class="bar-wrap">
-            <div class="bar-track" title="有效 ${fmtInt(r.effective)} / 過量 ${fmtInt(r.overheal)}">
+            <div class="bar-track" title="有效 ${fmtInt(r.effective)} / 護盾 ${fmtInt(r.shieldApplied || 0)} / 過量 ${fmtInt(r.overheal)}">
               <div class="bar-fill" style="width:${effW}%;background:#22c55e"></div>
+              <div class="bar-fill-sh" style="width:${shW}%"></div>
               <div class="bar-fill-oh" style="width:${ohW}%"></div>
             </div>
             <span class="pct-text">${r.pct.toFixed(1)}%</span>
           </div>
         </td>
         <td class="num ${ohClass(r.ohPct)}">${r.ohPct.toFixed(1)}%</td>
+        <td class="num">${shCell}</td>
         <td class="num">${fmtInt(r.hits)}</td>
         <td class="num crit-val">${r.critPct.toFixed(1)}%</td>
         <td class="num">${fmtInt(r.maxHit)}<span class="maxhit-skill">${escHtml(r.maxSkill)}</span></td>
@@ -2283,29 +2381,31 @@
     const sel = list.find(r => r.name === state.selectedHealPlayer);
     if (!sel) { detailEl.classList.add('hidden'); return; }
     detailEl.classList.remove('hidden');
-    const maxSk = Math.max(1, ...sel.skillsList.map(s => s.total));
+    const maxSk = Math.max(1, ...sel.skillsList.map(s => s.total + (s.shieldApplied || 0)));
     detailEl.innerHTML = `
       <div class="detail-header">
-        <h4>${renderPlayerName(sel.name, sel.jobCode, sel.job, false, state.parsed.selfName)} — 治療技能明細</h4>
+        <h4>${renderPlayerName(sel.name, sel.jobCode, sel.job, sel.isPet, state.parsed.selfName, sel.ambiguousPet)} — 治療技能明細</h4>
         <button class="btn" id="closeHealDetail">收合</button>
       </div>
       <div class="table-wrap">
         <table>
           <thead>
-            <tr><th>技能名稱</th><th class="num">有效治療(估)</th><th class="num">總治療量</th><th class="bar-cell">佔比 (有效/過量)</th><th class="num">過量%(估)</th><th class="num">次數</th><th class="num">平均治療</th><th class="num">最大治療</th><th class="num">暴擊%</th></tr>
+            <tr><th>技能名稱</th><th class="num">有效治療(估)</th><th class="num">總治療量</th><th class="bar-cell">佔比 (有效/護盾/過量)</th><th class="num">過量%(估)</th><th class="num">護盾量(估)</th><th class="num">次數</th><th class="num">平均治療</th><th class="num">最大治療</th><th class="num">暴擊%</th></tr>
           </thead>
           <tbody>
             ${sel.skillsList.map(s => {
               const sOhPct = s.total ? (s.overheal / s.total * 100) : 0;
               const sEffW = (s.effective / maxSk * 100).toFixed(1);
+              const sShW = ((s.shieldApplied || 0) / maxSk * 100).toFixed(1);
               const sOhW = (s.overheal / maxSk * 100).toFixed(1);
               return `
               <tr>
                 <td><strong>${escHtml(s.skill)}</strong></td>
                 <td class="num" style="color:#4ade80;font-weight:600">${fmtInt(s.effective)}</td>
                 <td class="num">${fmtInt(s.total)}</td>
-                <td class="bar-cell"><div class="bar-wrap"><div class="bar-track" title="有效 ${fmtInt(s.effective)} / 過量 ${fmtInt(s.overheal)}"><div class="bar-fill" style="width:${sEffW}%;background:#22c55e"></div><div class="bar-fill-oh" style="width:${sOhW}%"></div></div><span class="pct-text">${(s.total / sel.total * 100).toFixed(1)}%</span></div></td>
+                <td class="bar-cell"><div class="bar-wrap"><div class="bar-track" title="有效 ${fmtInt(s.effective)} / 護盾 ${fmtInt(s.shieldApplied || 0)} / 過量 ${fmtInt(s.overheal)}"><div class="bar-fill" style="width:${sEffW}%;background:#22c55e"></div><div class="bar-fill-sh" style="width:${sShW}%"></div><div class="bar-fill-oh" style="width:${sOhW}%"></div></div><span class="pct-text">${(s.total / sel.total * 100).toFixed(1)}%</span></div></td>
                 <td class="num ${ohClass(sOhPct)}">${sOhPct.toFixed(1)}%</td>
+                <td class="num" style="color:${s.shieldApplied ? '#eab308' : 'var(--text-3)'}">${s.shieldApplied ? fmtInt(s.shieldApplied) : '-'}</td>
                 <td class="num">${s.hits}</td>
                 <td class="num">${fmtInt(s.total / s.hits)}</td>
                 <td class="num">${fmtInt(s.maxHit)}</td>
