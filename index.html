@@ -323,7 +323,7 @@
   <div class="brand">
     <div class="brand-icon">XIV</div>
     <div>
-      <h1>FFXIV 戰鬥紀錄分析器 <span class="ver-badge" id="verBadge">v1.2.1</span></h1>
+      <h1>FFXIV 戰鬥紀錄分析器 <span class="ver-badge" id="verBadge">v1.2.2</span></h1>
       <div class="sub">FFXIV 繁中原生戰鬥紀錄離線分析 · 支援資料夾自動合併與滅團拆場</div>
     </div>
   </div>
@@ -937,6 +937,10 @@
           events.push({ type: 'sys', sysKind: 'pull', ts: e.ts, seq: e.seq, fileName: e.fileName, code: e.code, group, text: t });
           continue;
         }
+        if (/已被封鎖/.test(t)) {
+          events.push({ type: 'sys', sysKind: 'arena_seal', ts: e.ts, seq: e.seq, fileName: e.fileName, code: e.code, group, text: t });
+          continue;
+        }
       }
 
       // Action execution / cast
@@ -1113,6 +1117,7 @@
     let curIsPvp = false;
     let currentDuty = null;
     let curDuty = null;
+    let inSealedArena = false;
     let prevEvTs = 0;
 
     const flushEncounter = (forcedOutcome) => {
@@ -1143,13 +1148,14 @@
     for (let i = 0; i < events.length; i++) {
       const ev = events[i];
 
-      // Clear stale duty / PvP state across large time gaps (> 15 min, e.g. ring-buffer skip or logout)
+      // Clear stale duty / PvP / arena state across large time gaps (> 15 min, e.g. ring-buffer skip or logout)
       if (prevEvTs > 0 && (ev.ts - prevEvTs) > 900) {
         if (curHasDmg) flushEncounter();
         currentDuty = null;
         curDuty = null;
         inPvpZone = false;
         curIsPvp = false;
+        inSealedArena = false;
       }
       prevEvTs = ev.ts;
 
@@ -1160,14 +1166,21 @@
         curDuty = null;
         inPvpZone = false;
         curIsPvp = false;
+        inSealedArena = false;
       }
 
       // System boundaries
       if (ev.type === 'sys') {
+        if (ev.sysKind === 'arena_seal') {
+          inSealedArena = true;
+          curEvents.push(ev);
+          continue;
+        }
         if (ev.sysKind === 'duty_start') {
           if (curHasDmg) flushEncounter();
           inPvpZone = false;
           curIsPvp = false;
+          inSealedArena = false;
           currentDuty = ev.dutyName;
           curDuty = ev.dutyName;
           curEvents.push(ev);
@@ -1198,6 +1211,7 @@
           curDuty = null;
           inPvpZone = false;
           curIsPvp = false;
+          inSealedArena = false;
           continue;
         }
         if (ev.sysKind === 'pvp_enter') {
@@ -1206,6 +1220,7 @@
           curIsPvp = true;
           currentDuty = null;
           curDuty = null;
+          inSealedArena = false;
           curEvents.push(ev);
           continue;
         }
@@ -1214,20 +1229,24 @@
           if (curHasDmg) flushEncounter();
           inPvpZone = false;
           curIsPvp = false;
+          inSealedArena = false;
           continue;
         }
         if (ev.sysKind === 'wipe') {
           curEvents.push(ev);
+          inSealedArena = false;
           flushEncounter('wipe');
           continue;
         }
         if (ev.sysKind === 'clear') {
           curEvents.push(ev);
+          inSealedArena = false;
           flushEncounter('clear');
           continue;
         }
         if (ev.sysKind === 'unseal') {
           curEvents.push(ev);
+          inSealedArena = false;
           if (/任務結束了/.test(ev.text)) inPvpZone = false;
           // If several players are dead when arena unseals, it's a wipe; otherwise clear
           const isWipe = deadNow.size >= Math.max(2, Math.floor(activePlayers.size * 0.5));
@@ -1244,6 +1263,7 @@
           } else if (curHasDmg && (ev.ts - lastCombatTs >= 5) && !(isCountdownZero && (ev.ts - curEvents[0].ts < 25))) {
             flushEncounter();
           }
+          if (isArenaSealWarn) inSealedArena = true;
           curEvents.push(ev);
           continue;
         }
@@ -1252,8 +1272,13 @@
       const isDmg = ev.type === 'dmg';
       if (isDmg && curHasDmg) {
         const dt = ev.ts - lastCombatTs;
-        // Heuristic wipe split: if many players were dead & combat paused >= 10s before new pull
-        if (pendingWipeEnd && dt >= 10) {
+        // While inside a sealed Boss arena (e.g. Ultima 100s maze / long cutscenes), never split on normal gapSec (only safety cap > 300s)
+        if (inSealedArena) {
+          if (dt > 300) {
+            inSealedArena = false;
+            flushEncounter();
+          }
+        } else if (pendingWipeEnd && dt >= 10) {
           flushEncounter('wipe');
         } else if (dt > gapSec) {
           // Long gap -> split; check if it ended in wipe
@@ -1319,6 +1344,7 @@
 
       let isPvp = !!re.isPvp;
       let hasBossSignal = false;
+      let atTargetDmg = 0;
       for (const e of evs) {
         if (e.fileName) fileSet.add(e.fileName);
         if (e.type === 'sys' && (RE_ARENA_SEAL.test(e.text) || /距離戰鬥開始還有|戰鬥開始！/.test(e.text))) {
@@ -1328,12 +1354,17 @@
           isPvp = true;
         }
         if (e.type === 'dmg' && isFriendlyGroup(e.group)) {
-          if (e.target && e.target.includes('@')) isPvp = true;
+          if (e.target && e.target.includes('@')) atTargetDmg += e.amount;
           targetDmg.set(e.target, (targetDmg.get(e.target) || 0) + e.amount);
           totalDmg += e.amount;
         }
         if (e.type === 'death') deaths++;
         if (e.type === 'kill') killedTargets.add(e.victim);
+      }
+      // Only treat '@Server' targets as PvP when not inside a PvE duty and '@Server' targets make up >=30% of damage
+      // (prevents PvE raid charm/confuse friendly-fire hits from hiding a Boss fight as PvP)
+      if (!isPvp && !re.duty && totalDmg > 0 && (atTargetDmg / totalDmg) >= 0.3) {
+        isPvp = true;
       }
 
       let boss = '戰鬥 #' + (idx + 1);
@@ -1838,7 +1869,7 @@
   const $ = id => document.getElementById(id);
   // 語意化版本 (Semantic Versioning): https://semver.org/lang/zh-TW/
   // MAJOR.MINOR.PATCH — 主版本(不相容變更).次版本(向下相容新功能).修訂號(向下相容問題修正)
-  const APP_VERSION = '1.2.1';
+  const APP_VERSION = '1.2.2';
   const APP_UPDATED_DATE = '2026-12-17';
   if ($('verBadge')) $('verBadge').textContent = `v${APP_VERSION}`;
   if ($('landingFooterVer')) $('landingFooterVer').textContent = `FFXIV Combat Log Analyzer · v${APP_VERSION} (${APP_UPDATED_DATE})`;
