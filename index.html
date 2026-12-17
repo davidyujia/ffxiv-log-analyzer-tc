@@ -408,7 +408,7 @@
   <div class="brand">
     <div class="brand-icon">XIV</div>
     <div>
-      <h1>FFXIV 戰鬥紀錄分析器 <span class="ver-badge" id="verBadge">v1.3.0</span></h1>
+      <h1>FFXIV 戰鬥紀錄分析器 <span class="ver-badge" id="verBadge">v1.3.1</span></h1>
       <div class="sub">FFXIV 繁中原生戰鬥紀錄離線分析 · 支援資料夾自動合併與滅團拆場</div>
     </div>
   </div>
@@ -1004,14 +1004,36 @@
     const RE_WORLD_TRAVEL = /^使用跨界傳送移動到了(.+?)[。.]?$/;
     const RE_INSTANCE_ZONE = /目前所在副本區為「(.+?)」/;
     const RE_MOVE_AREA = /^移動到了(.+?)……$/;
+    const RE_HOUSING_WARD = /^(海霧村|薰衣草苗圃|高腳孤丘|白銀鄉|穹頂皓天)第\d+區$/;
+    const RE_LEAVE_REST = /^離開了休息區[。.]?$/;
+    const RE_ENTER_REST = /^進入了休息區[。.]?$/;
+    const RE_SYNC_END = /^等級同步已解除[。.]?$/;
+    const RE_QUEUE_SENT = /^成功發送了參加申請[。.]?$/;
 
     const segments = [];
     let currentWorld = '';
     let inDuty = false;
+    let dutyEndedTs = 0; // non-zero after 任務結束了 until actually exiting instance
     let inPvp = false;
+    let lastPvpEnterTs = 0;
+    let lastDutyEndTs = 0;
+    let lastLeaveRestTs = 0;
     let cur = null;
 
     const getDefaultFieldName = () => currentWorld ? `野外 / 主城 (${currentWorld})` : '野外 / 主城';
+
+    const recalcSeg = (seg) => {
+      seg.playerCount = 0;
+      seg.npcCount = 0;
+      seg.channelCounts = {};
+      seg.fileSet = new Set();
+      for (const m of seg.messages) {
+        if (m.channel.isPlayer) seg.playerCount++;
+        else seg.npcCount++;
+        seg.channelCounts[m.channel.group] = (seg.channelCounts[m.channel.group] || 0) + 1;
+        if (m.fileName) seg.fileSet.add(m.fileName);
+      }
+    };
 
     const finishCur = () => {
       if (cur && cur.messages.length > 0) {
@@ -1022,6 +1044,24 @@
         segments.push(cur);
       }
       cur = null;
+    };
+
+    const closeDutyIfPending = () => {
+      if (dutyEndedTs > 0) {
+        inDuty = false;
+        inPvp = false;
+        dutyEndedTs = 0;
+        finishCur();
+      }
+    };
+
+    const closePvpIfActive = () => {
+      if (inPvp) {
+        inPvp = false;
+        inDuty = false;
+        dutyEndedTs = 0;
+        finishCur();
+      }
     };
 
     const startSeg = (name, kind) => {
@@ -1039,6 +1079,9 @@
     };
 
     const ensureSeg = (ts) => {
+      if (dutyEndedTs > 0 && (ts - dutyEndedTs) > 180) {
+        closeDutyIfPending();
+      }
       if (!cur) {
         startSeg(inPvp ? 'PvP 區域' : getDefaultFieldName(), inPvp ? 'pvp' : 'field');
       } else if (!inDuty && cur.kind === 'field' && cur.messages.length > 0) {
@@ -1058,6 +1101,8 @@
       if (e.code === 0x0003) {
         const mw = t.match(RE_WORLD_WELCOME);
         if (mw) {
+          closeDutyIfPending();
+          closePvpIfActive();
           currentWorld = mw[1].replace(/^(?:優待伺服器|新伺服器|擁擠伺服器)\s*/, '').trim();
           if (!inDuty && !inPvp) startSeg(getDefaultFieldName(), 'field');
           continue;
@@ -1065,44 +1110,129 @@
       }
 
       if (ev === 0x39) {
+        if (RE_LEAVE_REST.test(t)) {
+          closeDutyIfPending();
+          lastLeaveRestTs = e.ts;
+          continue;
+        }
+        if (RE_ENTER_REST.test(t) || RE_SYNC_END.test(t) || RE_QUEUE_SENT.test(t)) {
+          closeDutyIfPending();
+          // Exiting Frontline / PvP match zones straight into rest area without printing 離開了PvP區域
+          if (RE_ENTER_REST.test(t) || RE_QUEUE_SENT.test(t)) closePvpIfActive();
+          continue;
+        }
         const mt = t.match(RE_WORLD_TRAVEL);
         if (mt) {
+          closeDutyIfPending();
+          closePvpIfActive();
           currentWorld = mt[1].trim();
           if (!inDuty && !inPvp) startSeg(getDefaultFieldName(), 'field');
           continue;
         }
         const mds = t.match(RE_DUTY_START);
         if (mds) {
+          closeDutyIfPending();
           const dutyName = (mds[1] || mds[2] || '').trim();
+          const isPvpDuty = RE_PVP_ENTER.test(dutyName) || (inPvp && lastPvpEnterTs > 0 && (e.ts - lastPvpEnterTs) <= 180);
+          if (!isPvpDuty && inPvp) closePvpIfActive();
+          const dutyKind = isPvpDuty ? 'pvp' : 'duty';
+
+          // Absorb pre-pull opening-circle chat logged between entering the instance and barrier drop (任務開始)
+          let absorbed = [];
+          if (cur && cur.kind !== 'duty' && cur.messages.length > 0) {
+            const isPreMatchPvp = cur.kind === 'pvp' && !inDuty;
+            const hasRecentLeaveRest = lastLeaveRestTs > 0 && lastLeaveRestTs > lastDutyEndTs && (e.ts - lastLeaveRestTs) <= 300;
+            let splitIdx = cur.messages.length;
+            if (isPreMatchPvp) {
+              splitIdx = 0;
+            } else if (hasRecentLeaveRest) {
+              splitIdx = cur.messages.findIndex(m => m.ts >= lastLeaveRestTs);
+              if (splitIdx < 0) splitIdx = cur.messages.length;
+            } else {
+              const cutoff = Math.max(lastDutyEndTs, e.ts - 180);
+              for (let i = cur.messages.length - 1; i >= 0; i--) {
+                const m = cur.messages[i];
+                if (m.ts < cutoff) break;
+                const g = m.channel.group;
+                if (g === 'party' || g === 'alliance' || g === 'emote' || g === 'say' || g === 'npc') {
+                  splitIdx = i;
+                } else {
+                  break;
+                }
+              }
+            }
+            if (splitIdx < cur.messages.length) {
+              absorbed = cur.messages.splice(splitIdx);
+              recalcSeg(cur);
+            }
+          }
+
           inDuty = true;
-          const isPvpDuty = inPvp || RE_PVP_ENTER.test(dutyName);
-          startSeg(dutyName, isPvpDuty ? 'pvp' : 'duty');
+          dutyEndedTs = 0;
+          startSeg(dutyName, dutyKind);
+          if (absorbed.length > 0) {
+            for (const m of absorbed) {
+              m.locName = dutyName;
+              m.locKind = dutyKind;
+              cur.messages.push(m);
+            }
+            recalcSeg(cur);
+          }
           continue;
         }
         if (RE_DUTY_END.test(t)) {
-          inDuty = false;
-          finishCur();
+          lastDutyEndTs = e.ts;
+          // Keep duty/PvP open briefly so post-clear "辛苦了/謝謝" chat before exiting stays in this duty
+          if (inDuty || inPvp) dutyEndedTs = e.ts;
           continue;
         }
         if (RE_PVP_ENTER.test(t)) {
+          closeDutyIfPending();
+          const pvpLabel = /無垢的大地|昂薩哈凱爾/.test(t) ? '紛爭前線（昂薩哈凱爾）'
+            : (/塵封秘岩|亞拉戈石文/.test(t) ? '紛爭前線（塵封秘岩）'
+            : (/榮譽野/.test(t) ? '紛爭前線（榮譽野）'
+            : (/陣地戰/.test(t) ? '紛爭前線（陣地戰）'
+            : (/參加了紛爭前線/.test(t) ? '紛爭前線'
+            : (/水晶衝突/.test(t) ? '水晶衝突'
+            : (/烈羽爭鋒/.test(t) ? '烈羽爭鋒' : 'PvP 區域'))))));
+          if (inPvp && cur && cur.kind === 'pvp') {
+            // Already inside the same PvP match: never split, only upgrade generic label if a specific map name appears
+            if ((cur.name === 'PvP 區域' || cur.name === '紛爭前線') && pvpLabel !== 'PvP 區域' && pvpLabel !== cur.name) {
+              cur.name = pvpLabel;
+              for (const m of cur.messages) m.locName = pvpLabel;
+            }
+            continue;
+          }
           inPvp = true;
-          if (!inDuty) startSeg('PvP 區域', 'pvp');
+          lastPvpEnterTs = e.ts;
+          if (!inDuty) startSeg(pvpLabel, 'pvp');
           continue;
         }
         if (RE_PVP_LEAVE.test(t)) {
           inPvp = false;
           inDuty = false;
+          dutyEndedTs = 0;
+          lastDutyEndTs = e.ts;
           finishCur();
           continue;
         }
         const miz = t.match(RE_INSTANCE_ZONE);
         if (miz) {
+          closeDutyIfPending();
+          closePvpIfActive();
           const zName = miz[1].trim();
           if (zName && !inDuty) startSeg(zName, 'zone');
           continue;
         }
+        if (RE_HOUSING_WARD.test(t)) {
+          closeDutyIfPending();
+          closePvpIfActive();
+          if (!inDuty) startSeg(t.trim(), 'zone');
+          continue;
+        }
         const mma = t.match(RE_MOVE_AREA);
         if (mma && !inDuty) {
+          closeDutyIfPending();
           const aName = mma[1].trim();
           if (aName) startSeg(aName, 'zone');
           continue;
@@ -2206,7 +2336,7 @@
   const $ = id => document.getElementById(id);
   // 語意化版本 (Semantic Versioning): https://semver.org/lang/zh-TW/
   // MAJOR.MINOR.PATCH — 主版本(不相容變更).次版本(向下相容新功能).修訂號(向下相容問題修正)
-  const APP_VERSION = '1.3.0';
+  const APP_VERSION = '1.3.1';
   const APP_UPDATED_DATE = '2026-12-18';
   if ($('verBadge')) $('verBadge').textContent = `v${APP_VERSION}`;
   if ($('landingFooterVer')) $('landingFooterVer').textContent = `FFXIV Combat Log Analyzer · v${APP_VERSION} (${APP_UPDATED_DATE})`;
