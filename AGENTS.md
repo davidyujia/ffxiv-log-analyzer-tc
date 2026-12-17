@@ -23,6 +23,7 @@ description: FFXIV 繁中戰鬥紀錄分析器的版本規範、命名限制與�
 - 職業全名須以繁中版官方網站 https://www.ffxiv.com.tw/web/intro/job/index.html 為準（防護：騎士、戰士、暗黑騎士、絕槍戰士；治療：白魔道士、學者、占星術師、賢者；近戰：武僧、龍騎士、忍者、武士、奪魂者、毒蛇劍士；遠敏：吟遊詩人、機工士、舞者；法系：黑魔道士、召喚士、赤魔道士、繪靈法師）；職業標籤統一使用**繁體中文簡稱**（如 `白魔`、`暗騎`、`絕槍`、`毒蛇`、`奪魂`、`繪靈` 等），技能與召喚物名稱亦以台服繁體中文官方譯名為準。
 - 單場匯出的獨立 HTML 報告為純檢視介面，須隱藏「選擇 log 資料夾」、「開啟 .log 檔案」與「匯出此場 HTML 報告」按鈕。
 - 場次過濾預設勾選「隱藏 PvP」、「只看 Boss」、「隱藏 <15 秒」。
+- 網站圖示（Favicon）須以 **Base64 SVG 內嵌於 `index.html`**（不依賴外部圖檔），且須與左上角標題方塊（`.brand-icon`）視覺樣式保持一致。
 
 ## 4. Git Commit 規範（Conventional Commits 1.0.0）
 - 參照 https://www.conventionalcommits.org/zh-hant/v1.0.0/，提交訊息須採用 `<type>[optional scope]: <description>` 格式：

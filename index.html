@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>FFXIV 戰鬥紀錄分析器 — Combat Log Analyzer</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJkdCIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCUiIHN0b3AtY29sb3I9IiNmNTllMGIiLz48c3RvcCBvZmZzZXQ9IjQ4JSIgc3RvcC1jb2xvcj0iIzBlYTVlOSIvPjxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iIzBmNzY2ZSIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHg9IjIiIHk9IjIiIHdpZHRoPSI2MCIgaGVpZ2h0PSI2MCIgcng9IjE0IiBmaWxsPSJ1cmwoI2R0KSIgc3Ryb2tlPSJyZ2JhKDI1NCwyNDAsMTM4LDAuNzUpIiBzdHJva2Utd2lkdGg9IjMiLz48dGV4dCB4PSIzMiIgeT0iNDAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJTZWdvZSBVSSxBcmlhbCxzYW5zLXNlcmlmIiBmb250LXdlaWdodD0iODAwIiBmb250LXNpemU9IjI0IiBmaWxsPSIjZmVmOWMzIj5YSVY8L3RleHQ+PC9zdmc+">
 <style>
   :root {
     --bg-0: #0b0e14;
@@ -50,10 +51,12 @@
   .brand { display: flex; align-items: center; gap: 10px; }
   .brand-icon {
     width: 34px; height: 34px; border-radius: 8px;
-    background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+    background: linear-gradient(135deg, #f59e0b 0%, #0ea5e9 48%, #0f766e 100%);
+    border: 1.5px solid rgba(254, 240, 138, 0.7);
     display: grid; place-items: center;
-    font-weight: 800; font-size: 16px; color: #fff;
-    box-shadow: 0 2px 10px rgba(76, 141, 255, 0.35);
+    font-weight: 800; font-size: 15px; color: #fef9c3;
+    text-shadow: 0 1px 3px rgba(15, 23, 42, 0.65);
+    box-shadow: 0 2px 10px rgba(245, 158, 11, 0.3);
   }
   .brand h1 { margin: 0; font-size: 17px; font-weight: 700; letter-spacing: 0.3px; display: flex; align-items: center; gap: 8px; }
   .ver-badge {
@@ -306,9 +309,91 @@
   .lt-sys { background: rgba(236, 72, 153, 0.22); color: #f9a8d4; }
   .lt-other { background: rgba(100, 116, 139, 0.2); color: #cbd5e1; }
   .empty-msg { padding: 36px; text-align: center; color: var(--text-3); }
+  /* Top-level Combat / Chat mode switcher */
+  .mode-switcher {
+    display: inline-flex; gap: 4px; padding: 4px; margin-bottom: 14px;
+    background: var(--bg-1); border: 1px solid var(--border); border-radius: 10px;
+  }
+  .mode-btn {
+    border: none; background: transparent; color: var(--text-2);
+    padding: 8px 18px; border-radius: 7px; font-size: 14px; font-weight: 600;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 8px;
+    transition: background 0.15s, color 0.15s;
+  }
+  .mode-btn:hover { color: var(--text-1); background: rgba(255,255,255,0.04); }
+  .mode-btn.active {
+    background: linear-gradient(135deg, rgba(76, 141, 255, 0.25), rgba(14, 165, 233, 0.22));
+    color: #fff; box-shadow: inset 0 0 0 1px rgba(76, 141, 255, 0.45);
+  }
+  .mode-count {
+    font-size: 11.5px; font-weight: 600; padding: 1px 7px; border-radius: 99px;
+    background: rgba(255,255,255,0.08); color: var(--text-2);
+  }
+  .mode-btn.active .mode-count { background: rgba(76, 141, 255, 0.35); color: #dbeafe; }
+  .chat-privacy-notice {
+    background: rgba(14, 165, 233, 0.08); border: 1px solid rgba(14, 165, 233, 0.28);
+    color: #bae6fd; padding: 10px 14px; border-radius: 8px; font-size: 12.5px;
+    margin-bottom: 14px; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  }
+  .chat-loc-item {
+    display: grid; grid-template-columns: 64px 1fr 124px 86px minmax(110px, auto);
+    gap: 10px; align-items: center; padding: 9px 14px;
+    border-bottom: 1px solid rgba(40, 51, 76, 0.5); cursor: pointer; font-size: 13px;
+  }
+  .chat-loc-item:hover { background: rgba(76, 141, 255, 0.08); }
+  .chat-loc-item.active { background: rgba(76, 141, 255, 0.16); border-left: 3px solid var(--accent); padding-left: 11px; }
+  .loc-badge {
+    font-size: 11px; font-weight: 700; text-align: center; border-radius: 4px; padding: 2px 6px;
+  }
+  .loc-all { background: rgba(76, 141, 255, 0.22); color: #93c5fd; }
+  .loc-duty { background: rgba(168, 85, 247, 0.22); color: #d8b4fe; }
+  .loc-pvp { background: rgba(239, 68, 68, 0.22); color: #fca5a5; }
+  .loc-zone { background: rgba(20, 184, 166, 0.22); color: #5eead4; }
+  .loc-field { background: rgba(100, 116, 139, 0.25); color: #cbd5e1; }
+  .chat-ch-summary { display: flex; flex-wrap: wrap; gap: 4px; justify-content: flex-end; }
+  .chat-ch-mini {
+    font-size: 11px; padding: 1px 6px; border-radius: 4px;
+    background: var(--bg-2); border: 1px solid var(--border); color: var(--text-2); white-space: nowrap;
+  }
+  .chat-filter-bar {
+    display: flex; flex-wrap: wrap; gap: 6px; align-items: center;
+    padding: 10px 16px; border-bottom: 1px solid var(--border); background: rgba(14, 19, 30, 0.5);
+  }
+  .chat-ch-pill {
+    display: inline-flex; align-items: center; gap: 5px; font-size: 12px;
+    padding: 3px 9px; border-radius: 99px; cursor: pointer; user-select: none;
+    background: var(--bg-2); border: 1px solid var(--border); color: var(--text-2);
+    transition: opacity 0.15s, border-color 0.15s, background 0.15s;
+  }
+  .chat-ch-pill.active { color: #fff; background: rgba(255,255,255,0.08); }
+  .chat-ch-pill:not(.active) { opacity: 0.42; }
+  .chat-ch-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .chat-list {
+    max-height: 620px; overflow-y: auto; font-size: 13.5px; line-height: 1.55;
+  }
+  .chat-row {
+    display: grid; grid-template-columns: 118px 82px 1fr; gap: 10px;
+    padding: 7px 16px; border-bottom: 1px solid rgba(40, 51, 76, 0.35); align-items: baseline;
+  }
+  .chat-row:hover { background: rgba(255,255,255,0.03); }
+  .chat-ts { color: var(--text-3); font-family: Consolas, monospace; font-size: 12px; white-space: nowrap; }
+  .chat-ch-badge {
+    font-size: 11px; font-weight: 700; text-align: center; border-radius: 4px;
+    padding: 1px 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .chat-body { word-break: break-word; }
+  .chat-sender { font-weight: 700; margin-right: 6px; }
+  .chat-msg { color: var(--text-1); }
+  .chat-loc-tag {
+    font-size: 11px; color: var(--text-3); background: var(--bg-2);
+    border: 1px solid var(--border); padding: 0 5px; border-radius: 4px; margin-right: 6px;
+  }
   @media (max-width: 900px) {
     .enc-item { grid-template-columns: 64px 66px 1fr 70px 80px; }
     .enc-item .col-hide-sm { display: none; }
+    .chat-loc-item { grid-template-columns: 58px 1fr 74px; }
+    .chat-loc-item .col-hide-sm { display: none; }
+    .chat-row { grid-template-columns: 74px 72px 1fr; gap: 6px; padding: 6px 10px; }
   }
   @media (max-width: 720px) {
     header { padding: 12px 14px; }
@@ -323,7 +408,7 @@
   <div class="brand">
     <div class="brand-icon">XIV</div>
     <div>
-      <h1>FFXIV 戰鬥紀錄分析器 <span class="ver-badge" id="verBadge">v1.2.2</span></h1>
+      <h1>FFXIV 戰鬥紀錄分析器 <span class="ver-badge" id="verBadge">v1.3.0</span></h1>
       <div class="sub">FFXIV 繁中原生戰鬥紀錄離線分析 · 支援資料夾自動合併與滅團拆場</div>
     </div>
   </div>
@@ -386,6 +471,18 @@
   </div>
 
   <div id="dashboard" class="hidden">
+    <div id="modeSwitcher" class="mode-switcher hidden">
+      <button class="mode-btn active" id="modeBtnCombat" data-mode="combat">
+        <span>戰鬥紀錄</span>
+        <span class="mode-count" id="modeCombatCount">0 場</span>
+      </button>
+      <button class="mode-btn" id="modeBtnChat" data-mode="chat">
+        <span>對話紀錄</span>
+        <span class="mode-count" id="modeChatCount">0 則</span>
+      </button>
+    </div>
+
+    <div id="combatView">
     <div class="notice" id="metaNotice"></div>
 
     <!-- Encounter List / Wipe Splitter Drawer -->
@@ -672,6 +769,45 @@
         <div class="log-list" id="logList"></div>
       </div>
     </section>
+    </div>
+
+    <div id="chatView" class="hidden">
+      <div class="chat-privacy-notice">
+        <span>🔒 對話紀錄僅供本機檢視，不會包含於「匯出此場 HTML 報告」中。</span>
+        <span id="chatMetaSummary" style="color:var(--text-2)"></span>
+      </div>
+
+      <div class="enc-drawer" id="chatLocDrawer">
+        <div class="enc-drawer-header">
+          <h3>
+            <span>地點 / 副本對話總覽</span>
+            <span id="chatLocCountBadge" style="font-size:12px;color:var(--text-2);font-weight:400"></span>
+          </h3>
+          <div class="enc-drawer-controls">
+            <select id="chatLocFilterSelect" title="依地點或副本篩選">
+              <option value="__ALL__">全部地點 / 副本</option>
+            </select>
+            <label class="toggle" title="隱藏僅包含 NPC 對話、無玩家發言的地點">
+              <input type="checkbox" id="chatHideNpcOnlyCheck" checked> 隱藏純 NPC 區域
+            </label>
+            <button class="btn" id="btnToggleChatLocList">收合列表</button>
+          </div>
+        </div>
+        <div class="enc-list" id="chatLocList"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3 id="chatCardTitle">對話內容</h3>
+          <div class="log-controls">
+            <input type="text" id="chatSearch" placeholder="搜尋發話者或對話內容...">
+            <span style="font-size:12px;color:var(--text-2)" id="chatCountText"></span>
+          </div>
+        </div>
+        <div class="chat-filter-bar" id="chatChannelFilters"></div>
+        <div class="chat-list" id="chatLogList"></div>
+      </div>
+    </div>
   </div>
 </main>
 
@@ -754,9 +890,15 @@
   // ===== 2. Binary FFXIV Log & SeString Decoder =====
   const utf8Decoder = new TextDecoder('utf-8');
 
-  function decodeSeString(bytes) {
-    const out = [];
+  function decodeSeStringParts(bytes) {
+    const parts = [];
+    let out = [];
     let i = 0;
+    const flush = () => {
+      const s = utf8Decoder.decode(new Uint8Array(out)).replace(/[\uE000-\uF8FF]/g, m => (m === '\uE06F' ? '▸' : '')).trim();
+      parts.push(s);
+      out = [];
+    };
     while (i < bytes.length) {
       if (bytes[i] === 0x02 && i + 2 < bytes.length) {
         const type = bytes[i + 1];
@@ -774,11 +916,12 @@
           continue;
         }
       }
-      if (bytes[i] === 0x1F) { i++; continue; }
+      if (bytes[i] === 0x1F) { flush(); i++; continue; }
       out.push(bytes[i]);
       i++;
     }
-    return utf8Decoder.decode(new Uint8Array(out)).replace(/[\uE000-\uF8FF]/g, m => (m === '\uE06F' ? '▸' : '')).trim();
+    flush();
+    return parts;
   }
 
   function parseBinaryLog(buffer, fileName) {
@@ -806,12 +949,188 @@
         if (!firstTs) firstTs = ts;
         lastTs = ts;
         const msgBytes = bytes.subarray(pos + 8, pos + entryLen);
-        const text = decodeSeString(msgBytes);
-        entries.push({ seq: startIdx + i, ts, code, text, fileName });
+        const parts = decodeSeStringParts(msgBytes);
+        const sender = parts.length >= 3 ? parts[1] : '';
+        const body = parts.length >= 3 ? parts.slice(2).join(' ').trim() : parts.join(' ').trim();
+        const text = sender ? `${sender}：${body}` : body;
+        entries.push({ seq: startIdx + i, ts, code, sender, body, text, fileName });
       }
       prev = cur;
     }
     return { fileName, startIdx, endIdx, firstTs, lastTs, entries };
+  }
+
+  // ===== 2.5 Chat Channel Classifier & Location Segmenter =====
+  const CHAT_FILTER_GROUPS = [
+    { key: 'party', label: '小隊', color: '#38bdf8', defaultOn: true },
+    { key: 'alliance', label: '團隊', color: '#fb923c', defaultOn: true },
+    { key: 'fc', label: '部隊', color: '#60a5fa', defaultOn: true },
+    { key: 'say', label: '說話', color: '#e2e8f0', defaultOn: true },
+    { key: 'tell', label: '悄悄話', color: '#f472b6', defaultOn: true },
+    { key: 'ls', label: '通訊貝', color: '#a3e635', defaultOn: true },
+    { key: 'cwls', label: '跨服貝', color: '#2dd4bf', defaultOn: true },
+    { key: 'shout', label: '呼喊/喊話', color: '#facc15', defaultOn: true },
+    { key: 'nn', label: '新手頻道', color: '#4ade80', defaultOn: true },
+    { key: 'pvpteam', label: 'PvP小隊', color: '#f87171', defaultOn: true },
+    { key: 'emote', label: '情緒動作', color: '#c084fc', defaultOn: true },
+    { key: 'npc', label: 'NPC 對話', color: '#94a3b8', defaultOn: false }
+  ];
+
+  function isPlayerChatCode(code) {
+    return (code >= 0x000A && code <= 0x001E) || (code >= 0x0024 && code <= 0x002C);
+  }
+
+  function getChatChannel(code) {
+    if (code === 0x000A) return { group: 'say', label: '說話', color: '#e2e8f0', isPlayer: true };
+    if (code === 0x000B) return { group: 'shout', label: '呼喊', color: '#fb923c', isPlayer: true };
+    if (code === 0x000C) return { group: 'tell', label: '悄悄話→', color: '#f472b6', isPlayer: true };
+    if (code === 0x000D) return { group: 'tell', label: '悄悄話←', color: '#f472b6', isPlayer: true };
+    if (code === 0x000E) return { group: 'party', label: '小隊', color: '#38bdf8', isPlayer: true };
+    if (code === 0x000F) return { group: 'alliance', label: '團隊', color: '#fb923c', isPlayer: true };
+    if (code >= 0x0010 && code <= 0x0017) return { group: 'ls', label: `通訊貝${code - 0x000F}`, color: '#a3e635', isPlayer: true };
+    if (code === 0x0018) return { group: 'fc', label: '部隊', color: '#60a5fa', isPlayer: true };
+    if (code === 0x001B) return { group: 'nn', label: '新手頻道', color: '#4ade80', isPlayer: true };
+    if (code === 0x001C) return { group: 'emote', label: '自訂動作', color: '#c084fc', isPlayer: true };
+    if (code === 0x001D) return { group: 'emote', label: '情緒動作', color: '#c084fc', isPlayer: true };
+    if (code === 0x001E) return { group: 'shout', label: '喊話', color: '#facc15', isPlayer: true };
+    if (code === 0x0024) return { group: 'pvpteam', label: 'PvP小隊', color: '#f87171', isPlayer: true };
+    if (code >= 0x0025 && code <= 0x002C) return { group: 'cwls', label: `跨服貝${code - 0x0024}`, color: '#2dd4bf', isPlayer: true };
+    if (code === 0x0044) return { group: 'npc', label: 'NPC', color: '#94a3b8', isPlayer: false };
+    return null;
+  }
+
+  function buildChatLocations(entries) {
+    const RE_WORLD_WELCOME = /^歡迎來到\s*(.+?)[！!]?$/;
+    const RE_WORLD_TRAVEL = /^使用跨界傳送移動到了(.+?)[。.]?$/;
+    const RE_INSTANCE_ZONE = /目前所在副本區為「(.+?)」/;
+    const RE_MOVE_AREA = /^移動到了(.+?)……$/;
+
+    const segments = [];
+    let currentWorld = '';
+    let inDuty = false;
+    let inPvp = false;
+    let cur = null;
+
+    const getDefaultFieldName = () => currentWorld ? `野外 / 主城 (${currentWorld})` : '野外 / 主城';
+
+    const finishCur = () => {
+      if (cur && cur.messages.length > 0) {
+        cur.id = segments.length;
+        cur.startTs = cur.messages[0].ts;
+        cur.endTs = cur.messages[cur.messages.length - 1].ts;
+        cur.files = [...cur.fileSet];
+        segments.push(cur);
+      }
+      cur = null;
+    };
+
+    const startSeg = (name, kind) => {
+      if (cur && cur.messages.length === 0) {
+        cur.name = name;
+        cur.kind = kind;
+        return;
+      }
+      finishCur();
+      cur = {
+        id: 0, name, kind,
+        messages: [], playerCount: 0, npcCount: 0,
+        channelCounts: {}, fileSet: new Set()
+      };
+    };
+
+    const ensureSeg = (ts) => {
+      if (!cur) {
+        startSeg(inPvp ? 'PvP 區域' : getDefaultFieldName(), inPvp ? 'pvp' : 'field');
+      } else if (!inDuty && cur.kind === 'field' && cur.messages.length > 0) {
+        const prevTs = cur.messages[cur.messages.length - 1].ts;
+        const d1 = new Date(prevTs * 1000), d2 = new Date(ts * 1000);
+        const diffDay = d1.getFullYear() !== d2.getFullYear() || d1.getMonth() !== d2.getMonth() || d1.getDate() !== d2.getDate();
+        if (diffDay || (ts - prevTs) > 1800) {
+          startSeg(getDefaultFieldName(), 'field');
+        }
+      }
+    };
+
+    for (const e of entries) {
+      const t = e.body || e.text || '';
+      const ev = e.code & 0x7F;
+
+      if (e.code === 0x0003) {
+        const mw = t.match(RE_WORLD_WELCOME);
+        if (mw) {
+          currentWorld = mw[1].replace(/^(?:優待伺服器|新伺服器|擁擠伺服器)\s*/, '').trim();
+          if (!inDuty && !inPvp) startSeg(getDefaultFieldName(), 'field');
+          continue;
+        }
+      }
+
+      if (ev === 0x39) {
+        const mt = t.match(RE_WORLD_TRAVEL);
+        if (mt) {
+          currentWorld = mt[1].trim();
+          if (!inDuty && !inPvp) startSeg(getDefaultFieldName(), 'field');
+          continue;
+        }
+        const mds = t.match(RE_DUTY_START);
+        if (mds) {
+          const dutyName = (mds[1] || mds[2] || '').trim();
+          inDuty = true;
+          const isPvpDuty = inPvp || RE_PVP_ENTER.test(dutyName);
+          startSeg(dutyName, isPvpDuty ? 'pvp' : 'duty');
+          continue;
+        }
+        if (RE_DUTY_END.test(t)) {
+          inDuty = false;
+          finishCur();
+          continue;
+        }
+        if (RE_PVP_ENTER.test(t)) {
+          inPvp = true;
+          if (!inDuty) startSeg('PvP 區域', 'pvp');
+          continue;
+        }
+        if (RE_PVP_LEAVE.test(t)) {
+          inPvp = false;
+          inDuty = false;
+          finishCur();
+          continue;
+        }
+        const miz = t.match(RE_INSTANCE_ZONE);
+        if (miz) {
+          const zName = miz[1].trim();
+          if (zName && !inDuty) startSeg(zName, 'zone');
+          continue;
+        }
+        const mma = t.match(RE_MOVE_AREA);
+        if (mma && !inDuty) {
+          const aName = mma[1].trim();
+          if (aName) startSeg(aName, 'zone');
+          continue;
+        }
+      }
+
+      const ch = getChatChannel(e.code);
+      if (!ch) continue;
+      if (!t && !e.sender) continue;
+
+      ensureSeg(e.ts);
+      const msg = {
+        seq: e.seq, ts: e.ts, code: e.code,
+        channel: ch,
+        sender: e.sender || '',
+        body: t,
+        fileName: e.fileName || '',
+        locName: cur.name,
+        locKind: cur.kind
+      };
+      cur.messages.push(msg);
+      if (ch.isPlayer) cur.playerCount++;
+      else cur.npcCount++;
+      cur.channelCounts[ch.group] = (cur.channelCounts[ch.group] || 0) + 1;
+      if (e.fileName) cur.fileSet.add(e.fileName);
+    }
+    finishCur();
+    return segments;
   }
 
   // ===== 3. Combat Event Parser & Smart Wipe / Encounter Splitter =====
@@ -895,6 +1214,8 @@
     const reRevive = /^(.+?)從無法戰鬥狀態復甦了。$/;
 
     for (const e of entries) {
+      // Never include player chat channels in combat events or exported combat reports
+      if (isPlayerChatCode(e.code)) continue;
       const ev = e.code & 0x7F;
       const isStart = (e.code & 0x80) !== 0;
       const group = getSourceGroup(e.code);
@@ -1246,6 +1567,14 @@
         }
         if (ev.sysKind === 'unseal') {
           curEvents.push(ev);
+          // FFXIV logs "封鎖解除了" 1-2s BEFORE the final boss kill or last player's wipe death; absorb them before flushing
+          while (i + 1 < events.length && (events[i + 1].ts - ev.ts) <= 3) {
+            const nxt = events[i + 1];
+            if (nxt.type === 'sys' || nxt.type === 'dmg') break;
+            curEvents.push(nxt);
+            if (nxt.type === 'death') deadNow.add(nxt.victim);
+            i++;
+          }
           inSealedArena = false;
           if (/任務結束了/.test(ev.text)) inPvpZone = false;
           // If several players are dead when arena unseals, it's a wipe; otherwise clear
@@ -1863,14 +2192,22 @@
     sortKey: 'total',
     sortAsc: false,
     timelineWin: 5,
-    hiddenSeries: new Set()
+    hiddenSeries: new Set(),
+    viewMode: 'combat',
+    chatLocations: [],
+    currentChatLocId: '__ALL__',
+    chatLocFilter: '__ALL__',
+    chatHideNpcOnly: true,
+    chatLocCollapsed: false,
+    chatChannelsEnabled: new Set(CHAT_FILTER_GROUPS.filter(g => g.defaultOn).map(g => g.key)),
+    chatSearch: ''
   };
 
   const $ = id => document.getElementById(id);
   // 語意化版本 (Semantic Versioning): https://semver.org/lang/zh-TW/
   // MAJOR.MINOR.PATCH — 主版本(不相容變更).次版本(向下相容新功能).修訂號(向下相容問題修正)
-  const APP_VERSION = '1.2.2';
-  const APP_UPDATED_DATE = '2026-12-17';
+  const APP_VERSION = '1.3.0';
+  const APP_UPDATED_DATE = '2026-12-18';
   if ($('verBadge')) $('verBadge').textContent = `v${APP_VERSION}`;
   if ($('landingFooterVer')) $('landingFooterVer').textContent = `FFXIV Combat Log Analyzer · v${APP_VERSION} (${APP_UPDATED_DATE})`;
 
@@ -1907,16 +2244,31 @@
     state.parsed.fileNames = parsedLogs.map(p => p.fileName);
     state.parsed.totalEntries = mergedEntries.length;
 
+    state.chatLocations = buildChatLocations(mergedEntries);
+    state.currentChatLocId = '__ALL__';
+    state.chatLocFilter = '__ALL__';
+    state.chatSearch = '';
+    if ($('chatSearch')) $('chatSearch').value = '';
+    const totalPlayerChat = state.chatLocations.reduce((s, loc) => s + loc.playerCount, 0);
+    const totalAllChat = state.chatLocations.reduce((s, loc) => s + loc.messages.length, 0);
+    if ($('modeChatCount')) $('modeChatCount').textContent = `${totalPlayerChat.toLocaleString()} 則`;
+    if ($('chatMetaSummary')) {
+      $('chatMetaSummary').textContent = `來源：${parsedLogs.length} 檔 · 共 ${totalPlayerChat.toLocaleString()} 則玩家對話（含 NPC 共 ${totalAllChat.toLocaleString()} 則）`;
+    }
+
     state.encounters = [];
     state.isSingleSlice = false;
     $('dropzone').classList.add('hidden');
     $('landingGuide').classList.add('hidden');
     $('dashboard').classList.remove('hidden');
+    $('modeSwitcher').classList.remove('hidden');
     $('encDrawer').classList.remove('hidden');
-    $('mergePetWrap').classList.remove('hidden');
-    $('btnExport').classList.remove('hidden');
 
     resplitAndRender(true);
+    refreshChatLocationFilterOptions();
+    renderChatChannelFilters();
+    const initialMode = (state.encounters.length === 0 && totalAllChat > 0) ? 'chat' : 'combat';
+    setViewMode(initialMode);
   }
 
   function loadEncounterSlice(slice) {
@@ -1965,6 +2317,10 @@
     $('dropzone').classList.add('hidden');
     $('landingGuide').classList.add('hidden');
     $('dashboard').classList.remove('hidden');
+    $('modeSwitcher').classList.add('hidden');
+    $('combatView').classList.remove('hidden');
+    $('chatView').classList.add('hidden');
+    state.viewMode = 'combat';
     $('encDrawer').classList.add('hidden');
     $('btnOpenFolder').classList.add('hidden');
     $('btnOpen').classList.add('hidden');
@@ -2058,7 +2414,7 @@
     state.encounters = splitEncounters(state.parsed, state.gapSec);
     refreshBossFilterOptions();
     const visible = getVisibleEncounters();
-    if (selectLatest || !visible.some(e => e.id === state.currentEncId)) {
+    if (visible.length && (selectLatest || !visible.some(e => e.id === state.currentEncId))) {
       // Default to the most recent combat encounter
       state.currentEncId = visible[visible.length - 1].id;
     }
@@ -2068,7 +2424,7 @@
     state.selectedDeathId = null;
     state.hiddenSeries.clear();
     renderEncounterList();
-    recomputeAndRender();
+    if (visible.length) recomputeAndRender();
   }
 
   function renderEncounterList() {
@@ -2077,6 +2433,7 @@
     const wipes = visible.filter(e => e.outcome === 'wipe').length;
     const clears = visible.filter(e => e.outcome === 'clear').length;
     $('encCountBadge').textContent = `顯示 ${visible.length} / ${total} 場（通關 ${clears} · 滅團 ${wipes}）`;
+    if ($('modeCombatCount')) $('modeCombatCount').textContent = `${visible.length} 場`;
 
     const listEl = $('encList');
     if (state.encListCollapsed) {
@@ -2891,10 +3248,204 @@
     return [];
   }
 
+  // ===== 8.5 View Mode Switcher & Chat Log Viewer =====
+  function setViewMode(mode) {
+    state.viewMode = (mode === 'chat' && !state.isSingleSlice) ? 'chat' : 'combat';
+    const isChat = state.viewMode === 'chat';
+    $('modeBtnCombat').classList.toggle('active', !isChat);
+    $('modeBtnChat').classList.toggle('active', isChat);
+    $('combatView').classList.toggle('hidden', isChat);
+    $('chatView').classList.toggle('hidden', !isChat);
+    if (!state.isSingleSlice) {
+      $('mergePetWrap').classList.toggle('hidden', isChat);
+      $('btnExport').classList.toggle('hidden', isChat || state.encounters.length === 0);
+    }
+    if (isChat) {
+      renderChatLocationList();
+      renderChatMessages();
+    } else if (!$('tab-timeline').classList.contains('hidden')) {
+      renderTimelineChart();
+    }
+  }
+
+  function refreshChatLocationFilterOptions() {
+    const sel = $('chatLocFilterSelect');
+    if (!sel) return;
+    const names = new Map();
+    for (const loc of state.chatLocations) {
+      if (state.chatHideNpcOnly && loc.playerCount === 0) continue;
+      names.set(loc.name, (names.get(loc.name) || 0) + loc.playerCount);
+    }
+    const prev = state.chatLocFilter;
+    let html = '<option value="__ALL__">全部地點 / 副本</option>';
+    for (const [name, cnt] of names.entries()) {
+      html += `<option value="${escHtml(name)}">${escHtml(name)} (${cnt} 則)</option>`;
+    }
+    sel.innerHTML = html;
+    if (prev !== '__ALL__' && names.has(prev)) sel.value = prev;
+    else { state.chatLocFilter = '__ALL__'; sel.value = '__ALL__'; }
+  }
+
+  function getVisibleChatLocations() {
+    return state.chatLocations.filter(loc => {
+      if (state.chatHideNpcOnly && loc.playerCount === 0) return false;
+      if (state.chatLocFilter !== '__ALL__' && loc.name !== state.chatLocFilter) return false;
+      return true;
+    });
+  }
+
+  function renderLocKindBadge(kind) {
+    if (kind === 'all') return '<span class="loc-badge loc-all">全部</span>';
+    if (kind === 'duty') return '<span class="loc-badge loc-duty">副本</span>';
+    if (kind === 'pvp') return '<span class="loc-badge loc-pvp">PvP</span>';
+    if (kind === 'zone') return '<span class="loc-badge loc-zone">區域</span>';
+    return '<span class="loc-badge loc-field">野外</span>';
+  }
+
+  function renderChatLocationList() {
+    const visible = getVisibleChatLocations();
+    const total = state.chatLocations.length;
+    const totalPlayer = visible.reduce((s, l) => s + l.playerCount, 0);
+    $('chatLocCountBadge').textContent = `顯示 ${visible.length} / ${total} 個地點區段（${totalPlayer.toLocaleString()} 則玩家對話）`;
+
+    const listEl = $('chatLocList');
+    if (state.chatLocCollapsed) {
+      listEl.classList.add('hidden');
+      $('btnToggleChatLocList').textContent = '展開列表';
+      return;
+    }
+    listEl.classList.remove('hidden');
+    $('btnToggleChatLocList').textContent = '收合列表';
+
+    if (!visible.length) {
+      listEl.innerHTML = '<div class="empty-msg">目前沒有符合條件的對話紀錄。可嘗試取消「隱藏純 NPC 區域」或切換地點篩選。</div>';
+      return;
+    }
+
+    const chLabelMap = {};
+    for (const g of CHAT_FILTER_GROUPS) chLabelMap[g.key] = g;
+
+    const allRow = `
+      <div class="chat-loc-item ${state.currentChatLocId === '__ALL__' ? 'active' : ''}" data-clid="__ALL__">
+        <span>${renderLocKindBadge('all')}</span>
+        <span style="font-weight:700">全部地點 / 副本（合併檢視）</span>
+        <span class="col-hide-sm" style="color:var(--text-2);font-size:12px">${formatDateTime(visible[0].startTs)}</span>
+        <span style="text-align:right;font-weight:600;color:#93c5fd">${totalPlayer.toLocaleString()} 則</span>
+        <span class="chat-ch-summary col-hide-sm"><span class="chat-ch-mini">${visible.length} 個區段</span></span>
+      </div>`;
+
+    const ordered = [...visible].reverse();
+    const rows = ordered.map(loc => {
+      const topChs = Object.entries(loc.channelCounts)
+        .filter(([k]) => k !== 'npc')
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 3)
+        .map(([k, cnt]) => {
+          const info = chLabelMap[k] || { label: k, color: '#cbd5e1' };
+          return `<span class="chat-ch-mini" style="border-color:${info.color}55;color:${info.color}">${info.label} ${cnt}</span>`;
+        }).join('');
+      const npcMini = (!topChs && loc.npcCount > 0)
+        ? `<span class="chat-ch-mini">NPC ${loc.npcCount}</span>` : '';
+      return `
+        <div class="chat-loc-item ${state.currentChatLocId === loc.id ? 'active' : ''}" data-clid="${loc.id}">
+          <span>${renderLocKindBadge(loc.kind)}</span>
+          <span style="font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="${escHtml(loc.name)}">${escHtml(loc.name)}</span>
+          <span class="col-hide-sm" style="color:var(--text-2);font-size:12px">${formatDateTime(loc.startTs)}</span>
+          <span style="text-align:right;font-weight:600">${loc.playerCount > 0 ? loc.playerCount.toLocaleString() + ' 則' : '0 則'}</span>
+          <span class="chat-ch-summary col-hide-sm">${topChs || npcMini}</span>
+        </div>`;
+    }).join('');
+
+    listEl.innerHTML = allRow + rows;
+    listEl.querySelectorAll('.chat-loc-item').forEach(el => {
+      el.addEventListener('click', () => {
+        const raw = el.getAttribute('data-clid');
+        state.currentChatLocId = raw === '__ALL__' ? '__ALL__' : parseInt(raw, 10);
+        renderChatLocationList();
+        renderChatMessages();
+      });
+    });
+  }
+
+  function renderChatChannelFilters() {
+    const bar = $('chatChannelFilters');
+    if (!bar) return;
+    bar.innerHTML = CHAT_FILTER_GROUPS.map(g => {
+      const on = state.chatChannelsEnabled.has(g.key);
+      return `<span class="chat-ch-pill ${on ? 'active' : ''}" data-ch="${g.key}" style="${on ? `border-color:${g.color}88` : ''}">
+        <span class="chat-ch-dot" style="background:${g.color}"></span>${g.label}
+      </span>`;
+    }).join('');
+    bar.querySelectorAll('.chat-ch-pill').forEach(pill => {
+      pill.addEventListener('click', () => {
+        const k = pill.getAttribute('data-ch');
+        if (state.chatChannelsEnabled.has(k)) state.chatChannelsEnabled.delete(k);
+        else state.chatChannelsEnabled.add(k);
+        renderChatChannelFilters();
+        renderChatMessages();
+      });
+    });
+  }
+
+  function renderChatMessages() {
+    const visibleLocs = getVisibleChatLocations();
+    const isAll = state.currentChatLocId === '__ALL__';
+    let msgs = [];
+    if (isAll) {
+      for (const loc of visibleLocs) msgs.push(...loc.messages);
+      $('chatCardTitle').textContent = state.chatLocFilter === '__ALL__'
+        ? '全部地點 / 副本對話內容'
+        : `${state.chatLocFilter} — 全部區段對話`;
+    } else {
+      const loc = state.chatLocations.find(l => l.id === state.currentChatLocId);
+      if (loc) {
+        msgs = loc.messages;
+        $('chatCardTitle').textContent = `${loc.name}（${formatDateTime(loc.startTs)} ~ ${formatTime(loc.endTs)}）`;
+      } else {
+        $('chatCardTitle').textContent = '對話內容';
+      }
+    }
+
+    const q = (state.chatSearch || '').trim().toLowerCase();
+    const filtered = msgs.filter(m => {
+      if (!state.chatChannelsEnabled.has(m.channel.group)) return false;
+      if (q && !m.sender.toLowerCase().includes(q) && !m.body.toLowerCase().includes(q) && !m.locName.toLowerCase().includes(q)) return false;
+      return true;
+    });
+
+    $('chatCountText').textContent = `顯示 ${Math.min(filtered.length, 2000).toLocaleString()} / ${filtered.length.toLocaleString()} 則`;
+    const listEl = $('chatLogList');
+    if (!filtered.length) {
+      listEl.innerHTML = '<div class="empty-msg">沒有符合篩選條件的對話紀錄。</div>';
+      return;
+    }
+
+    const selfName = state.parsed?.selfName || '';
+    const selfBase = selfName.split('@')[0];
+    const slice = filtered.slice(0, 2000);
+    listEl.innerHTML = slice.map(m => {
+      const sp = m.sender.split('@');
+      const sName = sp[0], sSrv = sp[1] || '';
+      const isSelf = selfBase && sName === selfBase;
+      const senderHtml = m.sender
+        ? `<span class="chat-sender" style="color:${m.channel.color}">${escHtml(sName)}${sSrv ? `<span class="server-tag">${escHtml(sSrv)}</span>` : ''}${isSelf ? '<span class="self-tag">你</span>' : ''}</span>`
+        : '';
+      const locTag = isAll ? `<span class="chat-loc-tag">${escHtml(m.locName)}</span>` : '';
+      return `<div class="chat-row">
+        <span class="chat-ts">${formatDateTime(m.ts)}</span>
+        <span class="chat-ch-badge" style="background:${m.channel.color}22;color:${m.channel.color};border:1px solid ${m.channel.color}44">${escHtml(m.channel.label)}</span>
+        <span class="chat-body">${locTag}${senderHtml}<span class="chat-msg">${escHtml(m.body)}</span></span>
+      </div>`;
+    }).join('');
+  }
+
   function exportStandaloneHtml() {
     const enc = state.encounters.find(e => e.id === state.currentEncId);
     if (!enc) return;
-    // Export ONLY the exact log entries belonging to the selected encounter
+    // Export ONLY combat log entries belonging to the selected encounter (never player chat)
+    const combatOnlyEntries = enc.events
+      .filter(e => !isPlayerChatCode(e.code))
+      .map(e => [e.seq, e.ts, e.code, e.text, e.fileName || '']);
     const slicePayload = {
       format: 'encounter-slice-v1',
       duty: enc.duty || null,
@@ -2902,7 +3453,7 @@
       outcome: enc.outcome,
       pullNum: enc.pullNum,
       files: enc.files,
-      entries: enc.events.map(e => [e.seq, e.ts, e.code, e.text, e.fileName || ''])
+      entries: combatOnlyEntries
     };
     const payload = JSON.stringify(slicePayload).replace(/<\//g, '<\\/');
     const replaced = CLEAN_TEMPLATE_HTML.replace(
@@ -2984,6 +3535,32 @@
   $('btnToggleEncList').addEventListener('click', () => {
     state.encListCollapsed = !state.encListCollapsed;
     renderEncounterList();
+  });
+  $('modeBtnCombat').addEventListener('click', () => setViewMode('combat'));
+  $('modeBtnChat').addEventListener('click', () => setViewMode('chat'));
+  $('chatLocFilterSelect').addEventListener('change', e => {
+    state.chatLocFilter = e.target.value || '__ALL__';
+    state.currentChatLocId = '__ALL__';
+    renderChatLocationList();
+    renderChatMessages();
+  });
+  $('chatHideNpcOnlyCheck').addEventListener('change', e => {
+    state.chatHideNpcOnly = e.target.checked;
+    refreshChatLocationFilterOptions();
+    const visible = getVisibleChatLocations();
+    if (state.currentChatLocId !== '__ALL__' && !visible.some(l => l.id === state.currentChatLocId)) {
+      state.currentChatLocId = '__ALL__';
+    }
+    renderChatLocationList();
+    renderChatMessages();
+  });
+  $('btnToggleChatLocList').addEventListener('click', () => {
+    state.chatLocCollapsed = !state.chatLocCollapsed;
+    renderChatLocationList();
+  });
+  $('chatSearch').addEventListener('input', e => {
+    state.chatSearch = e.target.value || '';
+    renderChatMessages();
   });
   $('mergePetCheck').addEventListener('change', e => {
     state.mergePets = e.target.checked;
