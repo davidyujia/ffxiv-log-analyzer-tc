@@ -25,8 +25,128 @@
     --crit: #fbbf24;
     --dh: #38bdf8;
     --cdh: #f472b6;
+    --good: #4ade80;
+    --warn: #fbbf24;
+    --danger: #f87171;
+    --info: #60a5fa;
+    --shield: #eab308;
+    --purple: #d8b4fe;
     --radius: 10px;
   }
+  html[data-theme="light"] {
+    --bg-0: #f1f5f9;
+    --bg-1: #ffffff;
+    --bg-2: #f8fafc;
+    --bg-3: #e2e8f0;
+    --border: #cbd5e1;
+    --text-1: #0f172a;
+    --text-2: #475569;
+    --text-3: #64748b;
+    --accent: #2563eb;
+    --crit: #b45309;
+    --dh: #0284c7;
+    --cdh: #db2777;
+    --good: #15803d;
+    --warn: #b45309;
+    --danger: #b91c1c;
+    --info: #1d4ed8;
+    --shield: #a16207;
+    --purple: #7e22ce;
+  }
+  .t-good { color: var(--good); }
+  .t-warn { color: var(--warn); }
+  .t-danger { color: var(--danger); }
+  .t-info { color: var(--info); }
+  .t-shield { color: var(--shield); font-weight: 600; }
+  .t-purple { color: var(--purple); }
+  .t-muted { color: var(--text-2); }
+  .t-dim { color: var(--text-3); }
+  .t-mono { font-family: Consolas, monospace; white-space: nowrap; }
+  .t-trunc { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .t-bold { font-weight: 600; }
+  .t-sm { font-size: 12px; }
+  html[data-theme="light"] header { background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%); }
+  html[data-theme="light"] .btn:hover { background: #e2e8f0; border-color: #94a3b8; }
+  html[data-theme="light"] .btn-folder { background: #dbeafe; border-color: #93c5fd; color: #1e40af; }
+  html[data-theme="light"] .btn-folder:hover { background: #bfdbfe; }
+  html[data-theme="light"] .tab.active { color: var(--accent); font-weight: 700; }
+  html[data-theme="light"] .tab:hover { color: var(--text-1); }
+  html[data-theme="light"] thead th { background: #f1f5f9; color: #334155; }
+  html[data-theme="light"] thead th:hover { color: #0f172a; }
+  html[data-theme="light"] tr.player-row:hover,
+  html[data-theme="light"] .log-row:hover,
+  html[data-theme="light"] .chat-row:hover { background: rgba(15, 23, 42, 0.04); }
+  html[data-theme="light"] .dps-val { color: #0f172a; }
+  html[data-theme="light"] .dps-val.t-good { color: var(--good); }
+  html[data-theme="light"] .dps-val.t-warn { color: var(--warn); }
+  html[data-theme="light"] .dps-val.t-danger { color: var(--danger); }
+  html[data-theme="light"] .death-val { color: var(--danger); }
+  html[data-theme="light"] .detail-panel { background: #f8fafc; }
+  html[data-theme="light"] .notice { background: rgba(37, 99, 235, 0.08); border-color: rgba(37, 99, 235, 0.25); color: #1e40af; }
+  html[data-theme="light"] .chat-privacy-notice { background: rgba(2, 132, 199, 0.08); border-color: rgba(2, 132, 199, 0.28); color: #0369a1; }
+  html[data-theme="light"] .chat-filter-bar { background: #f1f5f9; }
+  html[data-theme="light"] .chat-ch-pill.active { color: #0f172a; background: #ffffff; }
+  html[data-theme="light"] .mode-btn.active { color: #1e3a8a; background: rgba(37, 99, 235, 0.14); }
+  html[data-theme="light"] .mode-btn.active .mode-count { color: #1d4ed8; background: rgba(37, 99, 235, 0.18); }
+  html[data-theme="light"] .guide-step { color: #1d4ed8; }
+  html[data-theme="light"] .self-tag { color: #92400e; background: rgba(245, 158, 11, 0.2); border-color: rgba(217, 119, 6, 0.45); }
+  html[data-theme="light"] .ver-badge { color: #1d4ed8; background: rgba(37, 99, 235, 0.12); border-color: rgba(37, 99, 235, 0.3); }
+  html[data-theme="light"] .duty-tag { color: #1d4ed8; background: rgba(37, 99, 235, 0.1); border-color: rgba(37, 99, 235, 0.28); }
+  html[data-theme="light"] .enc-badge.eb-clear { color: #15803d; }
+  html[data-theme="light"] .enc-badge.eb-wipe { color: #b91c1c; }
+  html[data-theme="light"] .enc-badge.eb-pull { color: #1d4ed8; }
+  html[data-theme="light"] .enc-badge.eb-pvp { color: #7e22ce; }
+  html[data-theme="light"] .lt-dmg { color: #b91c1c; }
+  html[data-theme="light"] .lt-heal { color: #15803d; }
+  html[data-theme="light"] .lt-act { color: #1d4ed8; }
+  html[data-theme="light"] .lt-death { color: #92400e; }
+  html[data-theme="light"] .lt-buff { color: #7e22ce; }
+  html[data-theme="light"] .lt-sys { color: #be185d; }
+  html[data-theme="light"] .lt-other { color: #334155; }
+  html[data-theme="light"] .loc-all { color: #1d4ed8; }
+  html[data-theme="light"] .loc-duty { color: #7e22ce; }
+  html[data-theme="light"] .loc-pvp { color: #b91c1c; }
+  html[data-theme="light"] .loc-zone { color: #0f766e; }
+  html[data-theme="light"] .loc-field { color: #334155; }
+  html[data-theme="light"] .guide-notes code { background: #e2e8f0; color: #0f172a; }
+  html[data-theme="light"] .oh-low { color: #15803d; }
+  html[data-theme="light"] .oh-mid { color: #b45309; }
+  html[data-theme="light"] .oh-high { color: #b91c1c; }
+  .mit-bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 10px; font-size: 12px; }
+  .mit-pill { padding: 2px 7px; border-radius: 99px; font-weight: 600; font-size: 11.5px; border: 1px solid transparent; }
+  .mit-self { background: rgba(59, 130, 246, 0.16); color: #93c5fd; border-color: rgba(59, 130, 246, 0.35); }
+  .mit-enemy { background: rgba(168, 85, 247, 0.16); color: #d8b4fe; border-color: rgba(168, 85, 247, 0.35); }
+  .mit-none { background: rgba(239, 68, 68, 0.14); color: #fca5a5; border-color: rgba(239, 68, 68, 0.3); }
+  html[data-theme="light"] .mit-self { color: #1d4ed8; }
+  html[data-theme="light"] .mit-enemy { color: #7e22ce; }
+  html[data-theme="light"] .mit-none { color: #b91c1c; }
+  .lb-tag {
+    font-size: 10.5px; font-weight: 700; color: #fde68a; background: rgba(245, 158, 11, 0.22);
+    border: 1px solid rgba(245, 158, 11, 0.45); padding: 1px 5px; border-radius: 4px; margin-left: 6px;
+  }
+  .rev-tag {
+    font-size: 10.5px; font-weight: 700; color: #86efac; background: rgba(34, 197, 94, 0.18);
+    border: 1px solid rgba(34, 197, 94, 0.4); padding: 1px 5px; border-radius: 4px; margin-left: 6px;
+  }
+  html[data-theme="light"] .lb-tag { color: #92400e; }
+  html[data-theme="light"] .rev-tag { color: #15803d; }
+  .chat-sender.clickable { cursor: pointer; }
+  .chat-sender.clickable:hover { text-decoration: underline; }
+  .chat-row.highlighted {
+    background: rgba(76, 141, 255, 0.16);
+    border-left: 3px solid var(--accent);
+    padding-left: 13px;
+  }
+  html[data-theme="light"] .chat-row.highlighted {
+    background: rgba(37, 99, 235, 0.12);
+  }
+  .sender-filter-chip {
+    display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600;
+    padding: 3px 10px; border-radius: 99px; cursor: pointer;
+    background: rgba(76, 141, 255, 0.18); color: #93c5fd; border: 1px solid rgba(76, 141, 255, 0.45);
+  }
+  html[data-theme="light"] .sender-filter-chip { color: #1d4ed8; }
+  canvas#progressChart { width: 100%; height: 240px; display: block; }
   * { box-sizing: border-box; }
   body {
     margin: 0;
@@ -209,7 +329,7 @@
   }
   .enc-files { font-size: 11.5px; color: var(--text-3); font-family: Consolas, monospace; text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .tabs {
-    display: flex; gap: 4px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 4px; border-bottom: 1px solid var(--border);
     margin-bottom: 16px; overflow-x: auto;
   }
   .tab {
@@ -410,19 +530,14 @@
   <div class="brand">
     <div class="brand-icon">XIV</div>
     <div>
-      <h1>FFXIV 戰鬥紀錄分析器 <span class="ver-badge" id="verBadge">v1.3.6</span></h1>
+      <h1>FFXIV 戰鬥紀錄分析器 <span class="ver-badge" id="verBadge">v1.4.0</span></h1>
       <div class="sub">FFXIV 繁中原生戰鬥紀錄離線分析 · 支援資料夾自動合併與滅團拆場</div>
     </div>
   </div>
   <div class="header-actions">
     <input type="file" id="fileInput" accept=".log" multiple class="hidden" aria-label="開啟 .log 檔案">
     <input type="file" id="folderInput" webkitdirectory directory multiple class="hidden" aria-label="選擇 log 資料夾">
-    <button class="btn btn-folder" id="btnOpenFolder">選擇 log 資料夾</button>
-    <button class="btn" id="btnOpen">開啟 .log 檔案</button>
-    <label class="toggle hidden" id="mergePetWrap" title="將召喚物/寵物傷害合併至對應職業玩家">
-      <input type="checkbox" id="mergePetCheck" checked> 合併寵物傷害
-    </label>
-    <button class="btn btn-primary hidden" id="btnExport">匯出此場 HTML 報告</button>
+    <button class="btn" id="btnThemeToggle" title="切換亮色 / 暗色主題" aria-label="切換亮色或暗色主題">☀️</button>
   </div>
 </header>
 
@@ -473,15 +588,21 @@
   </div>
 
   <div id="dashboard" class="hidden">
-    <div id="modeSwitcher" class="mode-switcher hidden">
-      <button class="mode-btn active" id="modeBtnCombat" data-mode="combat">
-        <span>戰鬥紀錄</span>
-        <span class="mode-count" id="modeCombatCount">0 場</span>
-      </button>
-      <button class="mode-btn" id="modeBtnChat" data-mode="chat">
-        <span>對話紀錄</span>
-        <span class="mode-count" id="modeChatCount">0 則</span>
-      </button>
+    <div id="modeBar" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px">
+      <div id="modeSwitcher" class="mode-switcher hidden" style="margin-bottom:0">
+        <button class="mode-btn active" id="modeBtnCombat" data-mode="combat">
+          <span>戰鬥紀錄</span>
+          <span class="mode-count" id="modeCombatCount">0 場</span>
+        </button>
+        <button class="mode-btn" id="modeBtnChat" data-mode="chat">
+          <span>對話紀錄</span>
+          <span class="mode-count" id="modeChatCount">0 則</span>
+        </button>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+        <button class="btn btn-folder" id="btnOpenFolder">選擇 log 資料夾</button>
+        <button class="btn" id="btnOpen">開啟 .log 檔案</button>
+      </div>
     </div>
 
     <div id="combatView">
@@ -529,6 +650,13 @@
       <button class="tab" data-tab="deaths" id="tabBtnDeaths">死亡紀錄 (0)</button>
       <button class="tab" data-tab="timeline">DPS 時間軸圖表</button>
       <button class="tab" data-tab="log">戰鬥紀錄明細</button>
+      <div style="margin-left:auto;display:flex;align-items:center;gap:8px;margin-bottom:6px;flex-shrink:0">
+        <label class="toggle" id="mergePetWrap" style="padding:4px 9px;font-size:12.5px" title="將召喚物/寵物傷害合併至對應職業玩家">
+          <input type="checkbox" id="mergePetCheck" checked> 合併寵物傷害
+        </label>
+        <button class="btn" id="btnCopySummary" style="padding:5px 12px;font-size:12.5px" title="複製純文字戰報摘要（方便貼到 Discord 或群組）">複製文字戰報</button>
+        <button class="btn btn-primary hidden" id="btnExport" style="padding:5px 12px;font-size:12.5px">匯出此場 HTML 報告</button>
+      </div>
     </div>
 
     <section id="tab-dmg" class="tab-panel">
@@ -595,8 +723,8 @@
           <h3>治療量排行 (點擊玩家列展開技能明細)</h3>
           <span style="font-size:12px;color:var(--text-2)" id="healSummaryText"></span>
         </div>
-        <div style="padding:7px 16px;font-size:12px;color:var(--text-3);background:#121826;border-bottom:1px solid var(--border)">
-          ※ <strong>有效治療 / 護盾 / 過量%(估)</strong> 依「隊友累計承傷缺血量」與護盾技能倍率推算（<span style="color:#4ade80">亮綠</span>＝有效治療、<span style="color:#eab308">黃色</span>＝護盾量、<span style="color:rgba(74,222,128,0.55)">淡綠</span>＝估算過量）。護盾倍率含鼓舞 180%/暴擊 360%、士氣高揚 160%、均衡診斷 180%/360%、均衡預後 320%、天星交錯 200%、慰藉 100%，數值皆僅供參考。
+        <div style="padding:7px 16px;font-size:12px;color:var(--text-3);background:var(--bg-2);border-bottom:1px solid var(--border)">
+          ※ <strong>有效治療 / 護盾 / 過量%(估)</strong> 依「隊友累計承傷缺血量」與護盾技能倍率推算（<span style="color:var(--good);font-weight:600">亮綠</span>＝有效治療、<span style="color:var(--shield);font-weight:600">黃色</span>＝護盾量、<span style="color:rgba(34,197,94,0.6)">淡綠</span>＝估算過量）。護盾倍率含鼓舞 180%/暴擊 360%、士氣高揚 160%、均衡診斷 180%/360%、均衡預後 320%、天星交錯 200%、慰藉 100%，數值皆僅供參考。
         </div>
         <div class="table-wrap">
           <table id="healTable">
@@ -748,6 +876,16 @@
           <div class="chart-legend" id="chartLegend"></div>
         </div>
       </div>
+
+      <div class="card hidden" id="progressCard">
+        <div class="card-header">
+          <h3 id="progressTitle">同目標拓荒進度趨勢</h3>
+          <span style="font-size:12px;color:var(--text-2)" id="progressSummaryText">點擊各把節點可直接切換場次</span>
+        </div>
+        <div class="chart-box">
+          <canvas id="progressChart"></canvas>
+        </div>
+      </div>
     </section>
 
     <section id="tab-log" class="tab-panel hidden">
@@ -802,6 +940,7 @@
         <div class="card-header">
           <h3 id="chatCardTitle">對話內容</h3>
           <div class="log-controls">
+            <span id="chatSenderChip" class="sender-filter-chip hidden" title="點擊清除發話者篩選"></span>
             <input type="text" id="chatSearch" aria-label="搜尋發話者或對話內容" placeholder="搜尋發話者或對話內容...">
             <span style="font-size:12px;color:var(--text-2)" id="chatCountText"></span>
           </div>
@@ -822,7 +961,31 @@
   // Capture pristine template HTML before DOM is populated for clean standalone exports
   const CLEAN_TEMPLATE_HTML = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
 
-  // ===== 1. Job Detection & Pet Ownership (FFXIV Traditional Chinese) =====
+  // ===== 1. App Config, Version & FFXIV TC Game Data =====
+  // 語意化版本 (Semantic Versioning): https://semver.org/lang/zh-TW/
+  const APP_VERSION = '1.4.0';
+  const APP_UPDATED_DATE = '2026-12-19';
+  const $ = id => document.getElementById(id);
+  const stripServer = name => (name ? String(name).split('@')[0] : '');
+  const getThemeColors = () => {
+    const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+    return {
+      isLight,
+      canvasBg: isLight ? '#f8fafc' : '#0d121c',
+      grid: isLight ? 'rgba(15, 23, 42, 0.1)' : 'rgba(148, 163, 184, 0.14)',
+      axisText: isLight ? '#475569' : '#8b9ab8',
+      primaryLine: isLight ? '#0f172a' : '#ffffff',
+      dpsLine: isLight ? '#d97706' : '#fbbf24',
+      durText: isLight ? '#2563eb' : '#60a5fa',
+      barActive: isLight ? 'rgba(37, 99, 235, 0.34)' : 'rgba(76, 141, 255, 0.38)',
+      barNormal: isLight ? 'rgba(37, 99, 235, 0.15)' : 'rgba(76, 141, 255, 0.16)',
+      labelText: isLight ? '#0f172a' : '#e8edf7',
+      mutedText: isLight ? '#334155' : '#9ba8c4'
+    };
+  };
+  if ($('verBadge')) $('verBadge').textContent = `v${APP_VERSION}`;
+  if ($('landingFooterVer')) $('landingFooterVer').textContent = `FFXIV Combat Log Analyzer · v${APP_VERSION} (${APP_UPDATED_DATE})`;
+
   const JOBS = {
     PLD: { name: '騎士', short: '騎士', role: 'tank', color: '#60a5fa', skills: ['先鋒劍','暴亂劍','戰女神之怒','王權劍','贖罪劍','聖靈','悔罪','神聖領域','武裝戍衛','安魂祈禱','聖環','強盾猛擊','聖盾陣','盾牌猛擊','盾牌投擲','瀝血劍','信念之劍','真理之劍','英勇之劍','厄運流轉','深奧之靈','全蝕斬','日珥斬','聖光幕簾','干預','祈告劍','凱旋劍'] },
     WAR: { name: '戰士', short: '戰士', role: 'tank', color: '#3b82f6', skills: ['重劈','兇殘裂','暴風斬','暴風碎','原初之魂','裂石飛環','狂魂','原初的解放','戰嚎','死鬥','血氣','蠻荒崩壞','超壓斧','秘銀暴風','動亂','群山隆起','原初的勇猛','原初的血氣','原初的直覺','泰然自若','解放','猛攻','原初的怒震'] },
@@ -889,8 +1052,23 @@
     for (const sk of info.skills) SKILL_TO_JOB.set(sk, code);
   }
 
-  // ===== 2. Binary FFXIV Log & SeString Decoder =====
+  // ===== 2. Binary FFXIV Log, SeString Decoder & Shared Boundary Rules =====
   const utf8Decoder = new TextDecoder('utf-8');
+  const RE_LEAVE_REST = /^離開了休息區[。.]?$/;
+  const RE_ENTER_REST = /^進入了休息區[。.]?$/;
+  const RE_SYNC_END = /^等級同步已解除[。.]?$/;
+  const RE_QUEUE_SENT = /^成功發送了參加申請[。.]?$/;
+
+  function resolvePvpLabel(t) {
+    if (/無垢的大地|昂薩哈凱爾/.test(t)) return '紛爭前線（昂薩哈凱爾）';
+    if (/塵封秘岩|亞拉戈石文/.test(t)) return '紛爭前線（塵封秘岩）';
+    if (/亞拉戈(?:莊園遺跡|太陽神殿|市場遺跡)|陣地戰/.test(t)) return '紛爭前線（周邊遺蹟群）';
+    if (/榮譽野/.test(t)) return '紛爭前線（榮譽野）';
+    if (/參加了紛爭前線/.test(t)) return '紛爭前線';
+    if (/水晶衝突/.test(t)) return '水晶衝突';
+    if (/烈羽爭鋒/.test(t)) return '烈羽爭鋒';
+    return 'PvP 區域';
+  }
 
   function decodeSeStringParts(bytes) {
     const parts = [];
@@ -962,7 +1140,7 @@
     return { fileName, startIdx, endIdx, firstTs, lastTs, entries };
   }
 
-  // ===== 2.5 Chat Channel Classifier & Location Segmenter =====
+  // ===== 3. Chat Channel Classifier & Location Segmenter =====
   const CHAT_FILTER_GROUPS = [
     { key: 'party', label: '小隊', color: '#38bdf8', defaultOn: true },
     { key: 'alliance', label: '團隊', color: '#fb923c', defaultOn: true },
@@ -1007,10 +1185,6 @@
     const RE_INSTANCE_ZONE = /目前所在副本區為「(.+?)」/;
     const RE_MOVE_AREA = /^移動到了(.+?)……$/;
     const RE_HOUSING_WARD = /^(海霧村|薰衣草苗圃|高腳孤丘|白銀鄉|穹頂皓天)第\d+區$/;
-    const RE_LEAVE_REST = /^離開了休息區[。.]?$/;
-    const RE_ENTER_REST = /^進入了休息區[。.]?$/;
-    const RE_SYNC_END = /^等級同步已解除[。.]?$/;
-    const RE_QUEUE_SENT = /^成功發送了參加申請[。.]?$/;
 
     const segments = [];
     let currentWorld = '';
@@ -1190,13 +1364,7 @@
         }
         if (RE_PVP_ENTER.test(t)) {
           closeDutyIfPending();
-          const pvpLabel = /無垢的大地|昂薩哈凱爾/.test(t) ? '紛爭前線（昂薩哈凱爾）'
-            : (/塵封秘岩|亞拉戈石文/.test(t) ? '紛爭前線（塵封秘岩）'
-            : (/亞拉戈(?:莊園遺跡|太陽神殿|市場遺跡)|陣地戰/.test(t) ? '紛爭前線（周邊遺蹟群）'
-            : (/榮譽野/.test(t) ? '紛爭前線（榮譽野）'
-            : (/參加了紛爭前線/.test(t) ? '紛爭前線'
-            : (/水晶衝突/.test(t) ? '水晶衝突'
-            : (/烈羽爭鋒/.test(t) ? '烈羽爭鋒' : 'PvP 區域'))))));
+          const pvpLabel = resolvePvpLabel(t);
           if (inPvp && cur && cur.kind === 'pvp') {
             // Already inside the same PvP match: never split, only upgrade generic label if a specific map name appears
             if ((cur.name === 'PvP 區域' || cur.name === '紛爭前線') && pvpLabel !== 'PvP 區域' && pvpLabel !== cur.name) {
@@ -1265,7 +1433,7 @@
     return segments;
   }
 
-  // ===== 3. Combat Event Parser & Smart Wipe / Encounter Splitter =====
+  // ===== 4. Combat Event Parser & Smart Wipe / Encounter Splitter =====
   function getSourceGroup(code) {
     const hi = code & 0xF800;
     if (hi === 0x0800) return 'self';
@@ -1702,14 +1870,14 @@
           // FFXIV logs "封鎖解除了" 1-2s BEFORE the final boss kill or last player's wipe death; absorb them before flushing
           while (i + 1 < events.length && (events[i + 1].ts - ev.ts) <= 3) {
             const nxt = events[i + 1];
-            if (nxt.type === 'sys' || nxt.type === 'dmg') break;
+            if (nxt.type === 'sys') break;
             curEvents.push(nxt);
-            if (nxt.type === 'death') deadNow.add(nxt.victim);
+            if (nxt.type === 'death' && (nxt.group === 'self' || nxt.group === 'party')) deadNow.add(nxt.victim);
             i++;
           }
           inSealedArena = false;
           if (/任務結束了/.test(ev.text)) inPvpZone = false;
-          // If several players are dead when arena unseals, it's a wipe; otherwise clear
+          // If several own-party players are dead when arena unseals, tentatively mark wipe (overridden to clear if boss was killed)
           const isWipe = deadNow.size >= Math.max(2, Math.floor(activePlayers.size * 0.5));
           flushEncounter(isWipe ? 'wipe' : (curOutcome === 'clear' ? 'clear' : 'pull'));
           continue;
@@ -1764,11 +1932,13 @@
         }
       }
       if (ev.type === 'death') {
-        deadNow.add(ev.victim);
-        const partySize = Math.max(4, activePlayers.size);
-        // Trigger wipe detection when >= 75% of party (or >= 4 in 8-man / >= 3 in 4-man) are dead
-        if (deadNow.size >= Math.min(partySize, Math.max(3, Math.ceil(partySize * 0.65)))) {
-          pendingWipeEnd = true;
+        if (ev.group === 'self' || ev.group === 'party') {
+          deadNow.add(ev.victim);
+          const partySize = Math.max(4, activePlayers.size);
+          // Trigger wipe detection when >= 65% of own party (or >= 4 in 8-man / >= 3 in 4-man) are dead
+          if (deadNow.size >= Math.min(partySize, Math.max(3, Math.ceil(partySize * 0.65)))) {
+            pendingWipeEnd = true;
+          }
         }
       }
       if (ev.type === 'revive') {
@@ -1788,85 +1958,81 @@
       }];
     }
 
-    // Enrich each encounter with metadata (boss, clear detection, files merged, quick stats)
+    // Enrich each encounter with metadata & cross-encounter duty job fallback
     const bossPullCounts = new Map();
-    const encounters = rawEncs.map((re, idx) => {
-      const evs = re.events;
-      const dmgEvs = evs.filter(e => e.type === 'dmg');
-      const startTs = dmgEvs[0].ts;
-      const endTs = dmgEvs[dmgEvs.length - 1].ts;
-      const duration = Math.max(1, endTs - startTs);
+    const encounters = rawEncs.map((re, idx) => enrichEncounter(re, idx, bossPullCounts));
+    attachDutyFallbackJobs(encounters);
+    return encounters;
+  }
 
-      const targetDmg = new Map();
-      let totalDmg = 0;
-      let deaths = 0;
-      const killedTargets = new Set();
-      const fileSet = new Set();
+  function enrichEncounter(re, idx, bossPullCounts) {
+    const evs = re.events;
+    const dmgEvs = evs.filter(e => e.type === 'dmg');
+    const startTs = dmgEvs[0].ts;
+    const endTs = dmgEvs[dmgEvs.length - 1].ts;
+    const duration = Math.max(1, endTs - startTs);
 
-      let isPvp = !!re.isPvp;
-      let hasBossSignal = false;
-      let atTargetDmg = 0;
-      for (const e of evs) {
-        if (e.fileName) fileSet.add(e.fileName);
-        if (e.type === 'sys' && (RE_ARENA_SEAL.test(e.text) || /距離戰鬥開始還有|戰鬥開始！/.test(e.text))) {
-          hasBossSignal = true;
-        }
-        if ((e.type === 'act' || e.type === 'cast') && e.skill && PVP_ONLY_SKILLS.has(e.skill)) {
-          isPvp = true;
-        }
-        if (e.type === 'dmg' && isFriendlyGroup(e.group)) {
-          if (e.target && e.target.includes('@')) atTargetDmg += e.amount;
-          targetDmg.set(e.target, (targetDmg.get(e.target) || 0) + e.amount);
-          totalDmg += e.amount;
-        }
-        if (e.type === 'death') deaths++;
-        if (e.type === 'kill') killedTargets.add(e.victim);
+    const targetDmg = new Map();
+    let totalDmg = 0, deaths = 0, atTargetDmg = 0;
+    const killedTargets = new Set();
+    const fileSet = new Set();
+    let isPvp = !!re.isPvp;
+    let hasBossSignal = false;
+
+    for (const e of evs) {
+      if (e.fileName) fileSet.add(e.fileName);
+      if (e.type === 'sys' && (RE_ARENA_SEAL.test(e.text) || /距離戰鬥開始還有|戰鬥開始！/.test(e.text))) {
+        hasBossSignal = true;
       }
-      // Only treat '@Server' targets as PvP when not inside a PvE duty and '@Server' targets make up >=30% of damage
-      // (prevents PvE raid charm/confuse friendly-fire hits from hiding a Boss fight as PvP)
-      if (!isPvp && !re.duty && totalDmg > 0 && (atTargetDmg / totalDmg) >= 0.3) {
+      if ((e.type === 'act' || e.type === 'cast') && e.skill && PVP_ONLY_SKILLS.has(e.skill)) {
         isPvp = true;
       }
-
-      let boss = '戰鬥 #' + (idx + 1);
-      let maxD = 0;
-      for (const [name, d] of targetDmg.entries()) {
-        if (d > maxD) { maxD = d; boss = name; }
+      if (e.type === 'dmg' && isFriendlyGroup(e.group)) {
+        if (e.target && e.target.includes('@')) atTargetDmg += e.amount;
+        targetDmg.set(e.target, (targetDmg.get(e.target) || 0) + e.amount);
+        totalDmg += e.amount;
       }
+      if (e.type === 'death') deaths++;
+      if (e.type === 'kill') killedTargets.add(e.victim);
+    }
+    if (!isPvp && !re.duty && totalDmg > 0 && (atTargetDmg / totalDmg) >= 0.3) isPvp = true;
 
-      // Check for Boss NPC dialogue (0x0044) or single-boss duty; only use duration >= 90s fallback when duty is unknown
-      if (!hasBossSignal) {
-        if (re.duty && RE_BOSS_DUTY.test(re.duty)) hasBossSignal = true;
-        else if (evs.some(e => e.code === 0x0044 && e.text.startsWith(boss))) hasBossSignal = true;
-        else if (!re.duty && duration >= 90) hasBossSignal = true;
-      }
-      const isBoss = !isPvp && hasBossSignal;
+    let boss = '戰鬥 #' + (idx + 1);
+    let maxD = 0;
+    for (const [name, d] of targetDmg.entries()) {
+      if (d > maxD) { maxD = d; boss = name; }
+    }
 
-      let outcome = re.outcome;
-      if (outcome !== 'wipe' && killedTargets.has(boss)) {
-        outcome = 'clear';
-      }
+    if (!hasBossSignal) {
+      if (re.duty && RE_BOSS_DUTY.test(re.duty)) hasBossSignal = true;
+      else if (evs.some(e => e.code === 0x0044 && e.text.startsWith(boss))) hasBossSignal = true;
+      else if (!re.duty && duration >= 90) hasBossSignal = true;
+    }
+    const isBoss = !isPvp && hasBossSignal;
 
-      // Multi-wave add gauntlet Boss encounters without a single named Boss (e.g. A2N / A2S)
-      if (isBoss && re.duty && /亞歷山大.*啟動之章2/.test(re.duty)) {
-        boss = '多波次小怪車輪戰';
-      }
+    let outcome = re.outcome;
+    // Boss kill always overrides tentative wipe (e.g., boss dies while half the raid is on the floor)
+    if (killedTargets.has(boss)) outcome = 'clear';
 
-      const pullNum = (bossPullCounts.get(boss) || 0) + 1;
-      bossPullCounts.set(boss, pullNum);
+    // Multi-wave add gauntlet Boss encounters without a single named Boss (e.g. A2N / A2S)
+    if (isBoss && re.duty && /亞歷山大.*啟動之章2/.test(re.duty)) {
+      boss = '多波次小怪車輪戰';
+    }
 
-      const files = [...fileSet];
-      const raidDps = totalDmg / duration;
-      return {
-        id: idx, pullNum, outcome, isPvp, isBoss, duty: re.duty || null, boss,
-        startTs, endTs, duration, raidDps, totalDmg, deaths, files,
-        events: evs
-      };
-    });
+    const pullNum = (bossPullCounts.get(boss) || 0) + 1;
+    bossPullCounts.set(boss, pullNum);
 
+    return {
+      id: idx, pullNum, outcome, isPvp, isBoss, duty: re.duty || null, boss,
+      startTs, endTs, duration, raidDps: totalDmg / duration, totalDmg, deaths,
+      files: [...fileSet], events: evs
+    };
+  }
+
+  function attachDutyFallbackJobs(encounters) {
     // Cross-encounter job fallback within the same duty run (e.g. riding Gobwalker in A2N)
     let runCluster = [];
-    const flushDutyJobCluster = () => {
+    const flushCluster = () => {
       if (runCluster.length <= 1) { runCluster = []; return; }
       const combinedEvents = [];
       for (const enc of runCluster) combinedEvents.push(...enc.events);
@@ -1878,20 +2044,19 @@
       runCluster = [];
     };
     for (const enc of encounters) {
-      if (!enc.duty) { flushDutyJobCluster(); continue; }
+      if (!enc.duty) { flushCluster(); continue; }
       const prev = runCluster[runCluster.length - 1];
       if (!prev || (prev.duty === enc.duty && (enc.startTs - prev.endTs) <= 2700)) {
         runCluster.push(enc);
       } else {
-        flushDutyJobCluster();
+        flushCluster();
         runCluster.push(enc);
       }
     }
-    flushDutyJobCluster();
-    return encounters;
+    flushCluster();
   }
 
-  // ===== 4. Metrics Aggregation =====
+  // ===== 5. Combat Metrics Aggregation =====
   // Low-level shared skills (e.g., Arcanist Ruin shared by SCH & SMN): only used as low-weight fallback when no exclusive job skill is present
   const SHARED_FALLBACK_SKILLS = new Map([
     ['毀滅', 'SMN'], ['毀壞', 'SMN'], ['能量吸收', 'SMN'], ['醫術', 'SCH']
@@ -1945,6 +2110,198 @@
     }
     if (candidates.length === 1) return { owner: candidates[0], ambiguous: false };
     return { owner: null, ambiguous: candidates.length > 1 };
+  }
+
+  const MITIGATION_BUFFS = new Set([
+    '鐵壁','預警','極端防禦','聖盾陣','神聖領域','聖光幕簾','武裝戍衛','干預','聖光之盾',
+    '復仇','戮罪','原初的血氣','血氣','原初的直覺','死鬥','擺脫','原初的勇猛','戰慄',
+    '暗影牆','暗影衛隊','棄明投暗','至黑之夜','獻奉','暗黑布道','行屍走肉','死而不僵',
+    '星雲','大星雲','偽裝','光之心','石之心','超火流星','極光',
+    '節制','神祝禱','水流幕','全大赦','庇護所','野戰治療陣','鼓舞','激勵','異想的幻光','熾天的幕簾','疾風怒濤之計',
+    '命運之輪','天星交錯','中間學派','太陽神之衡','世界樹之幹','日冕',
+    '均衡診斷','均衡預後','整體論','堅角清汁','白牛清汁','泛輸血','輸血','自生',
+    '策動','防守之桑巴','行吟','抗死','魔法護盾','坦培拉塗層','坦培拉厚塗','金剛極意','親疏自行','血浴','殘影','內丹'
+  ]);
+  const ENEMY_MIT_DEBUFFS = new Set(['雪仇','牽制','昏沉','武裝解除','武器卸除']);
+  const REVIVE_SKILLS = new Set(['復活','復生','赤復活','生辰','天使的呢喃']);
+  const LB_SKILLS = new Map([
+    ['銅牆鐵壁','LB1'],['要塞','LB2'],['終極堡壘','LB3'],['原初大地','LB3'],['暗黑之力','LB3'],['槍刃靈魂','LB3'],
+    ['治癒之風','LB1'],['生命之息','LB2'],['生命的鼓動','LB3'],['天使的羽翼','LB3'],['星天開門','LB3'],['靈魂之聲','LB3'],
+    ['勇氣','LB1'],['刀光劍舞','LB2'],['最終天堂','LB3'],['蒼天龍血','LB3'],['生者必滅','LB3'],['絕空閃','LB3'],['深淵終結','LB3'],['世界蛇之牙','LB3'],
+    ['強擊','LB1'],['亡命之徒','LB2'],['大地的吐息','LB3'],['衛星雷射','LB3'],['紅蓮之舞','LB3'],
+    ['蒼穹破','LB1'],['星辰風暴','LB2'],['隕石','LB3'],['大地之怒','LB3'],['天星降落','LB3'],['星河風暴','LB3'],['色光洪流','LB3']
+  ]);
+
+  function resolveEffectiveActor(ev, mergePets, jobMap) {
+    let actor = ev.actor, skillLabel = ev.skill;
+    let isPet = isPetGroup(ev.group) || !!PET_TO_JOB[actor];
+    let ambiguousPet = false;
+    if (isPet && mergePets) {
+      if (ev.group === 'self_pet' && state.parsed && state.parsed.selfName) {
+        actor = state.parsed.selfName;
+        skillLabel = `[寵物] ${ev.skill}`;
+        isPet = false;
+      } else if (ev.group !== 'alliance_pet') {
+        const res = resolvePetOwner(actor, jobMap);
+        if (res.owner) {
+          actor = res.owner;
+          skillLabel = `[寵物] ${ev.skill}`;
+          isPet = false;
+        } else {
+          ambiguousPet = res.ambiguous;
+        }
+      }
+    }
+    return { actor, skillLabel, isPet, ambiguousPet };
+  }
+
+  function mergeSimpleAlliancePlayers(dmgMap, getDmgRec, jobMap) {
+    const allyBucketName = '其他小隊玩家';
+    const toMergeAlly = [];
+    for (const [name, rec] of dmgMap.entries()) {
+      if (!rec.isAlliance || rec.isPet || name === allyBucketName) continue;
+      const skillKeys = [...rec.skills.keys()];
+      if (skillKeys.length > 0 && skillKeys.every(sk => sk === '自動攻擊' || sk === '未知技能')) {
+        toMergeAlly.push([name, rec]);
+      }
+    }
+    if (!toMergeAlly.length) return;
+    const bucket = getDmgRec(allyBucketName, false, true);
+    for (const [name, rec] of toMergeAlly) {
+      const playerLabel = stripServer(name);
+      bucket.total += rec.total;
+      bucket.hits += rec.hits;
+      bucket.crits += rec.crits;
+      bucket.dhs += rec.dhs;
+      bucket.cdhs += rec.cdhs;
+      for (const [sec, amt] of rec.timeline.entries()) {
+        bucket.timeline.set(sec, (bucket.timeline.get(sec) || 0) + amt);
+      }
+      const pJobCode = jobMap.get(name) || null;
+      for (const [sk, sr] of rec.skills.entries()) {
+        const mergedSkill = `${sk}(${playerLabel})`;
+        if (sr.maxHit > bucket.maxHit) { bucket.maxHit = sr.maxHit; bucket.maxSkill = mergedSkill; }
+        if (!bucket.skills.has(mergedSkill)) {
+          bucket.skills.set(mergedSkill, { skill: mergedSkill, hasPlayerJob: true, jobCode: pJobCode, total: 0, hits: 0, crits: 0, dhs: 0, cdhs: 0, maxHit: 0 });
+        }
+        const bsr = bucket.skills.get(mergedSkill);
+        bsr.total += sr.total; bsr.hits += sr.hits;
+        bsr.crits += sr.crits; bsr.dhs += sr.dhs; bsr.cdhs += sr.cdhs;
+        if (sr.maxHit > bsr.maxHit) bsr.maxHit = sr.maxHit;
+      }
+      dmgMap.delete(name);
+    }
+  }
+
+  function buildDeathAndUtilityStats(enc, firstDmgTs, jobMap, isAllianceMember) {
+    const reBuffApply = /^▸?\s*對(.+?)附加了「(.+?)」的效果。$/;
+    const reBuffRemove = /^(.+?)的「(.+?)」狀態效果消失了。$/;
+    const activeBuffs = new Map();
+    const reviveCounts = new Map();
+    const lbEvents = [];
+    const lbByActor = new Map();
+    let lastReviveCaster = null;
+    const deathRecords = [];
+
+    for (let i = 0; i < enc.events.length; i++) {
+      const ev = enc.events[i];
+      if (ev.type === 'act' && ev.actor && ev.skill && isFriendlyGroup(ev.group)) {
+        if (REVIVE_SKILLS.has(ev.skill)) {
+          if (!reviveCounts.has(ev.actor)) reviveCounts.set(ev.actor, { count: 0, targets: [] });
+          reviveCounts.get(ev.actor).count++;
+          lastReviveCaster = { actor: ev.actor, ts: ev.ts };
+        }
+        if (LB_SKILLS.has(ev.skill)) {
+          const item = { ts: ev.ts, offsetSec: Math.max(0, ev.ts - firstDmgTs), actor: ev.actor, skill: ev.skill, tier: LB_SKILLS.get(ev.skill) };
+          lbEvents.push(item);
+          if (!lbByActor.has(ev.actor)) lbByActor.set(ev.actor, []);
+          lbByActor.get(ev.actor).push(item);
+        }
+      }
+      if (ev.type === 'buff' && ev.text) {
+        const ma = ev.text.match(reBuffApply);
+        if (ma) {
+          const tgt = ma[1].trim(), bn = ma[2].trim();
+          if (!activeBuffs.has(tgt)) activeBuffs.set(tgt, new Set());
+          activeBuffs.get(tgt).add(bn);
+          if (bn === '復活' && lastReviveCaster && (ev.ts - lastReviveCaster.ts) <= 3) {
+            const rc = reviveCounts.get(lastReviveCaster.actor);
+            if (rc) rc.targets.push(stripServer(tgt));
+          }
+          continue;
+        }
+        const mr = ev.text.match(reBuffRemove);
+        if (mr) {
+          const tgt = mr[1].trim(), bn = mr[2].trim();
+          if (activeBuffs.has(tgt)) activeBuffs.get(tgt).delete(bn);
+          continue;
+        }
+      }
+      if (ev.type !== 'death') continue;
+
+      const victim = ev.victim;
+      const recap = [];
+      let killingBlow = null;
+      let dmg5s = 0, dmg5sHits = 0, heal5s = 0, heal5sHits = 0;
+
+      for (let j = i - 1; j >= 0; j--) {
+        const pe = enc.events[j];
+        if (ev.ts - pe.ts > 10) break;
+        if (pe.type === 'hp1' && pe.target === victim) {
+          recap.push({ kind: 'hp1', relSec: pe.ts - ev.ts, ts: pe.ts, actor: pe.actor, skill: pe.skill, text: pe.text });
+        } else if (pe.type === 'dmg' && pe.target === victim) {
+          recap.push({ kind: 'dmg', relSec: pe.ts - ev.ts, ts: pe.ts, actor: pe.actor, skill: pe.skill, amount: pe.amount, text: pe.text });
+          if (!killingBlow && (ev.ts - pe.ts) <= 6) killingBlow = { actor: pe.actor, skill: pe.skill, amount: pe.amount };
+          if (ev.ts - pe.ts <= 5) { dmg5s += pe.amount; dmg5sHits++; }
+        } else if (pe.type === 'heal' && pe.target === victim) {
+          recap.push({ kind: 'heal', relSec: pe.ts - ev.ts, ts: pe.ts, actor: pe.actor, skill: pe.skill, amount: pe.amount, text: pe.text });
+          if (ev.ts - pe.ts <= 5) { heal5s += pe.amount; heal5sHits++; }
+        } else if (pe.type === 'buff' && pe.text.includes(victim)) {
+          recap.push({ kind: 'buff', relSec: pe.ts - ev.ts, ts: pe.ts, text: pe.text });
+        }
+      }
+      recap.reverse();
+      recap.push({ kind: 'death', relSec: 0, ts: ev.ts, text: ev.text });
+
+      let reviveSec = null;
+      for (let j = i + 1; j < enc.events.length; j++) {
+        const ne = enc.events[j];
+        if (ne.ts - ev.ts > 120) break;
+        if (ne.type === 'death' && ne.victim === victim) break;
+        if (ne.type === 'revive' && ne.actor === victim) { reviveSec = ne.ts - ev.ts; break; }
+      }
+
+      const killerName = (killingBlow && killingBlow.actor) || ev.killer || '場地 / 地形';
+      const victimMit = [...(activeBuffs.get(victim) || [])].filter(b => MITIGATION_BUFFS.has(b));
+      const enemyMit = [...(activeBuffs.get(killerName) || activeBuffs.get(enc.boss) || [])].filter(b => ENEMY_MIT_DEBUFFS.has(b));
+      if (activeBuffs.has(victim)) activeBuffs.get(victim).clear();
+
+      const jobCode = jobMap.get(victim) || null;
+      let fallbackSkill = '場邊墜落 / 地形即死 / DoT';
+      if (!killingBlow) {
+        const debuffHit = [...recap].reverse().find(r => r.kind === 'buff' && /「([^」]+)」/.test(r.text) && /死之宣告|火傷|灼傷|出血|毒|窒息|凍結|電擊|即死|受傷/.test(r.text));
+        if (debuffHit) {
+          const dm = debuffHit.text.match(/「([^」]+)」/);
+          if (dm) fallbackSkill = `地形 / 持續傷害 (${dm[1]})`;
+        }
+      }
+      deathRecords.push({
+        id: deathRecords.length, ts: ev.ts, offsetSec: Math.max(0, ev.ts - firstDmgTs),
+        victim, jobCode, job: jobCode ? JOBS[jobCode] : null,
+        isAlliance: isAllianceMember(victim), killer: killerName,
+        killingSkill: killingBlow ? killingBlow.skill : fallbackSkill,
+        killingAmount: killingBlow ? killingBlow.amount : 0,
+        dmg5s, dmg5sHits, heal5s, heal5sHits, victimMit, enemyMit, reviveSec, recap
+      });
+    }
+
+    const totalRevives = [...reviveCounts.values()].reduce((s, r) => s + r.count, 0);
+    return {
+      deathRecords,
+      partyDeathRecords: deathRecords.filter(d => !d.isAlliance),
+      allianceDeathRecords: deathRecords.filter(d => d.isAlliance),
+      reviveCounts, totalRevives, lbEvents, lbByActor
+    };
   }
 
   function analyzeEncounter(enc, mergePets) {
@@ -2038,17 +2395,8 @@
       }
       if (ev.type === 'dmg') {
         if (isFriendlyGroup(ev.group)) {
-          let actor = ev.actor, skillLabel = ev.skill, isPet = isPetGroup(ev.group) || !!PET_TO_JOB[actor], ambiguousPet = false;
+          const { actor, skillLabel, isPet, ambiguousPet } = resolveEffectiveActor(ev, mergePets, jobMap);
           const isAlliance = ev.group === 'alliance' || ev.group === 'alliance_pet';
-          if (isPet && mergePets) {
-            if (ev.group === 'self_pet' && state.parsed && state.parsed.selfName) {
-              skillLabel = `[寵物] ${ev.skill}`; actor = state.parsed.selfName; isPet = false;
-            } else if (ev.group !== 'alliance_pet') {
-              const res = resolvePetOwner(actor, jobMap);
-              if (res.owner) { skillLabel = `[寵物] ${ev.skill}`; actor = res.owner; isPet = false; }
-              else ambiguousPet = res.ambiguous;
-            }
-          }
           const rec = getDmgRec(actor, isPet, isAlliance);
           if (ambiguousPet) rec.ambiguousPet = true;
           rec.total += ev.amount; rec.hits += 1;
@@ -2088,16 +2436,7 @@
         }
       }
       if (ev.type === 'heal' && isFriendlyGroup(ev.group)) {
-        let actor = ev.actor, skillLabel = ev.skill, isPet = isPetGroup(ev.group) || !!PET_TO_JOB[actor], ambiguousPet = false;
-        if (isPet && mergePets) {
-          if (ev.group === 'self_pet' && state.parsed && state.parsed.selfName) {
-            actor = state.parsed.selfName; skillLabel = `[寵物] ${ev.skill}`; isPet = false;
-          } else if (ev.group !== 'alliance_pet') {
-            const res = resolvePetOwner(actor, jobMap);
-            if (res.owner) { actor = res.owner; skillLabel = `[寵物] ${ev.skill}`; isPet = false; }
-            else ambiguousPet = res.ambiguous;
-          }
-        }
+        const { actor, skillLabel, isPet, ambiguousPet } = resolveEffectiveActor(ev, mergePets, jobMap);
         const curMiss = missingHp.get(ev.target) || 0;
         const eff = Math.min(ev.amount, curMiss);
         const oh = ev.amount - eff;
@@ -2121,43 +2460,7 @@
       }
     }
 
-    // Merge alliance players whose damage only contains 自動攻擊 / 未知技能 into 「其他小隊玩家」
-    const allyBucketName = '其他小隊玩家';
-    const toMergeAlly = [];
-    for (const [name, rec] of dmgMap.entries()) {
-      if (!rec.isAlliance || rec.isPet || name === allyBucketName) continue;
-      const skillKeys = [...rec.skills.keys()];
-      if (skillKeys.length > 0 && skillKeys.every(sk => sk === '自動攻擊' || sk === '未知技能')) {
-        toMergeAlly.push([name, rec]);
-      }
-    }
-    if (toMergeAlly.length > 0) {
-      const bucket = getDmgRec(allyBucketName, false, true);
-      for (const [name, rec] of toMergeAlly) {
-        const playerLabel = name.split('@')[0];
-        bucket.total += rec.total;
-        bucket.hits += rec.hits;
-        bucket.crits += rec.crits;
-        bucket.dhs += rec.dhs;
-        bucket.cdhs += rec.cdhs;
-        for (const [sec, amt] of rec.timeline.entries()) {
-          bucket.timeline.set(sec, (bucket.timeline.get(sec) || 0) + amt);
-        }
-        const pJobCode = jobMap.get(name) || null;
-        for (const [sk, sr] of rec.skills.entries()) {
-          const mergedSkill = `${sk}(${playerLabel})`;
-          if (sr.maxHit > bucket.maxHit) { bucket.maxHit = sr.maxHit; bucket.maxSkill = mergedSkill; }
-          if (!bucket.skills.has(mergedSkill)) {
-            bucket.skills.set(mergedSkill, { skill: mergedSkill, hasPlayerJob: true, jobCode: pJobCode, total: 0, hits: 0, crits: 0, dhs: 0, cdhs: 0, maxHit: 0 });
-          }
-          const bsr = bucket.skills.get(mergedSkill);
-          bsr.total += sr.total; bsr.hits += sr.hits;
-          bsr.crits += sr.crits; bsr.dhs += sr.dhs; bsr.cdhs += sr.cdhs;
-          if (sr.maxHit > bsr.maxHit) bsr.maxHit = sr.maxHit;
-        }
-        dmgMap.delete(name);
-      }
-    }
+    mergeSimpleAlliancePlayers(dmgMap, getDmgRec, jobMap);
 
     const totalRaidDmg = [...dmgMap.values()].reduce((s, r) => s + r.total, 0);
     const totalPartyDmg = [...dmgMap.values()].filter(r => !r.isAlliance).reduce((s, r) => s + r.total, 0);
@@ -2214,73 +2517,7 @@
     const totalAllianceTaken = allianceTakenList.reduce((s, r) => s + r.total, 0);
     for (const r of partyTakenList) r.partyPct = totalPartyTaken ? (r.total / totalPartyTaken) * 100 : 0;
 
-    // Build detailed Death Recap records
-    const deathRecords = [];
-    for (let i = 0; i < enc.events.length; i++) {
-      const ev = enc.events[i];
-      if (ev.type !== 'death') continue;
-      const victim = ev.victim;
-      const recap = [];
-      let killingBlow = null;
-      let dmg5s = 0, dmg5sHits = 0, heal5s = 0, heal5sHits = 0;
-
-      for (let j = i - 1; j >= 0; j--) {
-        const pe = enc.events[j];
-        if (ev.ts - pe.ts > 10) break;
-        if (pe.type === 'hp1' && pe.target === victim) {
-          recap.push({ kind: 'hp1', relSec: pe.ts - ev.ts, ts: pe.ts, actor: pe.actor, skill: pe.skill, text: pe.text });
-        } else if (pe.type === 'dmg' && pe.target === victim) {
-          recap.push({ kind: 'dmg', relSec: pe.ts - ev.ts, ts: pe.ts, actor: pe.actor, skill: pe.skill, amount: pe.amount, text: pe.text });
-          if (!killingBlow && (ev.ts - pe.ts) <= 6) {
-            killingBlow = { actor: pe.actor, skill: pe.skill, amount: pe.amount };
-          }
-          if (ev.ts - pe.ts <= 5) { dmg5s += pe.amount; dmg5sHits++; }
-        } else if (pe.type === 'heal' && pe.target === victim) {
-          recap.push({ kind: 'heal', relSec: pe.ts - ev.ts, ts: pe.ts, actor: pe.actor, skill: pe.skill, amount: pe.amount, text: pe.text });
-          if (ev.ts - pe.ts <= 5) { heal5s += pe.amount; heal5sHits++; }
-        } else if (pe.type === 'buff' && pe.text.includes(victim)) {
-          recap.push({ kind: 'buff', relSec: pe.ts - ev.ts, ts: pe.ts, text: pe.text });
-        }
-      }
-      recap.reverse();
-      recap.push({ kind: 'death', relSec: 0, ts: ev.ts, text: ev.text });
-
-      let reviveSec = null;
-      for (let j = i + 1; j < enc.events.length; j++) {
-        const ne = enc.events[j];
-        if (ne.ts - ev.ts > 120) break;
-        if (ne.type === 'death' && ne.victim === victim) break;
-        if (ne.type === 'revive' && ne.actor === victim) {
-          reviveSec = ne.ts - ev.ts;
-          break;
-        }
-      }
-
-      const jobCode = jobMap.get(victim) || null;
-      let fallbackSkill = '場邊墜落 / 地形即死 / DoT';
-      if (!killingBlow) {
-        const debuffHit = [...recap].reverse().find(r => r.kind === 'buff' && /「([^」]+)」/.test(r.text) && /死之宣告|火傷|灼傷|出血|毒|窒息|凍結|電擊|即死|受傷/.test(r.text));
-        if (debuffHit) {
-          const dm = debuffHit.text.match(/「([^」]+)」/);
-          if (dm) fallbackSkill = `地形 / 持續傷害 (${dm[1]})`;
-        }
-      }
-      deathRecords.push({
-        id: deathRecords.length,
-        ts: ev.ts,
-        offsetSec: Math.max(0, ev.ts - firstDmgTs),
-        victim, jobCode, job: jobCode ? JOBS[jobCode] : null,
-        isAlliance: isAllianceMember(victim),
-        killer: (killingBlow && killingBlow.actor) || ev.killer || '場地 / 地形',
-        killingSkill: killingBlow ? killingBlow.skill : fallbackSkill,
-        killingAmount: killingBlow ? killingBlow.amount : 0,
-        dmg5s, dmg5sHits, heal5s, heal5sHits,
-        reviveSec,
-        recap
-      });
-    }
-    const partyDeathRecords = deathRecords.filter(d => !d.isAlliance);
-    const allianceDeathRecords = deathRecords.filter(d => d.isAlliance);
+    const deathUtil = buildDeathAndUtilityStats(enc, firstDmgTs, jobMap, isAllianceMember);
 
     return {
       duration, firstDmgTs, lastDmgTs,
@@ -2288,11 +2525,11 @@
       raidDps: totalRaidDmg / duration, partyDps: totalPartyDmg / duration, raidHps: totalRaidHeal / duration,
       dmgList, partyDmgList, allianceDmgList, healList,
       takenList, partyTakenList, allianceTakenList,
-      deathRecords, partyDeathRecords, allianceDeathRecords, jobMap
+      ...deathUtil, jobMap
     };
   }
 
-  // ===== 5. Formatting Helpers =====
+  // ===== 6. Formatting Helpers & Badge Renderers =====
   const fmtInt = n => Math.round(n).toLocaleString('en-US');
   const fmtDec = (n, d = 1) => Number(n).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
   function formatDur(sec) {
@@ -2347,8 +2584,24 @@
     if (outcome === 'wipe') return '<span class="enc-badge eb-wipe">滅團</span>';
     return '<span class="enc-badge eb-pull">戰鬥</span>';
   }
+  function renderActorBadges(name, a, includeLb) {
+    let html = '';
+    if (includeLb) {
+      const lbs = a.lbByActor && a.lbByActor.get(name);
+      if (lbs && lbs.length) {
+        const tip = lbs.map(l => `${formatDur(l.offsetSec)} ${l.skill} (${l.tier})`).join(' / ');
+        html += `<span class="lb-tag" title="${escHtml(tip)}">${lbs.map(l => l.tier).join('+')}</span>`;
+      }
+    }
+    const rc = a.reviveCounts && a.reviveCounts.get(name);
+    if (rc && rc.count) {
+      const tip = rc.targets.length ? `復活目標：${rc.targets.join('、')}` : `施放復活 ${rc.count} 次`;
+      html += `<span class="rev-tag" title="${escHtml(tip)}">拉人×${rc.count}</span>`;
+    }
+    return html;
+  }
 
-  // ===== 6. App State & Rendering =====
+  // ===== 7. App State & Combat UI Rendering =====
   const state = {
     rawFileMap: new Map(), // fileName -> { name, buffer, base64 }
     parsed: null,
@@ -2377,16 +2630,12 @@
     chatHideNpcOnly: true,
     chatLocCollapsed: false,
     chatChannelsEnabled: new Set(CHAT_FILTER_GROUPS.filter(g => g.defaultOn).map(g => g.key)),
-    chatSearch: ''
+    chatSearch: '',
+    chatSenderFilter: '',
+    progressHitBoxes: []
   };
 
-  const $ = id => document.getElementById(id);
-  // 語意化版本 (Semantic Versioning): https://semver.org/lang/zh-TW/
-  // MAJOR.MINOR.PATCH — 主版本(不相容變更).次版本(向下相容新功能).修訂號(向下相容問題修正)
-  const APP_VERSION = '1.3.6';
-  const APP_UPDATED_DATE = '2026-12-19';
-  if ($('verBadge')) $('verBadge').textContent = `v${APP_VERSION}`;
-  if ($('landingFooterVer')) $('landingFooterVer').textContent = `FFXIV Combat Log Analyzer · v${APP_VERSION} (${APP_UPDATED_DATE})`;
+  // (APP_VERSION & $ initialized in Section 1)
 
   function loadBuffers(fileItems) {
     state.rawFileMap.clear();
@@ -2438,6 +2687,7 @@
     $('dropzone').classList.add('hidden');
     $('landingGuide').classList.add('hidden');
     $('dashboard').classList.remove('hidden');
+    $('modeBar').classList.remove('hidden');
     $('modeSwitcher').classList.remove('hidden');
     $('encDrawer').classList.remove('hidden');
 
@@ -2495,6 +2745,7 @@
     $('dropzone').classList.add('hidden');
     $('landingGuide').classList.add('hidden');
     $('dashboard').classList.remove('hidden');
+    $('modeBar').classList.add('hidden');
     $('modeSwitcher').classList.add('hidden');
     $('combatView').classList.remove('hidden');
     $('chatView').classList.add('hidden');
@@ -2503,7 +2754,6 @@
     $('btnOpenFolder').classList.add('hidden');
     $('btnOpen').classList.add('hidden');
     $('btnExport').classList.add('hidden');
-    $('mergePetWrap').classList.remove('hidden');
 
     recomputeAndRender();
   }
@@ -2661,6 +2911,7 @@
     renderTakenTable();
     renderDeathsTable();
     renderTimelineChart();
+    renderProgressChart();
     renderCombatLog(enc);
   }
 
@@ -2693,23 +2944,23 @@
       </div>
       <div class="kpi">
         <div class="label">團隊總 DPS (RDPS)</div>
-        <div class="value" style="color:#60a5fa">${fmtDec(a.raidDps, 1)}</div>
+        <div class="value t-info">${fmtDec(a.raidDps, 1)}</div>
         <div class="sub" title="${raidSub}">${raidSub}</div>
       </div>
       <div class="kpi">
         <div class="label">最高個人 DPS (本小隊)</div>
-        <div class="value" style="color:#f87171">${topDps ? fmtDec(topDps.dps, 1) : '0.0'}</div>
+        <div class="value t-danger">${topDps ? fmtDec(topDps.dps, 1) : '0.0'}</div>
         <div class="sub">${topDps ? escHtml(topDps.name.split('@')[0]) + (topDps.job ? ' (' + topDps.job.name + ')' : '') : '-'}</div>
       </div>
       <div class="kpi">
         <div class="label">團隊總 HPS</div>
-        <div class="value" style="color:#4ade80">${fmtDec(a.raidHps, 1)}</div>
+        <div class="value t-good">${fmtDec(a.raidHps, 1)}</div>
         <div class="sub">總治療 ${fmtInt(a.totalRaidHeal)}</div>
       </div>
       <div class="kpi">
         <div class="label">隊伍死亡次數</div>
-        <div class="value" style="color:${a.totalDeaths > 0 ? '#fbbf24' : '#9ba8c4'}">${a.totalDeaths}</div>
-        <div class="sub">總承傷 ${fmtInt(a.totalRaidTaken)}</div>
+        <div class="value" style="color:${a.totalDeaths > 0 ? 'var(--warn)' : 'var(--text-2)'}">${a.totalDeaths}</div>
+        <div class="sub">總承傷 ${fmtInt(a.totalRaidTaken)}${a.totalRevives > 0 ? ` · 拉人 ${a.totalRevives} 次` : ''}${a.lbEvents && a.lbEvents.length > 0 ? ` · LB ${a.lbEvents.length} 次` : ''}</div>
       </div>
     `;
   }
@@ -2725,9 +2976,12 @@
     const list = sortList(a.partyDmgList);
     const maxTotal = Math.max(1, ...list.map(r => r.total));
     const partyShare = a.totalRaidDmg ? (a.totalPartyDmg / a.totalRaidDmg * 100).toFixed(1) : '0.0';
-    $('dmgSummaryText').textContent = hasAlliance
+    const lbSummary = (a.lbEvents && a.lbEvents.length > 0)
+      ? ` · LB：${a.lbEvents.map(l => `${l.actor.split('@')[0]}(${l.skill})`).join('、')}`
+      : '';
+    $('dmgSummaryText').textContent = (hasAlliance
       ? `本小隊 ${list.length} 人 · 小隊 DPS ${fmtDec(a.partyDps, 1)}（${fmtInt(a.totalPartyDmg)}，佔全團 ${partyShare}%）· 全團總傷害 ${fmtInt(a.totalRaidDmg)}`
-      : `${list.length} 位參戰者 · 總傷害 ${fmtInt(a.totalRaidDmg)}`;
+      : `${list.length} 位參戰者 · 總傷害 ${fmtInt(a.totalRaidDmg)}`) + lbSummary;
     const tbody = $('dmgTable').querySelector('tbody');
     if (!list.length) {
       tbody.innerHTML = `<tr><td colspan="11" class="empty-msg">此區段沒有本小隊傷害紀錄</td></tr>`;
@@ -2739,7 +2993,7 @@
         return `
         <tr class="player-row ${state.selectedDmgPlayer === r.name ? 'selected' : ''}" data-player="${escHtml(r.name)}">
           <td style="color:var(--text-3)">${idx + 1}</td>
-          <td>${renderPlayerName(r.name, r.jobCode, r.job, r.isPet, state.parsed.selfName, r.ambiguousPet)}</td>
+          <td>${renderPlayerName(r.name, r.jobCode, r.job, r.isPet, state.parsed.selfName, r.ambiguousPet)}${renderActorBadges(r.name, a, true)}</td>
           <td class="num dps-val">${fmtDec(r.dps, 1)}</td>
           <td class="num">${fmtInt(r.total)}</td>
           <td class="bar-cell">
@@ -2911,7 +3165,8 @@
     const totalOhPct = a.totalRaidHeal ? ((a.totalRaidHeal - totalEff) / a.totalRaidHeal * 100) : 0;
     const ohClass = pct => pct >= 50 ? 'oh-high' : (pct >= 25 ? 'oh-mid' : 'oh-low');
     $('healSummaryText').textContent = `總治療 ${fmtInt(a.totalRaidHeal)} · 有效 HPS(估) ${fmtDec(totalEff / a.duration, 1)} · 過量(估) ${totalOhPct.toFixed(1)}%` +
-      (totalShield > 0 ? ` · 護盾總量(估) ${fmtInt(totalShield)}` : '');
+      (totalShield > 0 ? ` · 護盾總量(估) ${fmtInt(totalShield)}` : '') +
+      (a.totalRevives > 0 ? ` · 團隊拉人 ${a.totalRevives} 次` : '');
     const tbody = $('healTable').querySelector('tbody');
     if (!list.length) {
       tbody.innerHTML = `<tr><td colspan="11" class="empty-msg">此區段沒有治療紀錄</td></tr>`;
@@ -2926,14 +3181,14 @@
         ? `套上護盾總量(估) ${fmtInt(r.shieldApplied)} / 提前破盾吸收(估) ${fmtInt(r.shieldBroken || 0)} / 0傷完全抵銷 ${r.shieldBlocks || 0} 次`
         : '';
       const shCell = r.shieldApplied > 0
-        ? `<span style="color:#eab308;font-weight:600" title="${shTip}">${fmtInt(r.shieldApplied)}</span>` +
+        ? `<span class="t-shield" title="${shTip}">${fmtInt(r.shieldApplied)}</span>` +
           (r.shieldBlocks > 0 ? `<span class="maxhit-skill" title="0傷完全抵銷次數">(${r.shieldBlocks}擋)</span>` : '')
         : '<span style="color:var(--text-3)">-</span>';
       return `
       <tr class="player-row ${state.selectedHealPlayer === r.name ? 'selected' : ''}" data-player="${escHtml(r.name)}">
         <td style="color:var(--text-3)">${idx + 1}</td>
-        <td>${renderPlayerName(r.name, r.jobCode, r.job, r.isPet, state.parsed.selfName, r.ambiguousPet)}</td>
-        <td class="num dps-val" style="color:#4ade80">${fmtDec(r.effHps, 1)}</td>
+        <td>${renderPlayerName(r.name, r.jobCode, r.job, r.isPet, state.parsed.selfName, r.ambiguousPet)}${renderActorBadges(r.name, a, false)}</td>
+        <td class="num dps-val t-good">${fmtDec(r.effHps, 1)}</td>
         <td class="num" style="color:var(--text-2)">${fmtDec(r.hps, 1)}</td>
         <td class="num">${fmtInt(r.total)}</td>
         <td class="bar-cell">
@@ -2986,11 +3241,11 @@
               return `
               <tr>
                 <td><strong>${escHtml(s.skill)}</strong></td>
-                <td class="num" style="color:#4ade80;font-weight:600">${fmtInt(s.effective)}</td>
+                <td class="num t-good t-bold">${fmtInt(s.effective)}</td>
                 <td class="num">${fmtInt(s.total)}</td>
                 <td class="bar-cell"><div class="bar-wrap"><div class="bar-track" title="有效 ${fmtInt(s.effective)} / 護盾 ${fmtInt(s.shieldApplied || 0)} / 過量 ${fmtInt(s.overheal)}"><div class="bar-fill" style="width:${sEffW}%;background:#22c55e"></div><div class="bar-fill-sh" style="width:${sShW}%"></div><div class="bar-fill-oh" style="width:${sOhW}%"></div></div><span class="pct-text">${(s.total / sel.total * 100).toFixed(1)}%</span></div></td>
                 <td class="num ${ohClass(sOhPct)}">${sOhPct.toFixed(1)}%</td>
-                <td class="num" style="color:${s.shieldApplied ? '#eab308' : 'var(--text-3)'}">${s.shieldApplied ? fmtInt(s.shieldApplied) : '-'}</td>
+                <td class="num" style="color:${s.shieldApplied ? 'var(--shield)' : 'var(--text-3)'}">${s.shieldApplied ? fmtInt(s.shieldApplied) : '-'}</td>
                 <td class="num">${s.hits}</td>
                 <td class="num">${fmtInt(s.total / s.hits)}</td>
                 <td class="num">${fmtInt(s.maxHit)}</td>
@@ -3019,7 +3274,7 @@
       <tr class="player-row ${state.selectedTakenPlayer === r.name ? 'selected' : ''}" data-player="${escHtml(r.name)}">
         <td style="color:var(--text-3)">${idx + 1}</td>
         <td>${renderPlayerName(r.name, r.jobCode, r.job, false, state.parsed.selfName)}</td>
-        <td class="num dps-val" style="color:#fbbf24">${fmtDec(r.dtps, 1)}</td>
+        <td class="num dps-val t-warn">${fmtDec(r.dtps, 1)}</td>
         <td class="num">${fmtInt(r.total)}</td>
         <td class="bar-cell">
           <div class="bar-wrap">
@@ -3117,12 +3372,12 @@
         <td style="color:var(--text-3)">${idx + 1}</td>
         <td><strong>${formatDur(d.offsetSec)}</strong> <span style="color:var(--text-3);font-size:12px">${formatTime(d.ts)}</span></td>
         <td>${renderPlayerName(d.victim, d.jobCode, d.job, false, state.parsed.selfName)}</td>
-        <td style="color:#fbbf24">${escHtml(d.killer)}</td>
+        <td class="t-warn">${escHtml(d.killer)}</td>
         <td><strong>${escHtml(d.killingSkill)}</strong></td>
         <td class="num death-val">${d.killingAmount ? fmtInt(d.killingAmount) : '-'}</td>
-        <td class="num" style="color:#fca5a5">${d.dmg5s ? fmtInt(d.dmg5s) + ' (' + d.dmg5sHits + '次)' : '-'}</td>
-        <td class="num" style="color:#86efac">${d.heal5s ? '+' + fmtInt(d.heal5s) + ' (' + d.heal5sHits + '次)' : '0'}</td>
-        <td class="num" style="color:${d.reviveSec !== null ? '#93c5fd' : 'var(--text-3)'}">${d.reviveSec !== null ? '+' + d.reviveSec + 's' : '未復甦'}</td>
+        <td class="num t-danger">${d.dmg5s ? fmtInt(d.dmg5s) + ' (' + d.dmg5sHits + '次)' : '-'}</td>
+        <td class="num t-good">${d.heal5s ? '+' + fmtInt(d.heal5s) + ' (' + d.heal5sHits + '次)' : '0'}</td>
+        <td class="num" style="color:${d.reviveSec !== null ? 'var(--info)' : 'var(--text-3)'}">${d.reviveSec !== null ? '+' + d.reviveSec + 's' : '未復甦'}</td>
       </tr>
     `).join('');
 
@@ -3130,10 +3385,20 @@
       const sel = rows.find(d => d.id === state.selectedDeathId);
       if (!sel) { detailEl.classList.add('hidden'); return; }
       detailEl.classList.remove('hidden');
+      const selfMitHtml = (sel.victimMit && sel.victimMit.length)
+        ? sel.victimMit.map(b => `<span class="mit-pill mit-self">${escHtml(b)}</span>`).join('')
+        : '<span class="mit-pill mit-none">無減傷 / 護盾</span>';
+      const enemyMitHtml = (sel.enemyMit && sel.enemyMit.length)
+        ? sel.enemyMit.map(b => `<span class="mit-pill mit-enemy">${escHtml(b)}</span>`).join('')
+        : '<span class="mit-pill mit-none">無敵方減傷</span>';
       detailEl.innerHTML = `
         <div class="detail-header">
           <h4>${renderPlayerName(sel.victim, sel.jobCode, sel.job, false, state.parsed.selfName)} — 死前 10 秒事件回顧（${formatTime(sel.ts)} 陣亡）</h4>
           <button class="btn" id="${closeBtnId}">收合</button>
+        </div>
+        <div class="mit-bar">
+          <span style="color:var(--text-2);font-weight:600">陣亡時身上減傷/護盾：</span>${selfMitHtml}
+          <span style="color:var(--text-2);font-weight:600;margin-left:10px">目標減傷減益：</span>${enemyMitHtml}
         </div>
         <div class="table-wrap">
           <table>
@@ -3172,7 +3437,7 @@
                     <td style="color:var(--text-3)">${relStr}</td>
                     <td><span class="log-type lt-heal">治療</span></td>
                     <td><strong>${escHtml(r.actor)}</strong> · ${escHtml(r.skill)}</td>
-                    <td class="num" style="color:#4ade80;font-weight:700">+${fmtInt(r.amount)}</td>
+                    <td class="num t-good" style="font-weight:700">+${fmtInt(r.amount)}</td>
                     <td style="color:var(--text-2);font-size:12px">${escHtml(r.text)}</td>
                   </tr>`;
                 }
@@ -3180,15 +3445,15 @@
                   return `<tr>
                     <td style="color:var(--text-3)">${relStr}</td>
                     <td><span class="log-type lt-buff">狀態</span></td>
-                    <td colspan="2" style="color:#d8b4fe">狀態變化</td>
+                    <td colspan="2" class="t-purple">狀態變化</td>
                     <td style="color:var(--text-2);font-size:12px">${escHtml(r.text)}</td>
                   </tr>`;
                 }
                 return `<tr style="background:rgba(239,68,68,0.12)">
-                  <td style="color:#fca5a5;font-weight:700">${relStr}</td>
+                  <td class="t-danger" style="font-weight:700">${relStr}</td>
                   <td><span class="log-type lt-death">陣亡</span></td>
-                  <td colspan="2" style="color:#fca5a5;font-weight:700">陷入無法戰鬥狀態</td>
-                  <td style="color:#fde68a;font-size:12px">${escHtml(r.text)}</td>
+                  <td colspan="2" class="t-danger" style="font-weight:700">陷入無法戰鬥狀態</td>
+                  <td class="t-warn" style="font-size:12px">${escHtml(r.text)}</td>
                 </tr>`;
               }).join('')}
             </tbody>
@@ -3230,7 +3495,7 @@
     renderDeathDetailBox($('allianceDeathsDetail'), aList, 'closeAllyDeathsDetail');
   }
 
-  // ===== 7. Pure Canvas DPS Timeline Chart =====
+  // ===== 8. Canvas Charts, Discord Summary & Theme Toggle =====
   const PALETTE = ['#ffffff','#ef4444','#f59e0b','#22c55e','#38bdf8','#a855f7','#ec4899','#14b8a6','#eab308','#60a5fa'];
 
   function renderTimelineChart() {
@@ -3267,7 +3532,8 @@
       return out;
     };
 
-    series.push({ id: '__RAID__', label: '全團總 DPS', color: '#ffffff', width: 2.5, data: smooth(raidArr) });
+    const tc = getThemeColors();
+    series.push({ id: '__RAID__', label: '全團總 DPS', color: tc.primaryLine, width: 2.5, data: smooth(raidArr) });
     if (a.allianceDmgList && a.allianceDmgList.length > 0) {
       const partyArr = new Float64Array(dur + 1);
       for (const p of a.partyDmgList) {
@@ -3294,13 +3560,6 @@
         <span class="legend-dot" style="background:${s.color}"></span>${escHtml(s.label)}
       </span>
     `).join('');
-    $('chartLegend').querySelectorAll('.legend-item').forEach(el => {
-      el.addEventListener('click', () => {
-        const sid = el.getAttribute('data-sid');
-        if (state.hiddenSeries.has(sid)) state.hiddenSeries.delete(sid); else state.hiddenSeries.add(sid);
-        renderTimelineChart();
-      });
-    });
 
     const visible = series.filter(s => !state.hiddenSeries.has(s.id));
     let maxY = 100;
@@ -3311,11 +3570,11 @@
     const cw = W - pad.left - pad.right, ch = H - pad.top - pad.bottom;
 
     ctx.clearRect(0, 0, W, H);
-    ctx.fillStyle = '#0d121c';
+    ctx.fillStyle = tc.canvasBg;
     ctx.fillRect(0, 0, W, H);
 
-    ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)'; ctx.lineWidth = 1;
-    ctx.font = '11px Consolas, sans-serif'; ctx.fillStyle = '#8b9ab8';
+    ctx.strokeStyle = tc.grid; ctx.lineWidth = 1;
+    ctx.font = '11px Consolas, sans-serif'; ctx.fillStyle = tc.axisText;
     for (let i = 0; i <= 5; i++) {
       const y = pad.top + ch - (i / 5) * ch;
       ctx.beginPath(); ctx.moveTo(pad.left, y); ctx.lineTo(pad.left + cw, y); ctx.stroke();
@@ -3341,7 +3600,182 @@
     }
   }
 
-  // ===== 8. Combat Log Viewer =====
+  function renderProgressChart() {
+    const card = $('progressCard');
+    const canvas = $('progressChart');
+    const curEnc = state.encounters.find(e => e.id === state.currentEncId);
+    if (!card || !canvas || !curEnc || state.isSingleSlice) {
+      if (card) card.classList.add('hidden');
+      return;
+    }
+    const pulls = getVisibleEncounters().filter(e => e.boss === curEnc.boss && (e.duty || '') === (curEnc.duty || ''));
+    if (pulls.length < 2) {
+      card.classList.add('hidden');
+      return;
+    }
+    card.classList.remove('hidden');
+    const clears = pulls.filter(p => p.outcome === 'clear').length;
+    const wipes = pulls.filter(p => p.outcome === 'wipe').length;
+    $('progressTitle').textContent = `同目標拓荒進度趨勢 — ${curEnc.boss}（共 ${pulls.length} 場）`;
+    $('progressSummaryText').textContent = `通關 ${clears} · 滅團 ${wipes} · 藍柱=戰鬥時長、金線=團隊 DPS、點擊柱體可切換場次`;
+
+    const tc = getThemeColors();
+    const dpr = window.devicePixelRatio || 1;
+    const rect = canvas.getBoundingClientRect();
+    const W = Math.max(600, rect.width || 900), H = 240;
+    canvas.width = W * dpr; canvas.height = H * dpr;
+    const ctx = canvas.getContext('2d');
+    ctx.scale(dpr, dpr);
+
+    const pad = { top: 28, right: 56, bottom: 34, left: 60 };
+    const cw = W - pad.left - pad.right, ch = H - pad.top - pad.bottom;
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = tc.canvasBg;
+    ctx.fillRect(0, 0, W, H);
+
+    const maxDps = Math.max(100, Math.ceil(Math.max(...pulls.map(p => p.raidDps)) * 1.18 / 100) * 100);
+    const maxDur = Math.max(30, Math.ceil(Math.max(...pulls.map(p => p.duration)) * 1.15 / 30) * 30);
+
+    ctx.strokeStyle = tc.grid;
+    ctx.lineWidth = 1;
+    ctx.font = '11px Consolas, sans-serif';
+    for (let i = 0; i <= 4; i++) {
+      const y = pad.top + ch - (i / 4) * ch;
+      ctx.beginPath(); ctx.moveTo(pad.left, y); ctx.lineTo(pad.left + cw, y); ctx.stroke();
+      ctx.fillStyle = tc.dpsLine;
+      ctx.textAlign = 'right';
+      ctx.fillText(fmtInt(maxDps * i / 4), pad.left - 8, y + 4);
+      ctx.fillStyle = tc.durText;
+      ctx.textAlign = 'left';
+      ctx.fillText(formatDur(Math.round(maxDur * i / 4)), pad.left + cw + 6, y + 4);
+    }
+
+    const stepX = cw / pulls.length;
+    const barW = Math.min(44, Math.max(14, stepX * 0.48));
+    state.progressHitBoxes = [];
+
+    pulls.forEach((p, idx) => {
+      const cx = pad.left + stepX * (idx + 0.5);
+      const bh = (p.duration / maxDur) * ch;
+      const bx = cx - barW / 2, by = pad.top + ch - bh;
+      const isCur = p.id === curEnc.id;
+      ctx.fillStyle = isCur ? tc.barActive : tc.barNormal;
+      ctx.fillRect(bx, by, barW, bh);
+      if (isCur) {
+        ctx.strokeStyle = tc.durText;
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(bx, by, barW, bh);
+      }
+      ctx.fillStyle = tc.mutedText;
+      ctx.textAlign = 'center';
+      ctx.fillText(`P${p.pullNum}`, cx, H - 14);
+      if (p.deaths > 0) {
+        ctx.fillStyle = '#f87171';
+        ctx.font = '10px sans-serif';
+        ctx.fillText(`☠${p.deaths}`, cx, H - 3);
+        ctx.font = '11px Consolas, sans-serif';
+      }
+      state.progressHitBoxes.push({ x1: cx - stepX / 2, x2: cx + stepX / 2, encId: p.id });
+    });
+
+    ctx.strokeStyle = tc.dpsLine;
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    pulls.forEach((p, idx) => {
+      const cx = pad.left + stepX * (idx + 0.5);
+      const cy = pad.top + ch - (p.raidDps / maxDps) * ch;
+      if (idx === 0) ctx.moveTo(cx, cy); else ctx.lineTo(cx, cy);
+    });
+    ctx.stroke();
+
+    pulls.forEach((p, idx) => {
+      const cx = pad.left + stepX * (idx + 0.5);
+      const cy = pad.top + ch - (p.raidDps / maxDps) * ch;
+      ctx.beginPath();
+      ctx.arc(cx, cy, p.id === curEnc.id ? 6 : 4.5, 0, Math.PI * 2);
+      ctx.fillStyle = p.outcome === 'clear' ? '#22c55e' : (p.outcome === 'wipe' ? '#ef4444' : '#38bdf8');
+      ctx.fill();
+      ctx.strokeStyle = tc.canvasBg;
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.fillStyle = tc.labelText;
+      ctx.textAlign = 'center';
+      ctx.fillText(fmtInt(p.raidDps), cx, Math.max(13, cy - 9));
+    });
+  }
+
+  // Copy Discord-ready Text Summary
+  async function copyCombatSummary() {
+    const enc = state.encounters.find(e => e.id === state.currentEncId);
+    const a = state.analysis;
+    if (!enc || !a) return;
+    const outcomeText = enc.outcome === 'clear' ? '通關' : (enc.outcome === 'wipe' ? '滅團' : '戰鬥');
+    const title = `${enc.duty ? '【' + enc.duty + '】' : ''}${enc.boss}`;
+    const lines = [
+      `**${title}** (Pull #${enc.pullNum} · ${outcomeText} · ${formatDur(a.duration)})`,
+      `團隊總 DPS：${fmtDec(a.raidDps, 1)}（總傷害 ${fmtInt(a.totalRaidDmg)}）｜死亡：${a.totalDeaths} 次` +
+        (a.totalRevives > 0 ? `｜拉人：${a.totalRevives} 次` : '') +
+        (a.lbEvents && a.lbEvents.length > 0 ? `｜LB：${a.lbEvents.map(l => l.skill).join('、')}` : ''),
+      '```'
+    ];
+    const hasAlliance = a.allianceDmgList.length > 0;
+    a.partyDmgList.forEach((r, idx) => {
+      const jobTag = r.isPet ? '寵物' : (r.job ? r.job.short : '未知');
+      const pct = (hasAlliance ? r.partyPct : r.pct).toFixed(1);
+      const lbTag = (a.lbByActor && a.lbByActor.has(r.name)) ? ' [LB]' : '';
+      lines.push(`${String(idx + 1).padStart(2, ' ')}. [${jobTag}] ${r.name.split('@')[0]} — ${fmtDec(r.dps, 1)} DPS (${pct}%)${lbTag}`);
+    });
+    lines.push('```');
+    const text = lines.join('\n');
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch (_) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+    }
+    const btn = $('btnCopySummary');
+    if (btn) {
+      const orig = btn.textContent;
+      btn.textContent = '已複製戰報 ✓';
+      setTimeout(() => { btn.textContent = orig; }, 1800);
+    }
+  }
+
+  // Light / Dark Theme Toggle
+  function getChatColor(hex) {
+    if (document.documentElement.getAttribute('data-theme') !== 'light') return hex;
+    const map = {
+      '#e2e8f0': '#334155', '#38bdf8': '#0369a1', '#60a5fa': '#1d4ed8',
+      '#fb923c': '#c2410c', '#f472b6': '#be185d', '#a3e635': '#4d7c0f',
+      '#2dd4bf': '#0f766e', '#facc15': '#a16207', '#4ade80': '#15803d',
+      '#f87171': '#b91c1c', '#c084fc': '#7e22ce', '#94a3b8': '#475569'
+    };
+    return map[hex] || hex;
+  }
+
+  function applyTheme(theme) {
+    const isLight = theme === 'light';
+    if (isLight) document.documentElement.setAttribute('data-theme', 'light');
+    else document.documentElement.removeAttribute('data-theme');
+    const btn = $('btnThemeToggle');
+    if (btn) btn.textContent = isLight ? '🌙' : '☀️';
+    try { localStorage.setItem('ffxiv_log_theme', isLight ? 'light' : 'dark'); } catch (_) {}
+    if (state.analysis && !$('tab-timeline').classList.contains('hidden')) {
+      renderTimelineChart();
+      renderProgressChart();
+    }
+    if (state.viewMode === 'chat') {
+      renderChatLocationList();
+      renderChatChannelFilters();
+      renderChatMessages();
+    }
+  }
+
+  // ===== 9. Combat Log Viewer, Chat Log Viewer & File / Export I/O =====
   function renderCombatLog(enc) {
     const typeFilter = $('logTypeFilter').value;
     const q = $('logSearch').value.trim().toLowerCase();
@@ -3374,7 +3808,7 @@
     `).join('') || '<div class="empty-msg">沒有符合條件的紀錄</div>';
   }
 
-  // ===== 9. File / Folder I/O & Smart Single-Encounter HTML Export =====
+  // File / Folder I/O & Standalone HTML Export
   function arrayBufferToBase64(buf) {
     const bytes = new Uint8Array(buf);
     let bin = '';
@@ -3426,7 +3860,7 @@
     return [];
   }
 
-  // ===== 8.5 View Mode Switcher & Chat Log Viewer =====
+  // View Mode Switcher & Chat Log Viewer
   function setViewMode(mode) {
     state.viewMode = (mode === 'chat' && !state.isSingleSlice) ? 'chat' : 'combat';
     const isChat = state.viewMode === 'chat';
@@ -3435,7 +3869,6 @@
     $('combatView').classList.toggle('hidden', isChat);
     $('chatView').classList.toggle('hidden', !isChat);
     if (!state.isSingleSlice) {
-      $('mergePetWrap').classList.toggle('hidden', isChat);
       $('btnExport').classList.toggle('hidden', isChat || state.encounters.length === 0);
     }
     if (isChat) {
@@ -3443,6 +3876,7 @@
       renderChatMessages();
     } else if (!$('tab-timeline').classList.contains('hidden')) {
       renderTimelineChart();
+      renderProgressChart();
     }
   }
 
@@ -3508,7 +3942,7 @@
         <span>${renderLocKindBadge('all')}</span>
         <span style="font-weight:700">全部地點 / 副本（合併檢視）</span>
         <span class="col-hide-sm" style="color:var(--text-2);font-size:12px;font-family:Consolas,monospace;white-space:nowrap;text-align:left">${formatTimeRange(visible[0].startTs, visible[visible.length - 1].endTs)}</span>
-        <span style="text-align:right;font-weight:600;color:#93c5fd">${totalPlayer.toLocaleString()} 則</span>
+        <span class="t-info t-bold" style="text-align:right">${totalPlayer.toLocaleString()} 則</span>
         <span class="chat-ch-summary col-hide-sm"><span class="chat-ch-mini">${visible.length} 個區段</span></span>
       </div>`;
 
@@ -3535,14 +3969,6 @@
     }).join('');
 
     listEl.innerHTML = allRow + rows;
-    listEl.querySelectorAll('.chat-loc-item').forEach(el => {
-      el.addEventListener('click', () => {
-        const raw = el.getAttribute('data-clid');
-        state.currentChatLocId = raw === '__ALL__' ? '__ALL__' : parseInt(raw, 10);
-        renderChatLocationList();
-        renderChatMessages();
-      });
-    });
   }
 
   function renderChatChannelFilters() {
@@ -3554,15 +3980,6 @@
         <span class="chat-ch-dot" style="background:${g.color}"></span>${g.label}
       </span>`;
     }).join('');
-    bar.querySelectorAll('.chat-ch-pill').forEach(pill => {
-      pill.addEventListener('click', () => {
-        const k = pill.getAttribute('data-ch');
-        if (state.chatChannelsEnabled.has(k)) state.chatChannelsEnabled.delete(k);
-        else state.chatChannelsEnabled.add(k);
-        renderChatChannelFilters();
-        renderChatMessages();
-      });
-    });
   }
 
   function renderChatMessages() {
@@ -3591,6 +4008,19 @@
       return true;
     });
 
+    const hlBase = state.chatSenderFilter ? state.chatSenderFilter.split('@')[0] : '';
+    const chip = $('chatSenderChip');
+    if (chip) {
+      if (hlBase) {
+        const hlCount = filtered.filter(m => m.sender.split('@')[0] === hlBase).length;
+        chip.textContent = `高亮發話者：${hlBase}（${hlCount} 則）×`;
+        chip.title = '點擊取消高亮顯示';
+        chip.classList.remove('hidden');
+      } else {
+        chip.classList.add('hidden');
+      }
+    }
+
     $('chatCountText').textContent = `顯示 ${Math.min(filtered.length, 2000).toLocaleString()} / ${filtered.length.toLocaleString()} 則`;
     const listEl = $('chatLogList');
     if (!filtered.length) {
@@ -3605,13 +4035,15 @@
       const sp = m.sender.split('@');
       const sName = sp[0], sSrv = sp[1] || '';
       const isSelf = selfBase && sName === selfBase;
+      const isHl = hlBase && sName === hlBase;
+      const chCol = getChatColor(m.channel.color);
       const senderHtml = m.sender
-        ? `<span class="chat-sender" style="color:${m.channel.color}">${escHtml(sName)}${sSrv ? `<span class="server-tag">${escHtml(sSrv)}</span>` : ''}${isSelf ? '<span class="self-tag">你</span>' : ''}</span>`
+        ? `<span class="chat-sender clickable" data-sender="${escHtml(sName)}" title="點擊高亮顯示「${escHtml(sName)}」的發言" style="color:${chCol}">${escHtml(sName)}${sSrv ? `<span class="server-tag">${escHtml(sSrv)}</span>` : ''}${isSelf ? '<span class="self-tag">你</span>' : ''}</span>`
         : '';
       const locTag = isAll ? `<span class="chat-loc-tag">${escHtml(m.locName)}</span>` : '';
-      return `<div class="chat-row">
+      return `<div class="chat-row ${isHl ? 'highlighted' : ''}">
         <span class="chat-ts">${formatDateTime(m.ts)}</span>
-        <span class="chat-ch-badge" style="background:${m.channel.color}22;color:${m.channel.color};border:1px solid ${m.channel.color}44">${escHtml(m.channel.label)}</span>
+        <span class="chat-ch-badge" style="background:${chCol}1f;color:${chCol};border:1px solid ${chCol}44">${escHtml(m.channel.label)}</span>
         <span class="chat-body">${locTag}${senderHtml}<span class="chat-msg">${escHtml(m.body)}</span></span>
       </div>`;
     }).join('');
@@ -3756,6 +4188,61 @@
     state.chatSearch = e.target.value || '';
     renderChatMessages();
   });
+  $('chatSenderChip').addEventListener('click', () => {
+    state.chatSenderFilter = '';
+    renderChatMessages();
+  });
+  // Event delegation for dynamic lists (bound once, zero per-render listener churn)
+  $('chartLegend').addEventListener('click', e => {
+    const el = e.target.closest('.legend-item');
+    if (!el) return;
+    const sid = el.getAttribute('data-sid');
+    if (state.hiddenSeries.has(sid)) state.hiddenSeries.delete(sid); else state.hiddenSeries.add(sid);
+    renderTimelineChart();
+  });
+  $('chatLocList').addEventListener('click', e => {
+    const el = e.target.closest('.chat-loc-item');
+    if (!el) return;
+    const raw = el.getAttribute('data-clid');
+    state.currentChatLocId = raw === '__ALL__' ? '__ALL__' : parseInt(raw, 10);
+    renderChatLocationList();
+    renderChatMessages();
+  });
+  $('chatChannelFilters').addEventListener('click', e => {
+    const pill = e.target.closest('.chat-ch-pill');
+    if (!pill) return;
+    const k = pill.getAttribute('data-ch');
+    if (state.chatChannelsEnabled.has(k)) state.chatChannelsEnabled.delete(k);
+    else state.chatChannelsEnabled.add(k);
+    renderChatChannelFilters();
+    renderChatMessages();
+  });
+  $('chatLogList').addEventListener('click', e => {
+    const el = e.target.closest('.chat-sender.clickable');
+    if (!el) return;
+    const s = el.getAttribute('data-sender') || '';
+    state.chatSenderFilter = (state.chatSenderFilter === s) ? '' : s;
+    renderChatMessages();
+  });
+  $('btnCopySummary').addEventListener('click', copyCombatSummary);
+  $('btnThemeToggle').addEventListener('click', () => {
+    const cur = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+    applyTheme(cur === 'light' ? 'dark' : 'light');
+  });
+  $('progressChart').addEventListener('click', e => {
+    const rect = $('progressChart').getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const hit = (state.progressHitBoxes || []).find(b => x >= b.x1 && x <= b.x2);
+    if (hit && hit.encId !== state.currentEncId) {
+      state.currentEncId = hit.encId;
+      state.selectedDmgPlayer = null;
+      state.selectedHealPlayer = null;
+      state.selectedTakenPlayer = null;
+      state.selectedDeathId = null;
+      renderEncounterList();
+      recomputeAndRender();
+    }
+  });
   $('mergePetCheck').addEventListener('change', e => {
     state.mergePets = e.target.checked;
     recomputeAndRender();
@@ -3768,7 +4255,7 @@
       btn.classList.add('active');
       const id = btn.getAttribute('data-tab');
       $('tab-' + id).classList.remove('hidden');
-      if (id === 'timeline') renderTimelineChart();
+      if (id === 'timeline') { renderTimelineChart(); renderProgressChart(); }
     });
   });
 
@@ -3790,8 +4277,14 @@
     if (enc) renderCombatLog(enc);
   });
   window.addEventListener('resize', () => {
-    if (!$('tab-timeline').classList.contains('hidden')) renderTimelineChart();
+    if (!$('tab-timeline').classList.contains('hidden')) { renderTimelineChart(); renderProgressChart(); }
   });
+
+  // Restore saved theme preference
+  try {
+    const savedTheme = localStorage.getItem('ffxiv_log_theme');
+    if (savedTheme === 'light') applyTheme('light');
+  } catch (_) {}
 
   // Auto-load embedded log data if present (supports both single-encounter slice and raw .log files)
   try {
