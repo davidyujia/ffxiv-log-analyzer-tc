@@ -409,7 +409,7 @@
   <div class="brand">
     <div class="brand-icon">XIV</div>
     <div>
-      <h1>FFXIV 戰鬥紀錄分析器 <span class="ver-badge" id="verBadge">v1.3.4</span></h1>
+      <h1>FFXIV 戰鬥紀錄分析器 <span class="ver-badge" id="verBadge">v1.3.5</span></h1>
       <div class="sub">FFXIV 繁中原生戰鬥紀錄離線分析 · 支援資料夾自動合併與滅團拆場</div>
     </div>
   </div>
@@ -1789,7 +1789,7 @@
 
     // Enrich each encounter with metadata (boss, clear detection, files merged, quick stats)
     const bossPullCounts = new Map();
-    return rawEncs.map((re, idx) => {
+    const encounters = rawEncs.map((re, idx) => {
       const evs = re.events;
       const dmgEvs = evs.filter(e => e.type === 'dmg');
       const startTs = dmgEvs[0].ts;
@@ -1862,6 +1862,32 @@
         events: evs
       };
     });
+
+    // Cross-encounter job fallback within the same duty run (e.g. riding Gobwalker in A2N)
+    let runCluster = [];
+    const flushDutyJobCluster = () => {
+      if (runCluster.length <= 1) { runCluster = []; return; }
+      const combinedEvents = [];
+      for (const enc of runCluster) combinedEvents.push(...enc.events);
+      const dutyJobMap = detectJobs(combinedEvents);
+      if (dutyJobMap.size > 0) {
+        const obj = Object.fromEntries(dutyJobMap.entries());
+        for (const enc of runCluster) enc.dutyJobs = obj;
+      }
+      runCluster = [];
+    };
+    for (const enc of encounters) {
+      if (!enc.duty) { flushDutyJobCluster(); continue; }
+      const prev = runCluster[runCluster.length - 1];
+      if (!prev || (prev.duty === enc.duty && (enc.startTs - prev.endTs) <= 2700)) {
+        runCluster.push(enc);
+      } else {
+        flushDutyJobCluster();
+        runCluster.push(enc);
+      }
+    }
+    flushDutyJobCluster();
+    return encounters;
   }
 
   // ===== 4. Metrics Aggregation =====
@@ -1922,6 +1948,12 @@
 
   function analyzeEncounter(enc, mergePets) {
     const jobMap = detectJobs(enc.events);
+    // Fallback to job detected in other encounters of the same duty run (e.g. vehicle/mount mechanics)
+    if (enc.dutyJobs) {
+      for (const [actor, job] of Object.entries(enc.dutyJobs)) {
+        if (!jobMap.has(actor)) jobMap.set(actor, job);
+      }
+    }
     const dmgEvents = enc.events.filter(e => e.type === 'dmg');
     const firstDmgTs = dmgEvents.length ? dmgEvents[0].ts : enc.startTs;
     const lastDmgTs = dmgEvents.length ? dmgEvents[dmgEvents.length - 1].ts : enc.endTs;
@@ -2350,7 +2382,7 @@
   const $ = id => document.getElementById(id);
   // 語意化版本 (Semantic Versioning): https://semver.org/lang/zh-TW/
   // MAJOR.MINOR.PATCH — 主版本(不相容變更).次版本(向下相容新功能).修訂號(向下相容問題修正)
-  const APP_VERSION = '1.3.4';
+  const APP_VERSION = '1.3.5';
   const APP_UPDATED_DATE = '2026-12-19';
   if ($('verBadge')) $('verBadge').textContent = `v${APP_VERSION}`;
   if ($('landingFooterVer')) $('landingFooterVer').textContent = `FFXIV Combat Log Analyzer · v${APP_VERSION} (${APP_UPDATED_DATE})`;
@@ -2449,6 +2481,7 @@
       raidDps: totalDmg / duration,
       totalDmg, deaths,
       files: slice.files || [],
+      dutyJobs: slice.dutyJobs || null,
       events: evs
     }];
     state.currentEncId = 0;
@@ -3590,6 +3623,21 @@
     const combatOnlyEntries = enc.events
       .filter(e => !isPlayerChatCode(e.code))
       .map(e => [e.seq, e.ts, e.code, e.text, e.fileName || '']);
+    // Only export dutyJobs for actors who actually appear in this encounter
+    let scopedDutyJobs = null;
+    if (enc.dutyJobs) {
+      const encActors = new Set();
+      for (const e of enc.events) {
+        if (e.actor) encActors.add(e.actor);
+        if (e.target) encActors.add(e.target);
+        if (e.victim) encActors.add(e.victim);
+      }
+      const filtered = {};
+      for (const [actor, job] of Object.entries(enc.dutyJobs)) {
+        if (encActors.has(actor)) filtered[actor] = job;
+      }
+      if (Object.keys(filtered).length > 0) scopedDutyJobs = filtered;
+    }
     const slicePayload = {
       format: 'encounter-slice-v1',
       duty: enc.duty || null,
@@ -3597,6 +3645,7 @@
       outcome: enc.outcome,
       pullNum: enc.pullNum,
       files: enc.files,
+      dutyJobs: scopedDutyJobs,
       entries: combatOnlyEntries
     };
     const payload = JSON.stringify(slicePayload).replace(/<\//g, '<\\/');
