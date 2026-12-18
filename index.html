@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="FFXIV 繁體中文版原生 .log 戰鬥紀錄與對話紀錄離線分析器，支援資料夾自動合併、滅團拆場、DPS／HPS／護盾／死亡回顧與單場獨立 HTML 報告匯出。">
 <title>FFXIV 戰鬥紀錄分析器 — Combat Log Analyzer</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJkdCIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCUiIHN0b3AtY29sb3I9IiNmNTllMGIiLz48c3RvcCBvZmZzZXQ9IjQ4JSIgc3RvcC1jb2xvcj0iIzBlYTVlOSIvPjxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iIzBmNzY2ZSIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHg9IjIiIHk9IjIiIHdpZHRoPSI2MCIgaGVpZ2h0PSI2MCIgcng9IjE0IiBmaWxsPSJ1cmwoI2R0KSIgc3Ryb2tlPSJyZ2JhKDI1NCwyNDAsMTM4LDAuNzUpIiBzdHJva2Utd2lkdGg9IjMiLz48dGV4dCB4PSIzMiIgeT0iNDAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJTZWdvZSBVSSxBcmlhbCxzYW5zLXNlcmlmIiBmb250LXdlaWdodD0iODAwIiBmb250LXNpemU9IjI0IiBmaWxsPSIjZmVmOWMzIj5YSVY8L3RleHQ+PC9zdmc+">
 <style>
@@ -14,7 +15,7 @@
     --border: #28334c;
     --text-1: #e8edf7;
     --text-2: #9ba8c4;
-    --text-3: #687696;
+    --text-3: #8494b5;
     --accent: #4c8dff;
     --tank: #3b82f6;
     --healer: #22c55e;
@@ -409,13 +410,13 @@
   <div class="brand">
     <div class="brand-icon">XIV</div>
     <div>
-      <h1>FFXIV 戰鬥紀錄分析器 <span class="ver-badge" id="verBadge">v1.3.5</span></h1>
+      <h1>FFXIV 戰鬥紀錄分析器 <span class="ver-badge" id="verBadge">v1.3.6</span></h1>
       <div class="sub">FFXIV 繁中原生戰鬥紀錄離線分析 · 支援資料夾自動合併與滅團拆場</div>
     </div>
   </div>
   <div class="header-actions">
-    <input type="file" id="fileInput" accept=".log" multiple class="hidden">
-    <input type="file" id="folderInput" webkitdirectory directory multiple class="hidden">
+    <input type="file" id="fileInput" accept=".log" multiple class="hidden" aria-label="開啟 .log 檔案">
+    <input type="file" id="folderInput" webkitdirectory directory multiple class="hidden" aria-label="選擇 log 資料夾">
     <button class="btn btn-folder" id="btnOpenFolder">選擇 log 資料夾</button>
     <button class="btn" id="btnOpen">開啟 .log 檔案</button>
     <label class="toggle hidden" id="mergePetWrap" title="將召喚物/寵物傷害合併至對應職業玩家">
@@ -494,7 +495,7 @@
           <span id="encCountBadge" style="font-size:12px;color:var(--text-2);font-weight:400"></span>
         </h3>
         <div class="enc-drawer-controls">
-          <select id="bossFilterSelect" title="依主要目標篩選戰鬥場次">
+          <select id="bossFilterSelect" aria-label="依主要目標篩選戰鬥場次" title="依主要目標篩選戰鬥場次">
             <option value="__ALL__">全部目標</option>
           </select>
           <label class="toggle" title="隱藏短於 15 秒的零碎戰鬥或誤開">
@@ -506,7 +507,7 @@
           <label class="toggle" title="只顯示 Boss 戰（依場地封鎖、倒數開怪、討伐/團本或長戰鬥判斷），隱藏副本小怪">
             <input type="checkbox" id="bossOnlyCheck" checked> 只看 Boss
           </label>
-          <select id="gapSelect" title="無傷害超過此秒數時自動切分新戰鬥（預設 60 秒以相容長轉場動畫）">
+          <select id="gapSelect" aria-label="脫戰切分秒數" title="無傷害超過此秒數時自動切分新戰鬥（預設 60 秒以相容長轉場動畫）">
             <option value="30">脫戰切分：30 秒</option>
             <option value="45">脫戰切分：45 秒</option>
             <option value="60" selected>脫戰切分：60 秒（推薦）</option>
@@ -732,7 +733,7 @@
         <div class="card-header">
           <h3 id="timelineTitle">團隊與個人 DPS 時間軸 (每 5 秒滑動平均)</h3>
           <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-            <select id="timelineWinSelect" title="調整 DPS 滑動平均區間秒數">
+            <select id="timelineWinSelect" aria-label="DPS 滑動平均區間秒數" title="調整 DPS 滑動平均區間秒數">
               <option value="1">區間：1 秒（即時）</option>
               <option value="2">區間：2 秒</option>
               <option value="3">區間：3 秒</option>
@@ -754,7 +755,7 @@
         <div class="card-header">
           <h3>解碼戰鬥紀錄</h3>
           <div class="log-controls">
-            <select id="logTypeFilter">
+            <select id="logTypeFilter" aria-label="篩選戰鬥紀錄事件類型">
               <option value="all">全部事件</option>
               <option value="dmg">傷害</option>
               <option value="heal">治療</option>
@@ -763,7 +764,7 @@
               <option value="sys">系統 / 滅團 / 倒數</option>
               <option value="buff">狀態增減益</option>
             </select>
-            <input type="text" id="logSearch" placeholder="搜尋玩家、技能或目標...">
+            <input type="text" id="logSearch" aria-label="搜尋戰鬥紀錄" placeholder="搜尋玩家、技能或目標...">
             <span style="font-size:12px;color:var(--text-2)" id="logCountText"></span>
           </div>
         </div>
@@ -785,7 +786,7 @@
             <span id="chatLocCountBadge" style="font-size:12px;color:var(--text-2);font-weight:400"></span>
           </h3>
           <div class="enc-drawer-controls">
-            <select id="chatLocFilterSelect" title="依地點或副本篩選">
+            <select id="chatLocFilterSelect" aria-label="依地點或副本篩選對話紀錄" title="依地點或副本篩選">
               <option value="__ALL__">全部地點 / 副本</option>
             </select>
             <label class="toggle" title="隱藏僅包含 NPC 對話、無玩家發言的地點">
@@ -801,7 +802,7 @@
         <div class="card-header">
           <h3 id="chatCardTitle">對話內容</h3>
           <div class="log-controls">
-            <input type="text" id="chatSearch" placeholder="搜尋發話者或對話內容...">
+            <input type="text" id="chatSearch" aria-label="搜尋發話者或對話內容" placeholder="搜尋發話者或對話內容...">
             <span style="font-size:12px;color:var(--text-2)" id="chatCountText"></span>
           </div>
         </div>
@@ -2382,7 +2383,7 @@
   const $ = id => document.getElementById(id);
   // 語意化版本 (Semantic Versioning): https://semver.org/lang/zh-TW/
   // MAJOR.MINOR.PATCH — 主版本(不相容變更).次版本(向下相容新功能).修訂號(向下相容問題修正)
-  const APP_VERSION = '1.3.5';
+  const APP_VERSION = '1.3.6';
   const APP_UPDATED_DATE = '2026-12-19';
   if ($('verBadge')) $('verBadge').textContent = `v${APP_VERSION}`;
   if ($('landingFooterVer')) $('landingFooterVer').textContent = `FFXIV Combat Log Analyzer · v${APP_VERSION} (${APP_UPDATED_DATE})`;
