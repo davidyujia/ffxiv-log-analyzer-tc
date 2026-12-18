@@ -409,7 +409,7 @@
   <div class="brand">
     <div class="brand-icon">XIV</div>
     <div>
-      <h1>FFXIV 戰鬥紀錄分析器 <span class="ver-badge" id="verBadge">v1.3.3</span></h1>
+      <h1>FFXIV 戰鬥紀錄分析器 <span class="ver-badge" id="verBadge">v1.3.4</span></h1>
       <div class="sub">FFXIV 繁中原生戰鬥紀錄離線分析 · 支援資料夾自動合併與滅團拆場</div>
     </div>
   </div>
@@ -1289,7 +1289,7 @@
   const RE_DUTY_START = /^(?:「(.+?)」任務開始|開始攻略「(.+?)」)[。！]?$/;
   const RE_DUTY_END = /^(?:「(.+?)」任務結束了|結束了「(.+?)」的攻略)[。！]?$/;
   const RE_ARENA_SEAL = /已被封鎖|被封鎖還有\d+秒|將於\d+秒後封鎖|封鎖解除了|解除封鎖|封鎖已解除/;
-  const RE_BOSS_DUTY = /討伐戰|征魂戰|殲滅戰|殲殛戰|終結之戰|零式|^絕|幻\s|伊甸|萬魔殿|阿卡狄亞|亞歷山大|歐米茄|巴哈姆特/;
+  const RE_BOSS_DUTY = /討伐戰|征魂戰|殲滅戰|殲殛戰|終結之戰|零式|^絕|幻\s|伊甸|萬魔殿|阿卡狄亞|歐米茄/;
   const PVP_ONLY_SKILLS = new Set(['自癒', '淨化', '軍用聖靈藥', '防禦']);
 
   const HEAL_ONLY_PETS = new Set(['禮儀之鈴', '朝日小仙女', '夕月小仙女', '熾天使']);
@@ -1846,6 +1846,11 @@
         outcome = 'clear';
       }
 
+      // Multi-wave add gauntlet Boss encounters without a single named Boss (e.g. A2N / A2S)
+      if (isBoss && re.duty && /亞歷山大.*啟動之章2/.test(re.duty)) {
+        boss = '多波次小怪車輪戰';
+      }
+
       const pullNum = (bossPullCounts.get(boss) || 0) + 1;
       bossPullCounts.set(boss, pullNum);
 
@@ -2345,7 +2350,7 @@
   const $ = id => document.getElementById(id);
   // 語意化版本 (Semantic Versioning): https://semver.org/lang/zh-TW/
   // MAJOR.MINOR.PATCH — 主版本(不相容變更).次版本(向下相容新功能).修訂號(向下相容問題修正)
-  const APP_VERSION = '1.3.3';
+  const APP_VERSION = '1.3.4';
   const APP_UPDATED_DATE = '2026-12-19';
   if ($('verBadge')) $('verBadge').textContent = `v${APP_VERSION}`;
   if ($('landingFooterVer')) $('landingFooterVer').textContent = `FFXIV Combat Log Analyzer · v${APP_VERSION} (${APP_UPDATED_DATE})`;
