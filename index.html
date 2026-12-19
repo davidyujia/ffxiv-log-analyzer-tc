@@ -146,6 +146,18 @@
     background: rgba(76, 141, 255, 0.18); color: #93c5fd; border: 1px solid rgba(76, 141, 255, 0.45);
   }
   html[data-theme="light"] .sender-filter-chip { color: #1d4ed8; }
+  .roll-list { display: flex; flex-wrap: wrap; gap: 5px; }
+  .roll-pill {
+    font-size: 11.5px; padding: 2px 7px; border-radius: 5px; white-space: nowrap;
+    background: var(--bg-2); border: 1px solid var(--border); color: var(--text-2);
+  }
+  .roll-need { border-color: rgba(59, 130, 246, 0.45); color: #93c5fd; background: rgba(59, 130, 246, 0.12); }
+  .roll-greed { border-color: rgba(245, 158, 11, 0.45); color: #fde68a; background: rgba(245, 158, 11, 0.12); }
+  .roll-win { border-color: rgba(34, 197, 94, 0.65); color: #86efac; background: rgba(34, 197, 94, 0.18); font-weight: 700; }
+  .roll-pass { opacity: 0.55; }
+  html[data-theme="light"] .roll-need { color: #1d4ed8; }
+  html[data-theme="light"] .roll-greed { color: #92400e; }
+  html[data-theme="light"] .roll-win { color: #15803d; }
   canvas#progressChart { width: 100%; height: 240px; display: block; }
   * { box-sizing: border-box; }
   body {
@@ -530,7 +542,7 @@
   <div class="brand">
     <div class="brand-icon">XIV</div>
     <div>
-      <h1>FFXIV 戰鬥紀錄分析器 <span class="ver-badge" id="verBadge">v1.4.0</span></h1>
+      <h1>FFXIV 戰鬥紀錄分析器 <span class="ver-badge" id="verBadge">v1.5.0</span></h1>
       <div class="sub">FFXIV 繁中原生戰鬥紀錄離線分析 · 支援資料夾自動合併與滅團拆場</div>
     </div>
   </div>
@@ -569,18 +581,19 @@
         </p>
       </div>
       <div class="guide-card">
-        <h3><span class="guide-step">3</span>檢視數據或匯出單場報告</h3>
+        <h3><span class="guide-step">3</span>檢視數據、對話或分享戰報</h3>
         <p>
-          可切換 <strong>DPS、治療過量、承傷、死亡回顧（死前 10 秒）</strong>與<strong>時間軸圖表</strong>；點右上角「匯出此場 HTML 報告」可另存單一 HTML 檔直接分享給隊友。
+          可切換 <strong>戰鬥紀錄</strong>（DPS、治療過量／護盾、承傷、死亡減傷回顧、時間軸與拓荒趨勢）與 <strong>對話紀錄</strong>；支援一鍵複製 Discord 文字戰報或匯出純戰鬥單場 HTML 報告。
         </p>
       </div>
     </div>
     <div class="guide-notes">
       <h3>使用說明與注意事項</h3>
       <ul>
-        <li><strong>100% 本機離線運算</strong>：所有 <code>.log</code> 檔案只在你的瀏覽器記憶體中解析，不會上傳任何資料到伺服器。</li>
+        <li><strong>100% 本機離線運算與隱私隔離</strong>：所有 <code>.log</code> 檔案只在你的瀏覽器記憶體中解析，不會上傳任何資料；「對話紀錄」僅供本機檢視，「匯出此場 HTML 報告」會自動剔除所有玩家聊天頻道並隱藏對話模式。</li>
+        <li><strong>原生 <code>.log</code> 寫入與重置時機</strong>：FFXIV 不會逐行即時寫盤，而是每累積滿 <strong>1,000 筆</strong>訊息才寫出一個 <code>.log</code> 檔，並在正常登出／關閉遊戲時將尾段寫入；每次<strong>重新啟動遊戲或重新登入角色</strong>後，寫入新紀錄時會清空舊檔並從 <code>00000000.log</code> 重新編號。若剛打完副本仍看到舊紀錄，可等訊息湊滿 1,000 筆，或正常登出回標題畫面後（重新登入前）先載入分析或備份資料夾。</li>
         <li><strong>遊戲內紀錄設定提醒</strong>：若畫面只看到自己而看不到隊友傷害，請於遊戲內「角色設定 → 聊天訊息視窗設定 → 紀錄過濾」中勾選小隊與敵人的戰鬥訊息。</li>
-        <li><strong>原生紀錄格式限制</strong>：FFXIV 客戶端原生 <code>.log</code> 不含 DoT 跳傷、HoT 跳血與玩家實際最大／剩餘 HP，因此過量治療為依承傷缺血量推算的估算值；場上同職業超過 1 人時，非本人召喚物將獨立顯示並標註「同職多人」。</li>
+        <li><strong>原生紀錄格式限制</strong>：FFXIV 客戶端原生 <code>.log</code> 不含 DoT 跳傷、HoT 跳血與玩家實際最大／剩餘 HP，因此過量治療與護盾吸收為依承傷推算的估算值；場上同職業超過 1 人時，非本人召喚物將獨立顯示並標註「同職多人」。</li>
         <li><strong>24 人團隊副本支援</strong>：系統會自動將「本小隊」與「其他聯盟小隊」的傷害、承傷與死亡紀錄分離顯示，同時保留全團總量統計。</li>
       </ul>
     </div>
@@ -597,6 +610,10 @@
         <button class="mode-btn" id="modeBtnChat" data-mode="chat">
           <span>對話紀錄</span>
           <span class="mode-count" id="modeChatCount">0 則</span>
+        </button>
+        <button class="mode-btn" id="modeBtnLoot" data-mode="loot">
+          <span>戰利品</span>
+          <span class="mode-count" id="modeLootCount">0 件</span>
         </button>
       </div>
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
@@ -651,6 +668,9 @@
       <button class="tab" data-tab="timeline">DPS 時間軸圖表</button>
       <button class="tab" data-tab="log">戰鬥紀錄明細</button>
       <div style="margin-left:auto;display:flex;align-items:center;gap:8px;margin-bottom:6px;flex-shrink:0">
+        <label class="toggle hidden" id="mergeAllianceWrap" style="padding:4px 9px;font-size:12.5px" title="將 24 人團隊副本的本小隊與其他聯盟小隊合併於同一排行表">
+          <input type="checkbox" id="mergeAllianceCheck"> 合併團隊排行
+        </label>
         <label class="toggle" id="mergePetWrap" style="padding:4px 9px;font-size:12.5px" title="將召喚物/寵物傷害合併至對應職業玩家">
           <input type="checkbox" id="mergePetCheck" checked> 合併寵物傷害
         </label>
@@ -747,6 +767,34 @@
           </table>
         </div>
         <div id="healDetail" class="detail-panel hidden"></div>
+      </div>
+
+      <div class="card hidden" id="allianceHealCard">
+        <div class="card-header">
+          <h3>其他聯盟小隊治療 (點擊玩家列展開技能明細)</h3>
+          <span style="font-size:12px;color:var(--text-2)" id="allianceHealSummaryText"></span>
+        </div>
+        <div class="table-wrap">
+          <table id="allianceHealTable">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>玩家 / 職業</th>
+                <th class="num">有效 HPS(估)</th>
+                <th class="num">原始 HPS</th>
+                <th class="num">總治療量</th>
+                <th class="bar-cell">佔全團比 (有效/護盾/過量)</th>
+                <th class="num">過量%(估)</th>
+                <th class="num">護盾量(估)</th>
+                <th class="num">治療次數</th>
+                <th class="num">暴擊%</th>
+                <th class="num">最大治療</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div id="allianceHealDetail" class="detail-panel hidden"></div>
       </div>
     </section>
 
@@ -949,6 +997,55 @@
         <div class="chat-list" id="chatLogList"></div>
       </div>
     </div>
+
+    <div id="lootView" class="hidden">
+      <div class="enc-drawer" id="lootDutyDrawer">
+        <div class="enc-drawer-header">
+          <h3>
+            <span>副本戰利品總覽</span>
+            <span id="lootDutyCountBadge" style="font-size:12px;color:var(--text-2);font-weight:400"></span>
+          </h3>
+          <div class="enc-drawer-controls">
+            <select id="lootDutyFilterSelect" aria-label="依副本篩選戰利品" title="依副本篩選戰利品">
+              <option value="__ALL__">全部副本</option>
+            </select>
+            <label class="toggle" title="只顯示自己獲得的戰利品">
+              <input type="checkbox" id="lootSelfOnlyCheck"> 只看我獲得的
+            </label>
+            <button class="btn" id="btnToggleLootDutyList">收合列表</button>
+          </div>
+        </div>
+        <div class="enc-list" id="lootDutyList"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3 id="lootCardTitle">戰利品與擲骰明細</h3>
+          <div class="log-controls">
+            <select id="lootSourceFilterSelect" aria-label="依 Boss 或來源篩選戰利品" title="依 Boss 或道中寶箱篩選">
+              <option value="__ALL__">全部來源</option>
+            </select>
+            <input type="text" id="lootSearch" aria-label="搜尋戰利品或玩家" placeholder="搜尋裝備、樂譜、寵物或玩家...">
+            <span style="font-size:12px;color:var(--text-2)" id="lootCountText"></span>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table id="lootTable">
+            <thead>
+              <tr>
+                <th style="width:42px">#</th>
+                <th style="width:126px">掉落時間</th>
+                <th id="lootDutyColHead">副本</th>
+                <th>來源</th>
+                <th>戰利品名稱</th>
+                <th>擲骰明細（綠底＝得主 · 需求 / 貪婪 / 參與）</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
   </div>
 </main>
 
@@ -963,7 +1060,7 @@
 
   // ===== 1. App Config, Version & FFXIV TC Game Data =====
   // 語意化版本 (Semantic Versioning): https://semver.org/lang/zh-TW/
-  const APP_VERSION = '1.4.0';
+  const APP_VERSION = '1.5.0';
   const APP_UPDATED_DATE = '2026-12-19';
   const $ = id => document.getElementById(id);
   const stripServer = name => (name ? String(name).split('@')[0] : '');
@@ -1431,6 +1528,170 @@
     }
     finishCur();
     return segments;
+  }
+
+  function buildLootRecords(entries) {
+    const RE_LOOT_DROP = /^獲得了新的戰利品(.+?)。$/;
+    const RE_LOOT_ROLL_START = /^(.+?)對(.+?)擲骰。$/;
+    const RE_LOOT_ROLL_NUM = /^(.+?)在(需求|貪婪)條件下對「(.+?)」擲出了(\d+)點。$/;
+    const RE_LOOT_PASS = /^(.+?)放棄了對「?(.+?)」?的擲骰。$/;
+    const RE_LOOT_WIN = /^(.+?)獲得了「(.+?)」。$/;
+    const RE_LOOT_UNABLE = /^無法獲得「(.+?)」。$/;
+
+    const runs = [];
+    let curRun = null;
+    let inDuty = false;
+    let dutyEndedTs = 0;
+    const allItems = [];
+
+    const finishRun = () => {
+      if (curRun && curRun.items.length > 0) {
+        curRun.id = runs.length;
+        curRun.startTs = curRun.items[0].ts;
+        curRun.endTs = curRun.items[curRun.items.length - 1].ts;
+        runs.push(curRun);
+      }
+      curRun = null;
+    };
+
+    const ensureRun = (name, ts) => {
+      if (dutyEndedTs > 0 && (ts - dutyEndedTs) > 240) {
+        inDuty = false;
+        dutyEndedTs = 0;
+        finishRun();
+      }
+      if (!curRun) {
+        curRun = { id: 0, duty: name || '未標記副本', items: [] };
+      }
+    };
+
+    const findMatchingDrop = (itemName, ts, allowResolved) => {
+      for (let i = allItems.length - 1; i >= 0; i--) {
+        const it = allItems[i];
+        if (ts - it.ts > 360) break;
+        if (it.itemName !== itemName) continue;
+        if (!allowResolved && it.winner) continue;
+        return it;
+      }
+      return null;
+    };
+
+    const upsertRoll = (item, player, type, num) => {
+      const existing = item.rolls.find(r => r.player === player);
+      if (existing) {
+        if (type === '需求' || type === '貪婪' || type === '放棄') existing.type = type;
+        if (num !== null && num !== undefined) existing.num = num;
+      } else {
+        item.rolls.push({ player, type, num: num ?? null });
+      }
+    };
+
+    for (const e of entries) {
+      const t = e.body || e.text || '';
+      const ev = e.code & 0x7F;
+
+      if (ev === 0x39) {
+        const mds = t.match(RE_DUTY_START);
+        if (mds) {
+          finishRun();
+          inDuty = true;
+          dutyEndedTs = 0;
+          curRun = { id: 0, duty: (mds[1] || mds[2] || '').trim(), items: [] };
+          continue;
+        }
+        if (RE_DUTY_END.test(t)) {
+          if (inDuty) dutyEndedTs = e.ts;
+          continue;
+        }
+        if (RE_ENTER_REST.test(t) || RE_SYNC_END.test(t)) {
+          if (dutyEndedTs > 0) {
+            inDuty = false;
+            dutyEndedTs = 0;
+            finishRun();
+          }
+          continue;
+        }
+        const md = t.match(RE_LOOT_DROP);
+        if (md) {
+          ensureRun('未標記副本', e.ts);
+          const item = {
+            id: allItems.length,
+            ts: e.ts,
+            duty: curRun.duty,
+            itemName: md[1].trim(),
+            rolls: [],
+            winner: null,
+            winnerTs: 0,
+            unableToObtain: false
+          };
+          curRun.items.push(item);
+          allItems.push(item);
+          continue;
+        }
+        const mu = t.match(RE_LOOT_UNABLE);
+        if (mu) {
+          const it = findMatchingDrop(mu[1].trim(), e.ts, false);
+          if (it) it.unableToObtain = true;
+          continue;
+        }
+      }
+
+      if (ev === 0x41) {
+        let m = t.match(RE_LOOT_ROLL_NUM);
+        if (m) {
+          const it = findMatchingDrop(m[3].trim(), e.ts, false) || findMatchingDrop(m[3].trim(), e.ts, true);
+          if (it) upsertRoll(it, m[1].trim(), m[2], parseInt(m[4], 10));
+          continue;
+        }
+        m = t.match(RE_LOOT_PASS);
+        if (m) {
+          const it = findMatchingDrop(m[2].trim(), e.ts, false);
+          if (it) upsertRoll(it, m[1].trim(), '放棄', null);
+          continue;
+        }
+        m = t.match(RE_LOOT_ROLL_START);
+        if (m) {
+          const it = findMatchingDrop(m[2].trim(), e.ts, false);
+          if (it) upsertRoll(it, m[1].trim(), '擲骰', null);
+          continue;
+        }
+      }
+
+      if (ev === 0x3E) {
+        const mw = t.match(RE_LOOT_WIN);
+        if (mw) {
+          // Only match against genuine chest loot drops (excludes tomestones, Gil, crafting, commendations)
+          const it = findMatchingDrop(mw[2].trim(), e.ts, false);
+          if (it) {
+            it.winner = mw[1].trim();
+            it.winnerTs = e.ts;
+          }
+        }
+      }
+    }
+
+    finishRun();
+    return runs;
+  }
+
+  function tagLootSources(lootRuns, encounters) {
+    const bossEncs = (encounters || []).filter(e => e.isBoss);
+    for (const run of lootRuns) {
+      for (const it of run.items) {
+        // Match Boss encounter if dropped during the fight or within 30s after the Boss encounter ended
+        let matchedBoss = null;
+        for (let i = bossEncs.length - 1; i >= 0; i--) {
+          const enc = bossEncs[i];
+          if (enc.duty && run.duty && enc.duty !== run.duty) continue;
+          if (it.ts >= enc.startTs - 5 && it.ts <= enc.endTs + 30) {
+            matchedBoss = enc.boss;
+            break;
+          }
+        }
+        it.source = matchedBoss || '道中寶箱';
+        it.isBossLoot = !!matchedBoss;
+      }
+    }
   }
 
   // ===== 4. Combat Event Parser & Smart Wipe / Encounter Splitter =====
@@ -2123,7 +2384,7 @@
     '策動','防守之桑巴','行吟','抗死','魔法護盾','坦培拉塗層','坦培拉厚塗','金剛極意','親疏自行','血浴','殘影','內丹'
   ]);
   const ENEMY_MIT_DEBUFFS = new Set(['雪仇','牽制','昏沉','武裝解除','武器卸除']);
-  const REVIVE_SKILLS = new Set(['復活','復生','赤復活','生辰','天使的呢喃']);
+  const REVIVE_SKILLS = new Set(['復活','復生','復甦','赤復活','生辰','天使的呢喃']);
   const LB_SKILLS = new Map([
     ['銅牆鐵壁','LB1'],['要塞','LB2'],['終極堡壘','LB3'],['原初大地','LB3'],['暗黑之力','LB3'],['槍刃靈魂','LB3'],
     ['治癒之風','LB1'],['生命之息','LB2'],['生命的鼓動','LB3'],['天使的羽翼','LB3'],['星天開門','LB3'],['靈魂之聲','LB3'],
@@ -2155,11 +2416,12 @@
     return { actor, skillLabel, isPet, ambiguousPet };
   }
 
-  function mergeSimpleAlliancePlayers(dmgMap, getDmgRec, jobMap) {
+  function mergeSimpleAlliancePlayers(dmgMap, getDmgRec, jobMap, lbActors) {
     const allyBucketName = '其他小隊玩家';
     const toMergeAlly = [];
     for (const [name, rec] of dmgMap.entries()) {
       if (!rec.isAlliance || rec.isPet || name === allyBucketName) continue;
+      if (lbActors && lbActors.has(name)) continue;
       const skillKeys = [...rec.skills.keys()];
       if (skillKeys.length > 0 && skillKeys.every(sk => sk === '自動攻擊' || sk === '未知技能')) {
         toMergeAlly.push([name, rec]);
@@ -2331,11 +2593,13 @@
       if (!isAlliance) rec.isAlliance = false;
       return rec;
     };
-    const getHealRec = (name, isPet, ambiguousPet) => {
+    const getHealRec = (name, isPet, ambiguousPet, isAlliance) => {
       if (!healMap.has(name)) {
-        healMap.set(name, { name, isPet: !!isPet, ambiguousPet: !!ambiguousPet, total: 0, effective: 0, overheal: 0, shieldApplied: 0, shieldBroken: 0, shieldBlocks: 0, hits: 0, crits: 0, maxHit: 0, maxSkill: '', skills: new Map() });
+        healMap.set(name, { name, isPet: !!isPet, ambiguousPet: !!ambiguousPet, isAlliance: !!isAlliance, total: 0, effective: 0, overheal: 0, shieldApplied: 0, shieldBroken: 0, shieldBlocks: 0, hits: 0, crits: 0, maxHit: 0, maxSkill: '', skills: new Map() });
       }
-      return healMap.get(name);
+      const rec = healMap.get(name);
+      if (!isAlliance) rec.isAlliance = false;
+      return rec;
     };
     const getTakenRec = (name) => {
       if (!takenMap.has(name)) {
@@ -2445,7 +2709,8 @@
         const shMult = getShieldMultiplier(skillLabel, ev.crit);
         const shAmt = shMult > 0 ? Math.round(ev.amount * shMult) : 0;
 
-        const rec = getHealRec(actor, isPet, ambiguousPet);
+        const isAlliance = ev.group === 'alliance' || ev.group === 'alliance_pet';
+        const rec = getHealRec(actor, isPet, ambiguousPet, isAlliance);
         rec.total += ev.amount; rec.effective += eff; rec.overheal += oh; rec.shieldApplied += shAmt; rec.hits += 1;
         if (ev.crit) rec.crits += 1;
         if (ev.amount > rec.maxHit) { rec.maxHit = ev.amount; rec.maxSkill = skillLabel; }
@@ -2460,7 +2725,13 @@
       }
     }
 
-    mergeSimpleAlliancePlayers(dmgMap, getDmgRec, jobMap);
+    const lbActors = new Set();
+    for (const ev of enc.events) {
+      if (ev.type === 'act' && ev.actor && ev.skill && LB_SKILLS.has(ev.skill) && isFriendlyGroup(ev.group)) {
+        lbActors.add(ev.actor);
+      }
+    }
+    mergeSimpleAlliancePlayers(dmgMap, getDmgRec, jobMap, lbActors);
 
     const totalRaidDmg = [...dmgMap.values()].reduce((s, r) => s + r.total, 0);
     const totalPartyDmg = [...dmgMap.values()].filter(r => !r.isAlliance).reduce((s, r) => s + r.total, 0);
@@ -2486,10 +2757,14 @@
     const partyDmgList = dmgList.filter(r => !r.isAlliance);
     const allianceDmgList = dmgList.filter(r => r.isAlliance);
 
+    const isAllianceMember = name => ownPartySet.size > 0 && !ownPartySet.has(name);
+
     const healList = [...healMap.values()].map(r => {
       const jobCode = jobMap.get(r.name) || null;
+      const isAlliance = r.isAlliance || (!r.isPet && isAllianceMember(r.name));
       return {
         ...r, jobCode, job: jobCode ? JOBS[jobCode] : null,
+        isAlliance,
         hps: r.total / duration,
         effHps: r.effective / duration,
         ohPct: r.total ? (r.overheal / r.total) * 100 : 0,
@@ -2498,8 +2773,11 @@
         skillsList: [...r.skills.values()].sort((a, b) => b.total - a.total)
       };
     }).sort((a, b) => b.effective - a.effective || b.total - a.total);
-
-    const isAllianceMember = name => ownPartySet.size > 0 && !ownPartySet.has(name);
+    const partyHealList = healList.filter(r => !r.isAlliance);
+    const allianceHealList = healList.filter(r => r.isAlliance);
+    const totalPartyHeal = partyHealList.reduce((s, r) => s + r.total, 0);
+    const totalAllianceHeal = totalRaidHeal - totalPartyHeal;
+    for (const r of partyHealList) r.partyPct = totalPartyHeal ? (r.total / totalPartyHeal) * 100 : 0;
 
     const takenList = [...takenMap.values()].map(r => {
       const jobCode = jobMap.get(r.name) || null;
@@ -2521,9 +2799,9 @@
 
     return {
       duration, firstDmgTs, lastDmgTs,
-      totalRaidDmg, totalPartyDmg, totalAllianceDmg, totalRaidHeal, totalRaidTaken, totalPartyTaken, totalAllianceTaken, totalDeaths,
+      totalRaidDmg, totalPartyDmg, totalAllianceDmg, totalRaidHeal, totalPartyHeal, totalAllianceHeal, totalRaidTaken, totalPartyTaken, totalAllianceTaken, totalDeaths,
       raidDps: totalRaidDmg / duration, partyDps: totalPartyDmg / duration, raidHps: totalRaidHeal / duration,
-      dmgList, partyDmgList, allianceDmgList, healList,
+      dmgList, partyDmgList, allianceDmgList, healList, partyHealList, allianceHealList,
       takenList, partyTakenList, allianceTakenList,
       ...deathUtil, jobMap
     };
@@ -2614,6 +2892,7 @@
     bossFilter: '__ALL__',
     encListCollapsed: false,
     mergePets: true,
+    mergeAlliance: false,
     analysis: null,
     selectedDmgPlayer: null,
     selectedHealPlayer: null,
@@ -2632,6 +2911,13 @@
     chatChannelsEnabled: new Set(CHAT_FILTER_GROUPS.filter(g => g.defaultOn).map(g => g.key)),
     chatSearch: '',
     chatSenderFilter: '',
+    lootRuns: [],
+    currentLootRunId: '__ALL__',
+    lootDutyFilter: '__ALL__',
+    lootSourceFilter: '__ALL__',
+    lootSelfOnly: false,
+    lootDutyCollapsed: false,
+    lootSearch: '',
     progressHitBoxes: []
   };
 
@@ -2682,6 +2968,17 @@
       $('chatMetaSummary').textContent = `來源：${parsedLogs.length} 檔 · 共 ${totalPlayerChat.toLocaleString()} 則玩家對話（含 NPC 共 ${totalAllChat.toLocaleString()} 則）`;
     }
 
+    state.lootRuns = buildLootRecords(mergedEntries);
+    state.currentLootRunId = '__ALL__';
+    state.lootDutyFilter = '__ALL__';
+    state.lootSourceFilter = '__ALL__';
+    state.lootSelfOnly = false;
+    state.lootSearch = '';
+    if ($('lootSearch')) $('lootSearch').value = '';
+    if ($('lootSelfOnlyCheck')) $('lootSelfOnlyCheck').checked = false;
+    const totalLootItems = state.lootRuns.reduce((s, r) => s + r.items.length, 0);
+    if ($('modeLootCount')) $('modeLootCount').textContent = `${totalLootItems.toLocaleString()} 件`;
+
     state.encounters = [];
     state.isSingleSlice = false;
     $('dropzone').classList.add('hidden');
@@ -2692,8 +2989,10 @@
     $('encDrawer').classList.remove('hidden');
 
     resplitAndRender(true);
+    tagLootSources(state.lootRuns, state.encounters);
     refreshChatLocationFilterOptions();
     renderChatChannelFilters();
+    refreshLootDutyFilterOptions();
     const initialMode = (state.encounters.length === 0 && totalAllChat > 0) ? 'chat' : 'combat';
     setViewMode(initialMode);
   }
@@ -2749,6 +3048,7 @@
     $('modeSwitcher').classList.add('hidden');
     $('combatView').classList.remove('hidden');
     $('chatView').classList.add('hidden');
+    $('lootView').classList.add('hidden');
     state.viewMode = 'combat';
     $('encDrawer').classList.add('hidden');
     $('btnOpenFolder').classList.add('hidden');
@@ -2904,6 +3204,8 @@
     const enc = state.encounters.find(e => e.id === state.currentEncId) || state.encounters[0];
     if (!enc) return;
     state.analysis = analyzeEncounter(enc, state.mergePets);
+    const hasAnyAlliance = state.analysis.allianceDmgList.length > 0 || state.analysis.allianceHealList.length > 0 || state.analysis.allianceTakenList.length > 0 || state.analysis.allianceDeathRecords.length > 0;
+    if ($('mergeAllianceWrap')) $('mergeAllianceWrap').classList.toggle('hidden', !hasAnyAlliance);
     renderHeaderMeta(enc);
     renderKPIs(enc);
     renderDmgTable();
@@ -2967,13 +3269,13 @@
 
   function renderDmgTable() {
     const a = state.analysis;
-    const hasAlliance = a.allianceDmgList.length > 0;
+    const hasAlliance = !state.mergeAlliance && a.allianceDmgList.length > 0;
     const sortList = arr => [...arr].sort((x, y) => {
       const diff = (x[state.sortKey] ?? 0) - (y[state.sortKey] ?? 0);
       return state.sortAsc ? diff : -diff;
     });
 
-    const list = sortList(a.partyDmgList);
+    const list = sortList(hasAlliance ? a.partyDmgList : a.dmgList);
     const maxTotal = Math.max(1, ...list.map(r => r.total));
     const partyShare = a.totalRaidDmg ? (a.totalPartyDmg / a.totalRaidDmg * 100).toFixed(1) : '0.0';
     const lbSummary = (a.lbEvents && a.lbEvents.length > 0)
@@ -3081,7 +3383,7 @@
     aTbody.innerHTML = aList.map((r, idx) => `
       <tr class="player-row ${state.selectedDmgPlayer === r.name ? 'selected' : ''}" data-player="${escHtml(r.name)}">
         <td style="color:var(--text-3)">${idx + 1}</td>
-        <td>${renderPlayerName(r.name, r.jobCode, r.job, r.isPet, state.parsed.selfName, r.ambiguousPet)}</td>
+        <td>${renderPlayerName(r.name, r.jobCode, r.job, r.isPet, state.parsed.selfName, r.ambiguousPet)}${renderActorBadges(r.name, a, true)}</td>
         <td class="num dps-val">${fmtDec(r.dps, 1)}</td>
         <td class="num">${fmtInt(r.total)}</td>
         <td class="bar-cell">
@@ -3158,25 +3460,30 @@
   }
 
   function renderHealTable() {
-    const a = state.analysis, list = a.healList;
+    const a = state.analysis;
+    const hasAlliance = !state.mergeAlliance && a.allianceHealList && a.allianceHealList.length > 0;
+    const list = hasAlliance ? a.partyHealList : a.healList;
     const maxBar = Math.max(1, ...list.map(r => r.total + (r.shieldApplied || 0)));
     const totalEff = list.reduce((s, r) => s + r.effective, 0);
     const totalShield = list.reduce((s, r) => s + (r.shieldApplied || 0), 0);
-    const totalOhPct = a.totalRaidHeal ? ((a.totalRaidHeal - totalEff) / a.totalRaidHeal * 100) : 0;
+    const baseTotal = hasAlliance ? a.totalPartyHeal : a.totalRaidHeal;
+    const totalOhPct = baseTotal ? ((baseTotal - totalEff) / baseTotal * 100) : 0;
     const ohClass = pct => pct >= 50 ? 'oh-high' : (pct >= 25 ? 'oh-mid' : 'oh-low');
-    $('healSummaryText').textContent = `總治療 ${fmtInt(a.totalRaidHeal)} · 有效 HPS(估) ${fmtDec(totalEff / a.duration, 1)} · 過量(估) ${totalOhPct.toFixed(1)}%` +
+
+    const lbHealSummary = (a.lbEvents && a.lbEvents.length > 0)
+      ? ` · LB：${a.lbEvents.map(l => `${stripServer(l.actor)}(${l.skill})`).join('、')}`
+      : '';
+    $('healSummaryText').textContent = (hasAlliance
+      ? `本小隊治療 ${fmtInt(a.totalPartyHeal)}（全團 ${fmtInt(a.totalRaidHeal)}）· 有效 HPS(估) ${fmtDec(totalEff / a.duration, 1)} · 過量(估) ${totalOhPct.toFixed(1)}%`
+      : `總治療 ${fmtInt(a.totalRaidHeal)} · 有效 HPS(估) ${fmtDec(totalEff / a.duration, 1)} · 過量(估) ${totalOhPct.toFixed(1)}%`) +
       (totalShield > 0 ? ` · 護盾總量(估) ${fmtInt(totalShield)}` : '') +
-      (a.totalRevives > 0 ? ` · 團隊拉人 ${a.totalRevives} 次` : '');
-    const tbody = $('healTable').querySelector('tbody');
-    if (!list.length) {
-      tbody.innerHTML = `<tr><td colspan="11" class="empty-msg">此區段沒有治療紀錄</td></tr>`;
-      $('healDetail').classList.add('hidden');
-      return;
-    }
-    tbody.innerHTML = list.map((r, idx) => {
-      const effW = (r.effective / maxBar * 100).toFixed(1);
-      const shW = ((r.shieldApplied || 0) / maxBar * 100).toFixed(1);
-      const ohW = (r.overheal / maxBar * 100).toFixed(1);
+      (a.totalRevives > 0 ? ` · 團隊拉人 ${a.totalRevives} 次` : '') + lbHealSummary;
+
+    const renderHealRows = (rows, maxV, usePartyPct) => rows.map((r, idx) => {
+      const effW = (r.effective / maxV * 100).toFixed(1);
+      const shW = ((r.shieldApplied || 0) / maxV * 100).toFixed(1);
+      const ohW = (r.overheal / maxV * 100).toFixed(1);
+      const pctVal = usePartyPct ? r.partyPct : r.pct;
       const shTip = r.shieldApplied > 0
         ? `套上護盾總量(估) ${fmtInt(r.shieldApplied)} / 提前破盾吸收(估) ${fmtInt(r.shieldBroken || 0)} / 0傷完全抵銷 ${r.shieldBlocks || 0} 次`
         : '';
@@ -3187,7 +3494,7 @@
       return `
       <tr class="player-row ${state.selectedHealPlayer === r.name ? 'selected' : ''}" data-player="${escHtml(r.name)}">
         <td style="color:var(--text-3)">${idx + 1}</td>
-        <td>${renderPlayerName(r.name, r.jobCode, r.job, r.isPet, state.parsed.selfName, r.ambiguousPet)}${renderActorBadges(r.name, a, false)}</td>
+        <td>${renderPlayerName(r.name, r.jobCode, r.job, r.isPet, state.parsed.selfName, r.ambiguousPet)}${renderActorBadges(r.name, a, true)}</td>
         <td class="num dps-val t-good">${fmtDec(r.effHps, 1)}</td>
         <td class="num" style="color:var(--text-2)">${fmtDec(r.hps, 1)}</td>
         <td class="num">${fmtInt(r.total)}</td>
@@ -3198,7 +3505,7 @@
               <div class="bar-fill-sh" style="width:${shW}%"></div>
               <div class="bar-fill-oh" style="width:${ohW}%"></div>
             </div>
-            <span class="pct-text">${r.pct.toFixed(1)}%</span>
+            <span class="pct-text">${pctVal.toFixed(1)}%</span>
           </div>
         </td>
         <td class="num ${ohClass(r.ohPct)}">${r.ohPct.toFixed(1)}%</td>
@@ -3209,60 +3516,90 @@
       </tr>`;
     }).join('');
 
-    tbody.querySelectorAll('tr.player-row').forEach(tr => {
+    const renderHealDetailBox = (detailEl, rows, closeBtnId) => {
+      const sel = rows.find(r => r.name === state.selectedHealPlayer);
+      if (!sel) { detailEl.classList.add('hidden'); return; }
+      detailEl.classList.remove('hidden');
+      const maxSk = Math.max(1, ...sel.skillsList.map(s => s.total + (s.shieldApplied || 0)));
+      detailEl.innerHTML = `
+        <div class="detail-header">
+          <h4>${renderPlayerName(sel.name, sel.jobCode, sel.job, sel.isPet, state.parsed.selfName, sel.ambiguousPet)} — 治療技能明細</h4>
+          <button class="btn" id="${closeBtnId}">收合</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>技能名稱</th><th class="num">有效治療(估)</th><th class="num">總治療量</th><th class="bar-cell">佔比 (有效/護盾/過量)</th><th class="num">過量%(估)</th><th class="num">護盾量(估)</th><th class="num">次數</th><th class="num">平均治療</th><th class="num">最大治療</th><th class="num">暴擊%</th></tr>
+            </thead>
+            <tbody>
+              ${sel.skillsList.map(s => {
+                const sOhPct = s.total ? (s.overheal / s.total * 100) : 0;
+                const sEffW = (s.effective / maxSk * 100).toFixed(1);
+                const sShW = ((s.shieldApplied || 0) / maxSk * 100).toFixed(1);
+                const sOhW = (s.overheal / maxSk * 100).toFixed(1);
+                return `
+                <tr>
+                  <td><strong>${escHtml(s.skill)}</strong></td>
+                  <td class="num t-good t-bold">${fmtInt(s.effective)}</td>
+                  <td class="num">${fmtInt(s.total)}</td>
+                  <td class="bar-cell"><div class="bar-wrap"><div class="bar-track" title="有效 ${fmtInt(s.effective)} / 護盾 ${fmtInt(s.shieldApplied || 0)} / 過量 ${fmtInt(s.overheal)}"><div class="bar-fill" style="width:${sEffW}%;background:#22c55e"></div><div class="bar-fill-sh" style="width:${sShW}%"></div><div class="bar-fill-oh" style="width:${sOhW}%"></div></div><span class="pct-text">${(s.total / sel.total * 100).toFixed(1)}%</span></div></td>
+                  <td class="num ${ohClass(sOhPct)}">${sOhPct.toFixed(1)}%</td>
+                  <td class="num" style="color:${s.shieldApplied ? 'var(--shield)' : 'var(--text-3)'}">${s.shieldApplied ? fmtInt(s.shieldApplied) : '-'}</td>
+                  <td class="num">${s.hits}</td>
+                  <td class="num">${fmtInt(s.total / s.hits)}</td>
+                  <td class="num">${fmtInt(s.maxHit)}</td>
+                  <td class="num crit-val">${(s.crits / s.hits * 100).toFixed(1)}%</td>
+                </tr>`;
+              }).join('')}
+            </tbody>
+          </table>
+        </div>
+      `;
+      $(closeBtnId).addEventListener('click', () => { state.selectedHealPlayer = null; renderHealTable(); });
+    };
+
+    const tbody = $('healTable').querySelector('tbody');
+    if (!list.length) {
+      tbody.innerHTML = `<tr><td colspan="11" class="empty-msg">此區段沒有本小隊治療紀錄</td></tr>`;
+      $('healDetail').classList.add('hidden');
+    } else {
+      tbody.innerHTML = renderHealRows(list, maxBar, hasAlliance);
+      tbody.querySelectorAll('tr.player-row').forEach(tr => {
+        tr.addEventListener('click', () => {
+          const p = tr.getAttribute('data-player');
+          state.selectedHealPlayer = (state.selectedHealPlayer === p) ? null : p;
+          renderHealTable();
+        });
+      });
+      renderHealDetailBox($('healDetail'), list, 'closeHealDetail');
+    }
+
+    const allyCard = $('allianceHealCard');
+    if (!hasAlliance) {
+      allyCard.classList.add('hidden');
+      return;
+    }
+    allyCard.classList.remove('hidden');
+    const aList = a.allianceHealList;
+    const aMaxBar = Math.max(1, ...aList.map(r => r.total + (r.shieldApplied || 0)));
+    const aShare = a.totalRaidHeal ? (a.totalAllianceHeal / a.totalRaidHeal * 100).toFixed(1) : '0.0';
+    $('allianceHealSummaryText').textContent = `${aList.length} 位其他小隊治療者 · 總治療 ${fmtInt(a.totalAllianceHeal)}（佔全團 ${aShare}%）`;
+    const aTbody = $('allianceHealTable').querySelector('tbody');
+    aTbody.innerHTML = renderHealRows(aList, aMaxBar, false);
+    aTbody.querySelectorAll('tr.player-row').forEach(tr => {
       tr.addEventListener('click', () => {
         const p = tr.getAttribute('data-player');
         state.selectedHealPlayer = (state.selectedHealPlayer === p) ? null : p;
         renderHealTable();
       });
     });
-
-    const detailEl = $('healDetail');
-    const sel = list.find(r => r.name === state.selectedHealPlayer);
-    if (!sel) { detailEl.classList.add('hidden'); return; }
-    detailEl.classList.remove('hidden');
-    const maxSk = Math.max(1, ...sel.skillsList.map(s => s.total + (s.shieldApplied || 0)));
-    detailEl.innerHTML = `
-      <div class="detail-header">
-        <h4>${renderPlayerName(sel.name, sel.jobCode, sel.job, sel.isPet, state.parsed.selfName, sel.ambiguousPet)} — 治療技能明細</h4>
-        <button class="btn" id="closeHealDetail">收合</button>
-      </div>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr><th>技能名稱</th><th class="num">有效治療(估)</th><th class="num">總治療量</th><th class="bar-cell">佔比 (有效/護盾/過量)</th><th class="num">過量%(估)</th><th class="num">護盾量(估)</th><th class="num">次數</th><th class="num">平均治療</th><th class="num">最大治療</th><th class="num">暴擊%</th></tr>
-          </thead>
-          <tbody>
-            ${sel.skillsList.map(s => {
-              const sOhPct = s.total ? (s.overheal / s.total * 100) : 0;
-              const sEffW = (s.effective / maxSk * 100).toFixed(1);
-              const sShW = ((s.shieldApplied || 0) / maxSk * 100).toFixed(1);
-              const sOhW = (s.overheal / maxSk * 100).toFixed(1);
-              return `
-              <tr>
-                <td><strong>${escHtml(s.skill)}</strong></td>
-                <td class="num t-good t-bold">${fmtInt(s.effective)}</td>
-                <td class="num">${fmtInt(s.total)}</td>
-                <td class="bar-cell"><div class="bar-wrap"><div class="bar-track" title="有效 ${fmtInt(s.effective)} / 護盾 ${fmtInt(s.shieldApplied || 0)} / 過量 ${fmtInt(s.overheal)}"><div class="bar-fill" style="width:${sEffW}%;background:#22c55e"></div><div class="bar-fill-sh" style="width:${sShW}%"></div><div class="bar-fill-oh" style="width:${sOhW}%"></div></div><span class="pct-text">${(s.total / sel.total * 100).toFixed(1)}%</span></div></td>
-                <td class="num ${ohClass(sOhPct)}">${sOhPct.toFixed(1)}%</td>
-                <td class="num" style="color:${s.shieldApplied ? 'var(--shield)' : 'var(--text-3)'}">${s.shieldApplied ? fmtInt(s.shieldApplied) : '-'}</td>
-                <td class="num">${s.hits}</td>
-                <td class="num">${fmtInt(s.total / s.hits)}</td>
-                <td class="num">${fmtInt(s.maxHit)}</td>
-                <td class="num crit-val">${(s.crits / s.hits * 100).toFixed(1)}%</td>
-              </tr>`;
-            }).join('')}
-          </tbody>
-        </table>
-      </div>
-    `;
-    $('closeHealDetail').addEventListener('click', () => { state.selectedHealPlayer = null; renderHealTable(); });
+    renderHealDetailBox($('allianceHealDetail'), aList, 'closeAllianceHealDetail');
   }
 
   function renderTakenTable() {
     const a = state.analysis;
-    const hasAlliance = a.allianceTakenList.length > 0;
-    const list = a.partyTakenList;
+    const hasAlliance = !state.mergeAlliance && a.allianceTakenList.length > 0;
+    const list = hasAlliance ? a.partyTakenList : a.takenList;
     const maxTotal = Math.max(1, ...list.map(r => r.total));
     $('takenSummaryText').textContent = hasAlliance
       ? `本小隊承傷 ${fmtInt(a.totalPartyTaken)} · 全團總承傷 ${fmtInt(a.totalRaidTaken)} · 本小隊死亡 ${a.partyDeathRecords.length} 次`
@@ -3357,9 +3694,9 @@
 
   function renderDeathsTable() {
     const a = state.analysis;
-    const pList = a.partyDeathRecords || [];
-    const aList = a.allianceDeathRecords || [];
-    const hasAlliance = aList.length > 0;
+    const hasAlliance = !state.mergeAlliance && (a.allianceDeathRecords || []).length > 0;
+    const pList = hasAlliance ? (a.partyDeathRecords || []) : (a.deathRecords || []);
+    const aList = hasAlliance ? (a.allianceDeathRecords || []) : [];
     $('tabBtnDeaths').textContent = hasAlliance
       ? `死亡紀錄 (${pList.length}/${a.deathRecords.length})`
       : `死亡紀錄 (${pList.length})`;
@@ -3718,8 +4055,8 @@
         (a.lbEvents && a.lbEvents.length > 0 ? `｜LB：${a.lbEvents.map(l => l.skill).join('、')}` : ''),
       '```'
     ];
-    const hasAlliance = a.allianceDmgList.length > 0;
-    a.partyDmgList.forEach((r, idx) => {
+    const hasAlliance = !state.mergeAlliance && a.allianceDmgList.length > 0;
+    (hasAlliance ? a.partyDmgList : a.dmgList).forEach((r, idx) => {
       const jobTag = r.isPet ? '寵物' : (r.job ? r.job.short : '未知');
       const pct = (hasAlliance ? r.partyPct : r.pct).toFixed(1);
       const lbTag = (a.lbByActor && a.lbByActor.has(r.name)) ? ' [LB]' : '';
@@ -3860,20 +4197,28 @@
     return [];
   }
 
-  // View Mode Switcher & Chat Log Viewer
+  // View Mode Switcher, Chat Log Viewer & Loot Viewer
   function setViewMode(mode) {
-    state.viewMode = (mode === 'chat' && !state.isSingleSlice) ? 'chat' : 'combat';
+    state.viewMode = (!state.isSingleSlice && (mode === 'chat' || mode === 'loot')) ? mode : 'combat';
+    const isCombat = state.viewMode === 'combat';
     const isChat = state.viewMode === 'chat';
-    $('modeBtnCombat').classList.toggle('active', !isChat);
+    const isLoot = state.viewMode === 'loot';
+    $('modeBtnCombat').classList.toggle('active', isCombat);
     $('modeBtnChat').classList.toggle('active', isChat);
-    $('combatView').classList.toggle('hidden', isChat);
+    $('modeBtnLoot').classList.toggle('active', isLoot);
+    $('combatView').classList.toggle('hidden', !isCombat);
     $('chatView').classList.toggle('hidden', !isChat);
+    $('lootView').classList.toggle('hidden', !isLoot);
     if (!state.isSingleSlice) {
-      $('btnExport').classList.toggle('hidden', isChat || state.encounters.length === 0);
+      $('btnExport').classList.toggle('hidden', !isCombat || state.encounters.length === 0);
     }
     if (isChat) {
       renderChatLocationList();
       renderChatMessages();
+    } else if (isLoot) {
+      syncLootFilterFromCurrentEncounter();
+      renderLootDutyList();
+      renderLootTable();
     } else if (!$('tab-timeline').classList.contains('hidden')) {
       renderTimelineChart();
       renderProgressChart();
@@ -4049,6 +4394,187 @@
     }).join('');
   }
 
+  function refreshLootDutyFilterOptions() {
+    const sel = $('lootDutyFilterSelect');
+    if (!sel) return;
+    const counts = new Map();
+    for (const r of state.lootRuns) {
+      counts.set(r.duty, (counts.get(r.duty) || 0) + r.items.length);
+    }
+    let html = '<option value="__ALL__">全部副本</option>';
+    for (const [duty, cnt] of counts.entries()) {
+      html += `<option value="${escHtml(duty)}">${escHtml(duty)} (${cnt} 件)</option>`;
+    }
+    sel.innerHTML = html;
+    sel.value = (state.lootDutyFilter !== '__ALL__' && counts.has(state.lootDutyFilter)) ? state.lootDutyFilter : '__ALL__';
+  }
+
+  function getVisibleLootRuns() {
+    return state.lootRuns.filter(r => state.lootDutyFilter === '__ALL__' || r.duty === state.lootDutyFilter);
+  }
+
+  function renderLootDutyList() {
+    const visible = getVisibleLootRuns();
+    const totalItems = visible.reduce((s, r) => s + r.items.length, 0);
+    const selfBase = stripServer(state.parsed?.selfName || '');
+    const selfWinsAll = visible.reduce((s, r) => s + r.items.filter(it => selfBase && it.winner && stripServer(it.winner) === selfBase).length, 0);
+    $('lootDutyCountBadge').textContent = `顯示 ${visible.length} 場副本 · 共 ${totalItems} 件戰利品` + (selfWinsAll > 0 ? `（我獲得 ${selfWinsAll} 件）` : '');
+
+    const listEl = $('lootDutyList');
+    if (state.lootDutyCollapsed) {
+      listEl.classList.add('hidden');
+      $('btnToggleLootDutyList').textContent = '展開列表';
+      return;
+    }
+    listEl.classList.remove('hidden');
+    $('btnToggleLootDutyList').textContent = '收合列表';
+
+    if (!visible.length) {
+      listEl.innerHTML = '<div class="empty-msg">目前載入的紀錄中沒有戰利品掉落資料。</div>';
+      return;
+    }
+
+    const allRow = `
+      <div class="chat-loc-item ${state.currentLootRunId === '__ALL__' ? 'active' : ''}" data-lrid="__ALL__">
+        <span><span class="loc-badge loc-all">全部</span></span>
+        <span style="font-weight:700">全部副本（合併檢視）</span>
+        <span class="col-hide-sm" style="color:var(--text-2);font-size:12px;font-family:Consolas,monospace;white-space:nowrap;text-align:left">${formatTimeRange(visible[0].startTs, visible[visible.length - 1].endTs)}</span>
+        <span class="t-info t-bold" style="text-align:right">${totalItems} 件</span>
+        <span class="chat-ch-summary col-hide-sm">${selfWinsAll > 0 ? `<span class="chat-ch-mini t-good">我獲得 ${selfWinsAll}</span>` : `<span class="chat-ch-mini">${visible.length} 場副本</span>`}</span>
+      </div>`;
+
+    const ordered = [...visible].reverse();
+    const rows = ordered.map(r => {
+      const selfWins = r.items.filter(it => selfBase && it.winner && stripServer(it.winner) === selfBase).length;
+      return `
+        <div class="chat-loc-item ${state.currentLootRunId === r.id ? 'active' : ''}" data-lrid="${r.id}">
+          <span><span class="loc-badge loc-duty">副本</span></span>
+          <span class="t-bold t-trunc" title="${escHtml(r.duty)}">${escHtml(r.duty)}</span>
+          <span class="col-hide-sm" style="color:var(--text-2);font-size:12px;font-family:Consolas,monospace;white-space:nowrap;text-align:left">${formatTimeRange(r.startTs, r.endTs)}</span>
+          <span style="text-align:right;font-weight:600">${r.items.length} 件</span>
+          <span class="chat-ch-summary col-hide-sm">${selfWins > 0 ? `<span class="chat-ch-mini t-good">我獲得 ${selfWins}</span>` : '<span class="chat-ch-mini">未獲得</span>'}</span>
+        </div>`;
+    }).join('');
+    listEl.innerHTML = allRow + rows;
+  }
+
+  function syncLootFilterFromCurrentEncounter() {
+    const curEnc = state.encounters.find(e => e.id === state.currentEncId);
+    if (!curEnc || !state.lootRuns.length) return;
+    const matchRun = state.lootRuns.find(r =>
+      (curEnc.duty && r.duty === curEnc.duty && r.startTs <= curEnc.endTs + 2700 && r.endTs >= curEnc.startTs - 2700) ||
+      (!curEnc.duty && r.startTs <= curEnc.endTs + 60 && r.endTs >= curEnc.startTs - 60)
+    );
+    if (!matchRun) return;
+    state.lootDutyFilter = '__ALL__';
+    if ($('lootDutyFilterSelect')) $('lootDutyFilterSelect').value = '__ALL__';
+    state.currentLootRunId = matchRun.id;
+    const hasBossItems = curEnc.isBoss && matchRun.items.some(it => it.source === curEnc.boss);
+    state.lootSourceFilter = hasBossItems ? curEnc.boss : '__ALL__';
+  }
+
+  function refreshLootSourceFilterOptions(items) {
+    const sel = $('lootSourceFilterSelect');
+    if (!sel) return;
+    const counts = new Map();
+    for (const it of items) {
+      const src = it.source || '道中寶箱';
+      counts.set(src, (counts.get(src) || 0) + 1);
+    }
+    let html = '<option value="__ALL__">全部來源</option>';
+    for (const [src, cnt] of counts.entries()) {
+      html += `<option value="${escHtml(src)}">${escHtml(src)} (${cnt} 件)</option>`;
+    }
+    sel.innerHTML = html;
+    if (state.lootSourceFilter !== '__ALL__' && counts.has(state.lootSourceFilter)) {
+      sel.value = state.lootSourceFilter;
+    } else {
+      state.lootSourceFilter = '__ALL__';
+      sel.value = '__ALL__';
+    }
+  }
+
+  function renderLootTable() {
+    const visibleRuns = getVisibleLootRuns();
+    const isAll = state.currentLootRunId === '__ALL__';
+    let items = [];
+    if (isAll) {
+      for (const r of visibleRuns) items.push(...r.items);
+      $('lootCardTitle').textContent = state.lootDutyFilter === '__ALL__' ? '全部副本戰利品明細' : `${state.lootDutyFilter} — 戰利品明細`;
+    } else {
+      const run = state.lootRuns.find(r => r.id === state.currentLootRunId);
+      if (run) {
+        items = run.items;
+        $('lootCardTitle').textContent = `${run.duty}（${formatTimeRange(run.startTs, run.endTs)}）`;
+      } else {
+        $('lootCardTitle').textContent = '戰利品與擲骰明細';
+      }
+    }
+
+    refreshLootSourceFilterOptions(items);
+
+    const selfBase = stripServer(state.parsed?.selfName || '');
+    const q = (state.lootSearch || '').trim().toLowerCase();
+    const filtered = items.filter(it => {
+      if (state.lootSourceFilter !== '__ALL__' && (it.source || '道中寶箱') !== state.lootSourceFilter) return false;
+      if (state.lootSelfOnly && (!selfBase || !it.winner || stripServer(it.winner) !== selfBase)) return false;
+      if (q) {
+        const hitItem = it.itemName.toLowerCase().includes(q);
+        const hitDuty = it.duty.toLowerCase().includes(q);
+        const hitWin = it.winner && it.winner.toLowerCase().includes(q);
+        const hitRoll = it.rolls.some(r => r.player.toLowerCase().includes(q));
+        if (!hitItem && !hitDuty && !hitWin && !hitRoll) return false;
+      }
+      return true;
+    });
+
+    $('lootDutyColHead').classList.toggle('hidden', !isAll);
+    $('lootCountText').textContent = `顯示 ${filtered.length} / ${items.length} 件`;
+    const tbody = $('lootTable').querySelector('tbody');
+    if (!filtered.length) {
+      tbody.innerHTML = `<tr><td colspan="${isAll ? 6 : 5}" class="empty-msg">沒有符合篩選條件的戰利品紀錄。</td></tr>`;
+      return;
+    }
+
+    const rankRoll = (r, winner) => {
+      if (winner && r.player === winner) return 10000 + (r.num || 0);
+      if (r.type === '需求') return 5000 + (r.num || 0);
+      if (r.type === '貪婪') return 2000 + (r.num || 0);
+      if (r.type === '擲骰') return 500;
+      return 0;
+    };
+
+    tbody.innerHTML = filtered.map((it, idx) => {
+      const srcHtml = it.isBossLoot
+        ? `<span class="t-bold">${escHtml(it.source)}</span>`
+        : `<span class="enc-badge eb-trash">道中寶箱</span>`;
+
+      const rollsWithWinner = [...it.rolls];
+      if (it.winner && !rollsWithWinner.some(r => r.player === it.winner)) {
+        rollsWithWinner.unshift({ player: it.winner, type: '獲得', num: null });
+      }
+      const sortedRolls = rollsWithWinner.sort((a, b) => rankRoll(b, it.winner) - rankRoll(a, it.winner));
+      const rollsHtml = sortedRolls.length
+        ? `<div class="roll-list">${sortedRolls.map(r => {
+            const pName = stripServer(r.player);
+            const isWin = it.winner && r.player === it.winner;
+            const cls = isWin ? 'roll-win' : (r.type === '需求' ? 'roll-need' : (r.type === '貪婪' ? 'roll-greed' : (r.type === '放棄' ? 'roll-pass' : '')));
+            const label = r.num !== null ? `${r.type} ${r.num}` : r.type;
+            return `<span class="roll-pill ${cls}">${escHtml(pName)} · ${label}</span>`;
+          }).join('')}</div>`
+        : `<span class="t-dim">${it.unableToObtain ? '未獲得' : '未結算 / 流局'}</span>`;
+
+      return `<tr>
+        <td class="t-dim">${idx + 1}</td>
+        <td class="t-mono t-sm t-muted">${formatDateTime(it.ts)}</td>
+        ${isAll ? `<td><span class="duty-tag">${escHtml(it.duty)}</span></td>` : ''}
+        <td>${srcHtml}</td>
+        <td><strong>${escHtml(it.itemName)}</strong></td>
+        <td>${rollsHtml}</td>
+      </tr>`;
+    }).join('');
+  }
+
   function exportStandaloneHtml() {
     const enc = state.encounters.find(e => e.id === state.currentEncId);
     if (!enc) return;
@@ -4164,6 +4690,39 @@
   });
   $('modeBtnCombat').addEventListener('click', () => setViewMode('combat'));
   $('modeBtnChat').addEventListener('click', () => setViewMode('chat'));
+  $('modeBtnLoot').addEventListener('click', () => setViewMode('loot'));
+  $('lootDutyFilterSelect').addEventListener('change', e => {
+    state.lootDutyFilter = e.target.value || '__ALL__';
+    state.currentLootRunId = '__ALL__';
+    state.lootSourceFilter = '__ALL__';
+    renderLootDutyList();
+    renderLootTable();
+  });
+  $('lootSourceFilterSelect').addEventListener('change', e => {
+    state.lootSourceFilter = e.target.value || '__ALL__';
+    renderLootTable();
+  });
+  $('lootSelfOnlyCheck').addEventListener('change', e => {
+    state.lootSelfOnly = e.target.checked;
+    renderLootTable();
+  });
+  $('btnToggleLootDutyList').addEventListener('click', () => {
+    state.lootDutyCollapsed = !state.lootDutyCollapsed;
+    renderLootDutyList();
+  });
+  $('lootSearch').addEventListener('input', e => {
+    state.lootSearch = e.target.value || '';
+    renderLootTable();
+  });
+  $('lootDutyList').addEventListener('click', e => {
+    const el = e.target.closest('.chat-loc-item');
+    if (!el) return;
+    const raw = el.getAttribute('data-lrid');
+    state.currentLootRunId = raw === '__ALL__' ? '__ALL__' : parseInt(raw, 10);
+    state.lootSourceFilter = '__ALL__';
+    renderLootDutyList();
+    renderLootTable();
+  });
   $('chatLocFilterSelect').addEventListener('change', e => {
     state.chatLocFilter = e.target.value || '__ALL__';
     state.currentChatLocId = '__ALL__';
@@ -4246,6 +4805,13 @@
   $('mergePetCheck').addEventListener('change', e => {
     state.mergePets = e.target.checked;
     recomputeAndRender();
+  });
+  $('mergeAllianceCheck').addEventListener('change', e => {
+    state.mergeAlliance = e.target.checked;
+    renderDmgTable();
+    renderHealTable();
+    renderTakenTable();
+    renderDeathsTable();
   });
 
   document.querySelectorAll('.tab').forEach(btn => {
