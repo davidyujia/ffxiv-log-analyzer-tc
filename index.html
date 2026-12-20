@@ -1060,7 +1060,7 @@
 
   // ===== 1. App Config, Version & FFXIV TC Game Data =====
   // 語意化版本 (Semantic Versioning): https://semver.org/lang/zh-TW/
-  const APP_VERSION = '1.5.4';
+  const APP_VERSION = '1.5.5';
   const APP_UPDATED_DATE = '2026-12-21';
   const $ = id => document.getElementById(id);
   const stripServer = name => (name ? String(name).split('@')[0] : '');
@@ -1685,6 +1685,10 @@
           if (enc.duty && run.duty && enc.duty !== run.duty) continue;
           if (it.ts >= enc.startTs - 5 && it.ts <= enc.endTs + 30) {
             matchedBoss = enc.boss;
+            // Chest loot appearing right after a non-wipe Boss fight confirms clear (handles retreating Bosses without kill lines)
+            if (enc.outcome === 'pull' && it.ts >= enc.endTs - 5 && it.ts <= enc.endTs + 30) {
+              enc.outcome = 'clear';
+            }
             break;
           }
         }
@@ -2993,7 +2997,6 @@
     $('encDrawer').classList.remove('hidden');
 
     resplitAndRender(true);
-    tagLootSources(state.lootRuns, state.encounters);
     refreshChatLocationFilterOptions();
     renderChatChannelFilters();
     refreshLootDutyFilterOptions();
@@ -3144,6 +3147,7 @@
 
   function resplitAndRender(selectLatest) {
     state.encounters = splitEncounters(state.parsed, state.gapSec);
+    tagLootSources(state.lootRuns, state.encounters);
     refreshBossFilterOptions();
     const visible = getVisibleEncounters();
     if (visible.length && (selectLatest || !visible.some(e => e.id === state.currentEncId))) {
