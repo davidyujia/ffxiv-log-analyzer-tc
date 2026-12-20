@@ -1060,7 +1060,7 @@
 
   // ===== 1. App Config, Version & FFXIV TC Game Data =====
   // 語意化版本 (Semantic Versioning): https://semver.org/lang/zh-TW/
-  const APP_VERSION = '1.5.3';
+  const APP_VERSION = '1.5.4';
   const APP_UPDATED_DATE = '2026-12-21';
   const $ = id => document.getElementById(id);
   const stripServer = name => (name ? String(name).split('@')[0] : '');
@@ -2394,7 +2394,7 @@
     ['治癒之風','LB1'],['生命之息','LB2'],['生命的鼓動','LB3'],['天使的羽翼','LB3'],['星天開門','LB3'],['靈魂之聲','LB3'],
     ['英勇斬擊','LB1'],['勇氣','LB1'],['刀光劍舞','LB2'],['最終天堂','LB3'],['蒼天龍血','LB3'],['生者必滅','LB3'],['絕空閃','LB3'],['深淵終結','LB3'],['世界蛇之牙','LB3'],
     ['衝天怒射','LB1'],['強擊','LB1'],['亡命之徒','LB2'],['大地的吐息','LB3'],['衛星雷射','LB3'],['紅蓮之舞','LB3'],
-    ['蒼天破碎','LB1'],['蒼穹破','LB1'],['小型隕石','LB2'],['星辰風暴','LB2'],['隕石','LB3'],['大地之怒','LB3'],['天星降落','LB3'],['星河風暴','LB3'],['賦彩幻想','LB3'],['色光洪流','LB3']
+    ['蒼天破碎','LB1'],['蒼穹破','LB1'],['小型隕石','LB2'],['星辰風暴','LB2'],['隕石','LB3'],['百萬核爆','LB3'],['兆億核爆','LB3'],['億萬核爆','LB3'],['天星降落','LB3'],['星河風暴','LB3'],['賦彩幻想','LB3'],['色光洪流','LB3']
   ]);
 
   function resolveEffectiveActor(ev, mergePets, jobMap) {
@@ -2477,7 +2477,7 @@
           reviveCounts.get(ev.actor).count++;
           lastReviveCaster = { actor: ev.actor, ts: ev.ts };
         }
-        if (LB_SKILLS.has(ev.skill)) {
+        if (LB_SKILLS.has(ev.skill) && !isPetGroup(ev.group) && !PET_TO_JOB[ev.actor]) {
           const item = { ts: ev.ts, offsetSec: Math.max(0, ev.ts - firstDmgTs), actor: ev.actor, skill: ev.skill, tier: LB_SKILLS.get(ev.skill) };
           lbEvents.push(item);
           if (!lbByActor.has(ev.actor)) lbByActor.set(ev.actor, []);
