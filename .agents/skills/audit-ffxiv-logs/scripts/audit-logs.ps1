@@ -250,7 +250,7 @@ $commonRoleSkills = [System.Collections.Generic.HashSet[string]]::new([string[]]
 ))
 
 $nonMitBuffs = [System.Collections.Generic.HashSet[string]]::new([string[]]@(
-  '王家之盾','保護','剛玉之淨','疾風之計'
+  '王家之盾','守護','保護','剛玉之淨','疾風之計','持續擺脫'
 ))
 
 $files = Get-ChildItem $LogDir -Filter '*.log' | Sort-Object LastWriteTime
@@ -264,6 +264,7 @@ $cutoffTs = if ($HoursBack -gt 0) { [DateTimeOffset]::Now.AddHours(-$HoursBack).
 
 $reActionExec    = [regex]'^(.+?)(?:發動了|詠唱了)「(.+?)」。$'
 $reActionCast    = [regex]'^(.+?)(?:正在詠唱|正在發動)「(.+?)」。$'
+$reChannelAct    = [regex]'^(.+?)正在發動「(.+?)」。$'
 $reAutoDmg       = [regex]'^(.+?)發動攻擊\s*▸?\s*(直擊加暴擊！|暴擊！|直擊！)?\s*(.+?)(?:格擋住了！|招架住了！)?\s*受到了?(\d+)(?:\(([+-]\d+%)\))?點傷害。$'
 $reSkillDmg      = [regex]'^▸?\s*(直擊加暴擊！|暴擊！|直擊！)?\s*(.+?)(?:格擋住了！|招架住了！)?\s*受到了?(\d+)(?:\(([+-]\d+%)\))?點傷害。$'
 $reHpToOne       = [regex]'^▸?\s*(.+?)的HP變成了1。$'
@@ -298,6 +299,7 @@ $zoneSys            = New-Object System.Collections.Generic.HashSet[string]
 $unlistedRevives    = New-Object System.Collections.Generic.HashSet[string]
 $unlistedEnemyMit   = New-Object System.Collections.Generic.HashSet[string]
 $unlistedMitBuffs   = New-Object System.Collections.Generic.HashSet[string]
+$possibleUnlistedLb = New-Object System.Collections.Generic.HashSet[string]
 $pveDmgSkills       = New-Object System.Collections.Generic.HashSet[string]
 $pveProcHealSkills  = New-Object System.Collections.Generic.HashSet[string]
 $pveDirHealCounts   = @{} # skill -> immediate-next-line heal hit count (reduces party-group false positives)
@@ -358,6 +360,13 @@ foreach ($f in $files) {
         }
       }
       0x2B {
+        $mc = $reChannelAct.Match($body)
+        if ($mc.Success -and -not $segIsPvp[$segId] -and ($hi -eq 0x0800 -or $hi -eq 0x1000 -or $hi -eq 0x1800)) {
+          $csk = $mc.Groups[2].Value.Trim()
+          if (-not $knownSkills.Contains($csk) -and -not $commonRoleSkills.Contains($csk) -and -not $lbSkills.Contains($csk) -and -not $sharedFallback.Contains($csk)) {
+            [void]$possibleUnlistedLb.Add($csk)
+          }
+        }
         $m = if ($e.IsStart) { $reActionCast.Match($body) } else { $reActionExec.Match($body) }
         if ($m.Success) {
           $actor = $m.Groups[1].Value.Trim()
@@ -550,6 +559,8 @@ Write-Host "=== UNLISTED HEAL / NON-DMG SKILLS ($($unlistedNonDmg.Count)) ==="
 if ($unlistedNonDmg.Count -gt 0) { Write-Host ($unlistedNonDmg -join '、') }
 Write-Host "=== CROSS-JOB ACTIONS (POSSIBLE UNLISTED LB / ROLE / SHARED) ($($crossJobCandidates.Count)) ==="
 $crossJobCandidates | ForEach-Object { Write-Host $_ }
+Write-Host "=== POSSIBLE UNLISTED LB (正在發動) ($($possibleUnlistedLb.Count)) ==="
+$possibleUnlistedLb | Sort-Object | ForEach-Object { Write-Host "LB_CANDIDATE: $_" }
 Write-Host '=== PLAYERS WITH NO MATCHED JOB (PVE) ==='
 foreach ($kv in ($unknownJobActors.GetEnumerator() | Sort-Object Name)) {
   Write-Host "UNKNOWN JOB: $($kv.Key) => $(($kv.Value | Sort-Object | Select-Object -First 10) -join ', ')"
