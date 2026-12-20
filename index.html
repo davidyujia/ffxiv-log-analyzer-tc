@@ -1060,7 +1060,7 @@
 
   // ===== 1. App Config, Version & FFXIV TC Game Data =====
   // 語意化版本 (Semantic Versioning): https://semver.org/lang/zh-TW/
-  const APP_VERSION = '1.5.2';
+  const APP_VERSION = '1.5.3';
   const APP_UPDATED_DATE = '2026-12-21';
   const $ = id => document.getElementById(id);
   const stripServer = name => (name ? String(name).split('@')[0] : '');
@@ -1719,7 +1719,7 @@
   const RE_DUTY_START = /^(?:「(.+?)」任務開始|開始攻略「(.+?)」)[。！]?$/;
   const RE_DUTY_END = /^(?:「(.+?)」任務結束了|結束了「(.+?)」的攻略)[。！]?$/;
   const RE_ARENA_SEAL = /已被封鎖|被封鎖還有\d+秒|將於\d+秒後封鎖|封鎖解除了|解除封鎖|封鎖已解除/;
-  const RE_BOSS_DUTY = /討伐戰|征魂戰|殲滅戰|殲殛戰|終結之戰|零式|^絕|幻\s|伊甸|萬魔殿|阿卡狄亞|歐米茄/;
+  const RE_BOSS_DUTY = /討伐戰|討滅戰|征魂戰|詩魂戰|鎮魂戰|征龍戰|殲滅戰|殲殛戰|破壞作戰|保衛戰|追憶戰|狩獵戰|大橋上的決鬥|終結之戰|終極之戰|終焉之戰|終焉之謳歌|蒼天幻想|異國詩人|幻巧戰|零式|^極|^絕|^幻|伊甸|萬魔殿|阿卡狄亞|歐米茄/;
   const PVP_ONLY_SKILLS = new Set(['自癒', '淨化', '軍用聖靈藥', '防禦']);
 
   const HEAL_ONLY_PETS = new Set(['禮儀之鈴', '朝日小仙女', '夕月小仙女', '熾天使']);
@@ -2163,14 +2163,17 @@
       const isDmg = ev.type === 'dmg';
       if (isDmg && curHasDmg) {
         const dt = ev.ts - lastCombatTs;
-        // While inside a sealed Boss arena (e.g. Ultima 100s maze / long cutscenes), never split on normal gapSec (only safety cap > 300s)
-        if (inSealedArena) {
+        const isBossDuty = !!(curDuty && RE_BOSS_DUTY.test(curDuty));
+        if (pendingWipeEnd && dt >= 10) {
+          inSealedArena = false;
+          flushEncounter('wipe');
+        } else if (inSealedArena || isBossDuty) {
+          // Inside a sealed Boss arena or single-boss Trial/Raid (e.g. Suzaku 81s dance phase / Ultima 100s maze / long cutscenes),
+          // never split on normal gapSec unless a wipe occurred (safety cap > 300s)
           if (dt > 300) {
             inSealedArena = false;
             flushEncounter();
           }
-        } else if (pendingWipeEnd && dt >= 10) {
-          flushEncounter('wipe');
         } else if (dt > gapSec) {
           // Long gap -> split; check if it ended in wipe
           const isWipe = deadNow.size >= Math.max(3, Math.ceil(activePlayers.size * 0.6));
