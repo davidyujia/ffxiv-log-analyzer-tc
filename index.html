@@ -1060,7 +1060,7 @@
 
   // ===== 1. App Config, Version & FFXIV TC Game Data =====
   // 語意化版本 (Semantic Versioning): https://semver.org/lang/zh-TW/
-  const APP_VERSION = '1.5.7';
+  const APP_VERSION = '1.5.8';
   const APP_UPDATED_DATE = '2026-12-23';
   const $ = id => document.getElementById(id);
   const stripServer = name => (name ? String(name).split('@')[0] : '');
@@ -2287,6 +2287,13 @@
     if (isBoss && re.duty && /亞歷山大.*啟動之章2/.test(re.duty)) {
       boss = '多波次小怪車輪戰';
     }
+    // Distinguish Ultima Weapon Phase 1 (Three Primals) by P1-exclusive enemy skills; P2 keeps plain '究極武器'
+    if (isBoss && re.duty && /究極武器破壞作戰/.test(re.duty) && boss === '究極武器') {
+      const RE_ULTIMA_P1 = /^(大地之怒|土神的激怒|地裂|花崗岩送葬|大氣爆發|風神障壁|處決風刃|颱風眼|地獄火焰|光輝炎柱|光輝大炎柱)$/;
+      if (evs.some(e => e.group === 'enemy' && e.skill && RE_ULTIMA_P1.test(e.skill))) {
+        boss = '究極武器（蠻神）';
+      }
+    }
 
     const pullNum = (bossPullCounts.get(boss) || 0) + 1;
     bossPullCounts.set(boss, pullNum);
@@ -2369,12 +2376,13 @@
     return result;
   }
 
-  function resolvePetOwner(petName, jobMap) {
+  function resolvePetOwner(petName, jobMap, allowedActors) {
     const reqJob = PET_TO_JOB[petName];
     if (!reqJob) return { owner: null, ambiguous: false };
     const candidates = [];
     for (const [actor, job] of jobMap.entries()) {
       if (actor === petName || PET_TO_JOB[actor]) continue;
+      if (allowedActors && !allowedActors.has(actor)) continue;
       if (job === reqJob) candidates.push(actor);
     }
     if (candidates.length === 1) return { owner: candidates[0], ambiguous: false };
@@ -2401,7 +2409,7 @@
     ['蒼天破碎','LB1'],['蒼穹破','LB1'],['小型隕石','LB2'],['星辰風暴','LB2'],['隕石','LB3'],['百萬核爆','LB3'],['兆億核爆','LB3'],['億萬核爆','LB3'],['天星降落','LB3'],['星河風暴','LB3'],['賦彩幻想','LB3'],['色光洪流','LB3']
   ]);
 
-  function resolveEffectiveActor(ev, mergePets, jobMap) {
+  function resolveEffectiveActor(ev, mergePets, jobMap, ownPartySet, alliancePartySet) {
     let actor = ev.actor, skillLabel = ev.skill;
     let isPet = isPetGroup(ev.group) || !!PET_TO_JOB[actor];
     let ambiguousPet = false;
@@ -2410,8 +2418,17 @@
         actor = state.parsed.selfName;
         skillLabel = `[寵物] ${ev.skill}`;
         isPet = false;
-      } else if (ev.group !== 'alliance_pet') {
-        const res = resolvePetOwner(actor, jobMap);
+      } else if (ev.group === 'alliance_pet') {
+        const res = resolvePetOwner(actor, jobMap, alliancePartySet);
+        if (res.owner) {
+          actor = res.owner;
+          skillLabel = `[寵物] ${ev.skill}`;
+          isPet = false;
+        } else {
+          ambiguousPet = res.ambiguous;
+        }
+      } else {
+        const res = resolvePetOwner(actor, jobMap, ownPartySet);
         if (res.owner) {
           actor = res.owner;
           skillLabel = `[寵物] ${ev.skill}`;
@@ -2420,6 +2437,10 @@
           ambiguousPet = res.ambiguous;
         }
       }
+    }
+    // Keep unmerged alliance pets separated from own-party pets sharing the same name
+    if (isPet && ev.group === 'alliance_pet' && !actor.startsWith('其他小隊')) {
+      actor = `${actor} (其他小隊)`;
     }
     return { actor, skillLabel, isPet, ambiguousPet };
   }
@@ -2628,16 +2649,22 @@
     };
     const RE_SHIELD_LOST = /^(.+?)的「(?:鼓舞|激勵|均衡診斷|均衡預後|天星交錯|神祝禱|神愛撫|整體盾|擺脫|守護之光|坦培拉塗層|油性坦培拉塗層)」狀態效果消失了。$/;
 
+    // Pre-scan party vs alliance membership so pet owner resolution stays scoped to the pet's own group
+    const ownPartySet = new Set();
+    const alliancePartySet = new Set();
+    for (const ev of enc.events) {
+      if (!ev.actor || PET_TO_JOB[ev.actor]) continue;
+      if (ev.group === 'self' || ev.group === 'party') ownPartySet.add(ev.actor);
+      else if (ev.group === 'alliance') alliancePartySet.add(ev.actor);
+    }
+    for (const a of ownPartySet) alliancePartySet.delete(a);
+
     // Track per-player estimated missing HP for Overheal & active shields for Barrier estimation
     const missingHp = new Map();
     const activeShield = new Map(); // target -> { actor, total, expiresTs }
-    const ownPartySet = new Set();
     let maxObservedHit = 2000;
 
     for (const ev of enc.events) {
-      if ((ev.group === 'self' || ev.group === 'party') && ev.actor && !PET_TO_JOB[ev.actor]) {
-        ownPartySet.add(ev.actor);
-      }
       if (ev.type === 'buff') {
         const sm = ev.text.match(RE_SHIELD_LOST);
         if (sm) {
@@ -2667,7 +2694,7 @@
       }
       if (ev.type === 'dmg') {
         if (isFriendlyGroup(ev.group)) {
-          const { actor, skillLabel, isPet, ambiguousPet } = resolveEffectiveActor(ev, mergePets, jobMap);
+          const { actor, skillLabel, isPet, ambiguousPet } = resolveEffectiveActor(ev, mergePets, jobMap, ownPartySet, alliancePartySet);
           const isAlliance = ev.group === 'alliance' || ev.group === 'alliance_pet';
           const rec = getDmgRec(actor, isPet, isAlliance);
           if (ambiguousPet) rec.ambiguousPet = true;
@@ -2708,7 +2735,7 @@
         }
       }
       if (ev.type === 'heal' && isFriendlyGroup(ev.group)) {
-        const { actor, skillLabel, isPet, ambiguousPet } = resolveEffectiveActor(ev, mergePets, jobMap);
+        const { actor, skillLabel, isPet, ambiguousPet } = resolveEffectiveActor(ev, mergePets, jobMap, ownPartySet, alliancePartySet);
         const curMiss = missingHp.get(ev.target) || 0;
         const eff = Math.min(ev.amount, curMiss);
         const oh = ev.amount - eff;
