@@ -286,7 +286,7 @@ $reSegSplit      = [regex]'任務開始|開始攻略|任務結束|結束了.*攻
 $reMitBuffHint   = [regex]'盾|壁|牆|幕|衛|護|陣|塗層|厚塗|堅石|即興|桑巴|行吟|策動|抗死|不僵|死鬥|行屍|星雲|預警|棄明|布道|獻奉|獻身|戮罪|極端|極致|節制|神祝|神愛撫|水流|庇護|鼓舞|激勵|幻光|疾風|怒濤|命運|天星|太陽星座|擢升|中間|日冕|均衡|整體|清汁|輸血|血印|剛玉|加護|金剛|殘影|內丹|血浴|親疏|魔罩|魔盾|列陣|神聖領域|鐵壁|復仇|擺脫|戰慄|大星雲|偽裝|光之心|石之心|超火流星|極光|全大赦|太陽神之衡|世界樹之幹'
 $reEnemyMitHint  = [regex]'^(昏亂|昏沉|牽制|雪仇|武裝解除|武器卸除|武器解除|病毒)$'
 
-$knownLowCodes = [System.Collections.Generic.HashSet[int]]::new([int[]]@(0x0001,0x0003,0x000A,0x000B,0x000C,0x000D,0x000E,0x000F,0x0010,0x0011,0x0012,0x0013,0x0014,0x0015,0x0016,0x0017,0x0018,0x001B,0x001C,0x001D,0x001E,0x0024,0x0025,0x0026,0x0027,0x0028,0x0029,0x002A,0x002B,0x002C,0x0039,0x003A,0x003C,0x003E,0x0041,0x0044))
+$knownLowCodes = [System.Collections.Generic.HashSet[int]]::new([int[]]@(0x0001,0x0003,0x000A,0x000B,0x000C,0x000D,0x000E,0x000F,0x0010,0x0011,0x0012,0x0013,0x0014,0x0015,0x0016,0x0017,0x0018,0x001B,0x001C,0x001D,0x001E,0x0024,0x0025,0x0026,0x0027,0x0028,0x0029,0x002A,0x002B,0x002C,0x0039,0x003A,0x003B,0x003C,0x003E,0x0041,0x0044))
 
 $unmatchedDmg       = New-Object System.Collections.Generic.List[string]
 $unmatchedHeal      = New-Object System.Collections.Generic.List[string]
@@ -446,7 +446,7 @@ foreach ($f in $files) {
         }
       }
       0x3A {
-        if ($body -notmatch '察覺到了敵人的氣息|破壞了') {
+        if ($body -notmatch '察覺到了敵人的氣息|破壞了|敵人發起了攻擊') {
           if (-not $reDeath.IsMatch($body) -and -not $reDeathNoKiller.IsMatch($body) -and -not $reFallen.IsMatch($body) -and -not $reKill.IsMatch($body) -and -not $reRevive.IsMatch($body)) {
             if ($unmatchedDeath.Count -lt 15) { $unmatchedDeath.Add("0x$('{0:X4}' -f $code) | $body") }
           }
