@@ -246,11 +246,12 @@ $commonRoleSkills = [System.Collections.Generic.HashSet[string]]::new([string[]]
   '內丹','血浴','浴血','牽制','真北','掃腿',
   '速行','傷頭','傷足','傷腿',
   '康復','復原','救出','營救','驅魔','保護',
-  '自癒','淨化','防禦','軍用聖靈藥','復生'
+  '自癒','淨化','防禦','軍用聖靈藥','復生',
+  '多變療傷','多變鐵壁','多變精神鏢','多變復甦','蛙火'
 ))
 
 $nonMitBuffs = [System.Collections.Generic.HashSet[string]]::new([string[]]@(
-  '王家之盾','守護','保護','剛玉之淨','疾風之計','持續擺脫'
+  '王家之盾','守護','保護','剛玉之淨','疾風之計','持續擺脫','疾風極意'
 ))
 
 $files = Get-ChildItem $LogDir -Filter '*.log' | Sort-Object LastWriteTime
