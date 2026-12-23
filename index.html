@@ -2857,7 +2857,8 @@
       }
     }
 
-    // 4. Apply estimated HoT ticks to healMap (proportional effective/overheal ratio)
+    // 4. Collect virtual 3s HoT ticks for chronological missingHp overheal simulation
+    const estHotTicks = [];
     let totalEstHot = 0;
     for (const inst of finishedHots) {
       const rec = getHealRec(inst.actor, inst.isPet, inst.ambiguousPet, inst.isAlliance);
@@ -2872,27 +2873,24 @@
         tickHeal = Math.round(dmgUnit.get(inst.actor) * inst.spec.tick * 0.65);
       }
       if (tickHeal <= 0) continue;
-      const addAmt = tickHeal * inst.ticks;
-      const effRatio = rec.total > 0 ? Math.min(0.85, Math.max(0.25, rec.effective / rec.total)) : 0.5;
-      const addEff = Math.round(addAmt * effRatio);
-      const addOh = addAmt - addEff;
-      totalEstHot += addAmt;
-      rec.total += addAmt;
-      rec.effective += addEff;
-      rec.overheal += addOh;
-      if (!rec.skills.has(inst.skillLabel)) {
-        rec.skills.set(inst.skillLabel, { skill: inst.skillLabel, total: 0, directTotal: 0, estAmt: 0, estTicks: 0, effective: 0, overheal: 0, shieldApplied: 0, hits: 0, crits: 0, maxHit: 0 });
+      totalEstHot += tickHeal * inst.ticks;
+      for (let t = 1; t <= inst.ticks; t++) {
+        estHotTicks.push({
+          ts: inst.startTs + t * 3,
+          ord: 4,
+          kind: 'hot',
+          actor: inst.actor,
+          skillLabel: inst.skillLabel,
+          isPet: inst.isPet,
+          ambiguousPet: inst.ambiguousPet,
+          isAlliance: inst.isAlliance,
+          target: inst.target,
+          amount: tickHeal
+        });
       }
-      const sr = rec.skills.get(inst.skillLabel);
-      if (sr.directTotal === undefined) sr.directTotal = sr.total;
-      sr.total += addAmt;
-      sr.effective += addEff;
-      sr.overheal += addOh;
-      sr.estAmt = (sr.estAmt || 0) + addAmt;
-      sr.estTicks = (sr.estTicks || 0) + inst.ticks;
     }
 
-    return { totalEstDot, totalEstHot };
+    return { totalEstDot, totalEstHot, estHotTicks };
   }
 
   function analyzeEncounter(enc, mergePets, estDotHot) {
@@ -2959,9 +2957,9 @@
     }
     for (const a of ownPartySet) alliancePartySet.delete(a);
 
-    // Track per-player estimated missing HP for Overheal & active shields for Barrier estimation
-    const missingHp = new Map();
+    // Track active shields & collect chronological HP events for Overheal simulation (including virtual 3s HoT ticks)
     const activeShield = new Map(); // target -> { actor, total, expiresTs }
+    const hpTimeline = [];
     let maxObservedHit = 2000;
 
     for (const ev of enc.events) {
@@ -2982,15 +2980,13 @@
       }
       if (ev.type === 'death') {
         deathsMap.set(ev.victim, (deathsMap.get(ev.victim) || 0) + 1);
-        missingHp.set(ev.victim, 0);
+        hpTimeline.push({ ts: ev.ts, ord: 1, kind: 'death', target: ev.victim });
       }
       if (ev.type === 'revive') {
-        // Revived player starts at low HP (~75% missing, scaled to encounter's damage tier)
-        missingHp.set(ev.actor, Math.round(maxObservedHit * 1.6));
+        hpTimeline.push({ ts: ev.ts, ord: 2, kind: 'revive', target: ev.actor });
       }
       if (ev.type === 'hp1') {
-        // HP-to-1 mechanic (e.g. Thunder God / Superbolide): mark player as missing high HP so follow-up heals count as effective
-        missingHp.set(ev.target, Math.max(missingHp.get(ev.target) || 0, Math.round(maxObservedHit * 2.5)));
+        hpTimeline.push({ ts: ev.ts, ord: 0, kind: 'hp1', target: ev.target });
       }
       if (ev.type === 'dmg') {
         if (isFriendlyGroup(ev.group)) {
@@ -3023,7 +3019,7 @@
             }
           }
           if (ev.amount > maxObservedHit && ev.amount < 500000) maxObservedHit = ev.amount;
-          missingHp.set(ev.target, (missingHp.get(ev.target) || 0) + ev.amount);
+          hpTimeline.push({ ts: ev.ts, ord: 0, kind: 'dmg', target: ev.target, amount: ev.amount });
           const rec = getTakenRec(ev.target);
           rec.total += ev.amount; rec.hits += 1;
           const srcKey = `${ev.actor} · ${ev.skill}`;
@@ -3036,33 +3032,72 @@
       }
       if (ev.type === 'heal' && isFriendlyGroup(ev.group)) {
         const { actor, skillLabel, isPet, ambiguousPet } = resolveEffectiveActor(ev, mergePets, jobMap, ownPartySet, alliancePartySet);
-        const curMiss = missingHp.get(ev.target) || 0;
-        const eff = Math.min(ev.amount, curMiss);
-        const oh = ev.amount - eff;
-        missingHp.set(ev.target, curMiss - eff);
-
         const shMult = getShieldMultiplier(skillLabel, ev.crit);
         const shAmt = shMult > 0 ? Math.round(ev.amount * shMult) : 0;
 
         const isAlliance = ev.group === 'alliance' || ev.group === 'alliance_pet';
         const rec = getHealRec(actor, isPet, ambiguousPet, isAlliance);
-        rec.total += ev.amount; rec.effective += eff; rec.overheal += oh; rec.shieldApplied += shAmt; rec.hits += 1;
+        rec.total += ev.amount; rec.shieldApplied += shAmt; rec.hits += 1;
         if (ev.crit) rec.crits += 1;
         if (ev.amount > rec.maxHit) { rec.maxHit = ev.amount; rec.maxSkill = skillLabel; }
-        if (!rec.skills.has(skillLabel)) rec.skills.set(skillLabel, { skill: skillLabel, total: 0, effective: 0, overheal: 0, shieldApplied: 0, hits: 0, crits: 0, maxHit: 0 });
+        if (!rec.skills.has(skillLabel)) rec.skills.set(skillLabel, { skill: skillLabel, total: 0, directTotal: 0, effective: 0, overheal: 0, shieldApplied: 0, hits: 0, crits: 0, maxHit: 0 });
         const sr = rec.skills.get(skillLabel);
-        sr.total += ev.amount; sr.effective += eff; sr.overheal += oh; sr.shieldApplied += shAmt; sr.hits += 1;
+        sr.total += ev.amount; sr.directTotal += ev.amount; sr.shieldApplied += shAmt; sr.hits += 1;
         if (ev.crit) sr.crits += 1;
         if (ev.amount > sr.maxHit) sr.maxHit = ev.amount;
+        hpTimeline.push({ ts: ev.ts, ord: 3, kind: 'heal', actor, skillLabel, isPet, ambiguousPet, isAlliance, target: ev.target, amount: ev.amount });
         if (shAmt > 0 && ev.target) {
           activeShield.set(ev.target, { actor, total: shAmt, expiresTs: ev.ts + 30 });
         }
       }
     }
 
-    let estStats = { totalEstDot: 0, totalEstHot: 0 };
+    let estStats = { totalEstDot: 0, totalEstHot: 0, estHotTicks: [] };
     if (estDotHot) {
       estStats = applyEstimatedDotHot(enc, firstDmgTs, lastDmgTs, mergePets, jobMap, ownPartySet, alliancePartySet, dmgMap, healMap, getDmgRec, getHealRec);
+      for (const ht of estStats.estHotTicks) hpTimeline.push(ht);
+    }
+
+    // Chronological missingHp simulation across direct heals AND 3s estimated HoT ticks
+    hpTimeline.sort((a, b) => (a.ts - b.ts) || (a.ord - b.ord));
+    const missingHp = new Map();
+    let simMaxHit = 2000;
+    for (const e of hpTimeline) {
+      if (e.kind === 'dmg') {
+        if (e.amount > simMaxHit && e.amount < 500000) simMaxHit = e.amount;
+        missingHp.set(e.target, (missingHp.get(e.target) || 0) + e.amount);
+      } else if (e.kind === 'death') {
+        missingHp.set(e.target, 0);
+      } else if (e.kind === 'revive') {
+        missingHp.set(e.target, Math.round(simMaxHit * 1.6));
+      } else if (e.kind === 'hp1') {
+        missingHp.set(e.target, Math.max(missingHp.get(e.target) || 0, Math.round(simMaxHit * 2.5)));
+      } else if (e.kind === 'heal') {
+        const curMiss = missingHp.get(e.target) || 0;
+        const eff = Math.min(e.amount, curMiss);
+        const oh = e.amount - eff;
+        missingHp.set(e.target, curMiss - eff);
+        const rec = getHealRec(e.actor, e.isPet, e.ambiguousPet, e.isAlliance);
+        rec.effective += eff; rec.overheal += oh;
+        const sr = rec.skills.get(e.skillLabel);
+        if (sr) { sr.effective += eff; sr.overheal += oh; }
+      } else if (e.kind === 'hot') {
+        const curMiss = missingHp.get(e.target) || 0;
+        const eff = Math.min(e.amount, curMiss);
+        const oh = e.amount - eff;
+        missingHp.set(e.target, curMiss - eff);
+        const rec = getHealRec(e.actor, e.isPet, e.ambiguousPet, e.isAlliance);
+        rec.total += e.amount; rec.effective += eff; rec.overheal += oh;
+        if (!rec.skills.has(e.skillLabel)) {
+          rec.skills.set(e.skillLabel, { skill: e.skillLabel, total: 0, directTotal: 0, estAmt: 0, estEff: 0, estTicks: 0, effective: 0, overheal: 0, shieldApplied: 0, hits: 0, crits: 0, maxHit: 0 });
+        }
+        const sr = rec.skills.get(e.skillLabel);
+        if (sr.directTotal === undefined) sr.directTotal = sr.total;
+        sr.total += e.amount; sr.effective += eff; sr.overheal += oh;
+        sr.estAmt = (sr.estAmt || 0) + e.amount;
+        sr.estEff = (sr.estEff || 0) + eff;
+        sr.estTicks = (sr.estTicks || 0) + 1;
+      }
     }
 
     const lbActors = new Set();
@@ -3077,6 +3112,7 @@
     const totalPartyDmg = [...dmgMap.values()].filter(r => !r.isAlliance).reduce((s, r) => s + r.total, 0);
     const totalAllianceDmg = totalRaidDmg - totalPartyDmg;
     const totalRaidHeal = [...healMap.values()].reduce((s, r) => s + r.total, 0);
+    const totalRaidEff = [...healMap.values()].reduce((s, r) => s + r.effective, 0);
     const totalRaidTaken = [...takenMap.values()].reduce((s, r) => s + r.total, 0);
     const totalDeaths = [...deathsMap.values()].reduce((s, c) => s + c, 0);
 
@@ -3109,6 +3145,7 @@
         effHps: r.effective / duration,
         ohPct: r.total ? (r.overheal / r.total) * 100 : 0,
         pct: totalRaidHeal ? (r.total / totalRaidHeal) * 100 : 0,
+        effPct: totalRaidEff ? (r.effective / totalRaidEff) * 100 : 0,
         critPct: r.hits ? (r.crits / r.hits) * 100 : 0,
         skillsList: [...r.skills.values()].sort((a, b) => b.total - a.total)
       };
@@ -3117,7 +3154,12 @@
     const allianceHealList = healList.filter(r => r.isAlliance);
     const totalPartyHeal = partyHealList.reduce((s, r) => s + r.total, 0);
     const totalAllianceHeal = totalRaidHeal - totalPartyHeal;
-    for (const r of partyHealList) r.partyPct = totalPartyHeal ? (r.total / totalPartyHeal) * 100 : 0;
+    const totalPartyEff = partyHealList.reduce((s, r) => s + r.effective, 0);
+    const totalAllianceEff = totalRaidEff - totalPartyEff;
+    for (const r of partyHealList) {
+      r.partyPct = totalPartyHeal ? (r.total / totalPartyHeal) * 100 : 0;
+      r.partyEffPct = totalPartyEff ? (r.effective / totalPartyEff) * 100 : 0;
+    }
 
     const takenList = [...takenMap.values()].map(r => {
       const jobCode = jobMap.get(r.name) || null;
@@ -3139,8 +3181,8 @@
 
     return {
       duration, firstDmgTs, lastDmgTs,
-      totalRaidDmg, totalPartyDmg, totalAllianceDmg, totalRaidHeal, totalPartyHeal, totalAllianceHeal, totalRaidTaken, totalPartyTaken, totalAllianceTaken, totalDeaths,
-      raidDps: totalRaidDmg / duration, partyDps: totalPartyDmg / duration, raidHps: totalRaidHeal / duration,
+      totalRaidDmg, totalPartyDmg, totalAllianceDmg, totalRaidHeal, totalPartyHeal, totalAllianceHeal, totalRaidEff, totalPartyEff, totalAllianceEff, totalRaidTaken, totalPartyTaken, totalAllianceTaken, totalDeaths,
+      raidDps: totalRaidDmg / duration, partyDps: totalPartyDmg / duration, raidHps: totalRaidHeal / duration, raidEffHps: totalRaidEff / duration,
       dmgList, partyDmgList, allianceDmgList, healList, partyHealList, allianceHealList,
       takenList, partyTakenList, allianceTakenList,
       ...deathUtil, jobMap
@@ -3625,8 +3667,8 @@
       </div>
       <div class="kpi">
         <div class="label">團隊總 HPS</div>
-        <div class="value t-good">${fmtDec(a.raidHps, 1)}</div>
-        <div class="sub">總治療 ${fmtInt(a.totalRaidHeal)}</div>
+        <div class="value t-good">${fmtDec(state.showOverheal ? a.raidHps : a.raidEffHps, 1)}</div>
+        <div class="sub">${state.showOverheal ? `總治療 ${fmtInt(a.totalRaidHeal)}` : `有效治療 ${fmtInt(a.totalRaidEff)}`}</div>
       </div>
       <div class="kpi">
         <div class="label">隊伍死亡次數</div>
@@ -3770,11 +3812,8 @@
     const a = state.analysis;
     const showOh = state.showOverheal;
     const hasAlliance = !state.mergeAlliance && a.allianceHealList && a.allianceHealList.length > 0;
-    const sortHeal = rows => [...rows].sort((x, y) => showOh
-      ? (y.effective - x.effective || y.total - x.total)
-      : (y.total - x.total));
-    const list = sortHeal(hasAlliance ? a.partyHealList : a.healList);
-    const maxBar = Math.max(1, ...list.map(r => r.total + (r.shieldApplied || 0)));
+    const list = hasAlliance ? a.partyHealList : a.healList;
+    const maxBar = Math.max(1, ...list.map(r => (showOh ? r.total : r.effective) + (r.shieldApplied || 0)));
     const totalEff = list.reduce((s, r) => s + r.effective, 0);
     const totalShield = list.reduce((s, r) => s + (r.shieldApplied || 0), 0);
     const baseTotal = hasAlliance ? a.totalPartyHeal : a.totalRaidHeal;
@@ -3785,16 +3824,16 @@
     if (noteEl) {
       noteEl.innerHTML = showOh
         ? '※ <strong>有效治療 / 護盾 / 過量%(估)</strong> 依「隊友累計承傷缺血量」與護盾技能倍率推算（<span style="color:var(--good);font-weight:600">亮綠</span>＝有效治療、<span style="color:var(--shield);font-weight:600">黃色</span>＝護盾量、<span style="color:rgba(34,197,94,0.6)">淡綠</span>＝估算過量）。護盾倍率含鼓舞 180%/暴擊 360%、士氣高揚 160%、均衡診斷 180%/360%、均衡預後 320%、天星交錯 200%、慰藉 100%，數值皆僅供參考。'
-        : '※ <strong>護盾量(估)</strong> 依盾補技能倍率推算（<span style="color:var(--good);font-weight:600">亮綠</span>＝總治療、<span style="color:var(--shield);font-weight:600">黃色</span>＝護盾量）。護盾倍率含鼓舞 180%/暴擊 360%、士氣高揚 160%、均衡診斷 180%/360%、均衡預後 320%、天星交錯 200%、慰藉 100%，數值皆僅供參考。';
+        : '※ 目前僅統計 <strong>有效治療(估)</strong> 與 <strong>護盾量(估)</strong>（依隊友累計承傷缺血量與護盾倍率推算，<span style="color:var(--good);font-weight:600">亮綠</span>＝有效治療、<span style="color:var(--shield);font-weight:600">黃色</span>＝護盾量）；勾選上方「顯示過量治療」可檢視原始總治療與過量比例。';
     }
 
     const buildHealThead = isAlly => `<tr>
       <th>#</th>
       <th>玩家 / 職業</th>
-      ${showOh ? '<th class="num" title="扣除估算過量後的有效 HPS">有效 HPS(估)</th><th class="num" title="未扣過量的原始總 HPS">原始 HPS</th>' : '<th class="num">HPS</th>'}
-      <th class="num">總治療量</th>
+      ${showOh ? '<th class="num" title="扣除估算過量後的有效 HPS">有效 HPS(估)</th><th class="num" title="未扣過量的原始總 HPS">原始 HPS</th>' : '<th class="num" title="扣除估算過量後的有效 HPS">HPS</th>'}
+      <th class="num">${showOh ? '總治療量' : '總治療量'}</th>
       <th class="bar-cell">${isAlly ? '佔全團比' : '佔比'}${showOh ? ' (有效/護盾/過量)' : ''}</th>
-      ${showOh ? '<th class="num" title="估算過量治療比例">過量%(估)</th>' : ''}
+      ${showOh ? '<th class="num" title="扣除估算過量後的有效治療量">有效治療(估)</th><th class="num" title="估算過量治療比例">過量%(估)</th>' : ''}
       <th class="num" title="依盾補技能倍率估算的護盾總量（滑鼠移至數值可看提前破盾吸收與 0 傷抵銷次數）">護盾量(估)</th>
       <th class="num">治療次數</th>
       <th class="num">暴擊%</th>
@@ -3807,21 +3846,24 @@
       ? ` · LB：${a.lbEvents.map(l => `${stripServer(l.actor)}(${l.skill})`).join('、')}`
       : '';
     const hotNote = (state.estDotHot && a.totalEstHot > 0) ? ' · 含估算 HoT' : '';
-    const ohSummary = showOh ? ` · 有效 HPS(估) ${fmtDec(totalEff / a.duration, 1)} · 過量(估) ${totalOhPct.toFixed(1)}%` : '';
-    $('healSummaryText').textContent = (hasAlliance
-      ? `本小隊治療 ${fmtInt(a.totalPartyHeal)}（全團 ${fmtInt(a.totalRaidHeal)}）`
-      : `總治療 ${fmtInt(a.totalRaidHeal)}`) +
-      ohSummary +
+    $('healSummaryText').textContent = (showOh
+      ? (hasAlliance
+        ? `本小隊治療 ${fmtInt(a.totalPartyHeal)}（全團 ${fmtInt(a.totalRaidHeal)}）· 有效 HPS(估) ${fmtDec(totalEff / a.duration, 1)} · 過量(估) ${totalOhPct.toFixed(1)}%`
+        : `總治療 ${fmtInt(a.totalRaidHeal)} · 有效 HPS(估) ${fmtDec(totalEff / a.duration, 1)} · 過量(估) ${totalOhPct.toFixed(1)}%`)
+      : (hasAlliance
+        ? `本小隊有效治療 ${fmtInt(a.totalPartyEff)}（全團 ${fmtInt(a.totalRaidEff)}）`
+        : `有效治療 ${fmtInt(a.totalRaidEff)}`)) +
       (totalShield > 0 ? ` · 護盾總量(估) ${fmtInt(totalShield)}` : '') +
       hotNote +
       (a.totalRevives > 0 ? ` · 團隊拉人 ${a.totalRevives} 次` : '') + lbHealSummary;
 
     const renderHealRows = (rows, maxV, usePartyPct) => rows.map((r, idx) => {
       const effW = (r.effective / maxV * 100).toFixed(1);
-      const totW = (r.total / maxV * 100).toFixed(1);
       const shW = ((r.shieldApplied || 0) / maxV * 100).toFixed(1);
       const ohW = (r.overheal / maxV * 100).toFixed(1);
-      const pctVal = usePartyPct ? r.partyPct : r.pct;
+      const pctVal = showOh
+        ? (usePartyPct ? r.partyPct : r.pct)
+        : (usePartyPct ? r.partyEffPct : r.effPct);
       const shTip = r.shieldApplied > 0
         ? `套上護盾總量(估) ${fmtInt(r.shieldApplied)} / 提前破盾吸收(估) ${fmtInt(r.shieldBroken || 0)} / 0傷完全抵銷 ${r.shieldBlocks || 0} 次`
         : '';
@@ -3831,20 +3873,20 @@
         : '<span class="t-dim">-</span>';
       const barHtml = showOh
         ? `<div class="bar-track" title="有效 ${fmtInt(r.effective)} / 護盾 ${fmtInt(r.shieldApplied || 0)} / 過量 ${fmtInt(r.overheal)}"><div class="bar-fill bar-heal" style="width:${effW}%"></div><div class="bar-fill-sh" style="width:${shW}%"></div><div class="bar-fill-oh" style="width:${ohW}%"></div></div>`
-        : `<div class="bar-track" title="總治療 ${fmtInt(r.total)} / 護盾 ${fmtInt(r.shieldApplied || 0)}"><div class="bar-fill bar-heal" style="width:${totW}%"></div><div class="bar-fill-sh" style="width:${shW}%"></div></div>`;
+        : `<div class="bar-track" title="有效治療 ${fmtInt(r.effective)} / 護盾 ${fmtInt(r.shieldApplied || 0)}"><div class="bar-fill bar-heal" style="width:${effW}%"></div><div class="bar-fill-sh" style="width:${shW}%"></div></div>`;
       return `
       <tr class="player-row ${state.selectedHealPlayer === r.name ? 'selected' : ''}" data-player="${escHtml(r.name)}">
         <td class="t-dim">${idx + 1}</td>
         <td>${renderPlayerName(r.name, r.jobCode, r.job, r.isPet, state.parsed.selfName, r.ambiguousPet)}${renderActorBadges(r.name, a, true)}</td>
-        ${showOh ? `<td class="num dps-val t-good">${fmtDec(r.effHps, 1)}</td><td class="num t-muted">${fmtDec(r.hps, 1)}</td>` : `<td class="num dps-val t-good">${fmtDec(r.hps, 1)}</td>`}
-        <td class="num">${fmtInt(r.total)}</td>
+        ${showOh ? `<td class="num dps-val t-good">${fmtDec(r.effHps, 1)}</td><td class="num t-muted">${fmtDec(r.hps, 1)}</td>` : `<td class="num dps-val t-good">${fmtDec(r.effHps, 1)}</td>`}
+        <td class="num">${fmtInt(showOh ? r.total : r.effective)}</td>
         <td class="bar-cell">
           <div class="bar-wrap">
             ${barHtml}
             <span class="pct-text">${pctVal.toFixed(1)}%</span>
           </div>
         </td>
-        ${showOh ? `<td class="num ${ohClass(r.ohPct)}">${r.ohPct.toFixed(1)}%</td>` : ''}
+        ${showOh ? `<td class="num t-good t-bold">${fmtInt(r.effective)}</td><td class="num ${ohClass(r.ohPct)}">${r.ohPct.toFixed(1)}%</td>` : ''}
         <td class="num">${shCell}</td>
         <td class="num">${fmtInt(r.hits)}</td>
         <td class="num crit-val">${r.critPct.toFixed(1)}%</td>
@@ -3856,7 +3898,10 @@
       const sel = rows.find(r => r.name === state.selectedHealPlayer);
       if (!sel) { detailEl.classList.add('hidden'); return; }
       detailEl.classList.remove('hidden');
-      const maxSk = Math.max(1, ...sel.skillsList.map(s => s.total + (s.shieldApplied || 0)));
+      const skList = [...sel.skillsList].sort((x, y) => showOh
+        ? (y.total - x.total)
+        : (y.effective - x.effective || y.total - x.total));
+      const maxSk = Math.max(1, ...skList.map(s => (showOh ? s.total : s.effective) + (s.shieldApplied || 0)));
       detailEl.innerHTML = `
         <div class="detail-header">
           <h4>${renderPlayerName(sel.name, sel.jobCode, sel.job, sel.isPet, state.parsed.selfName, sel.ambiguousPet)} — 治療技能明細</h4>
@@ -3865,28 +3910,30 @@
         <div class="table-wrap">
           <table>
             <thead>
-              <tr><th>技能名稱</th>${showOh ? '<th class="num">有效治療(估)</th>' : ''}<th class="num">總治療量</th><th class="bar-cell">佔比${showOh ? ' (有效/護盾/過量)' : ''}</th>${showOh ? '<th class="num">過量%(估)</th>' : ''}<th class="num">護盾量(估)</th><th class="num">次數</th><th class="num">平均治療</th><th class="num">最大治療</th><th class="num">暴擊%</th></tr>
+              <tr><th>技能名稱</th><th class="num">總治療量</th><th class="bar-cell">佔比${showOh ? ' (有效/護盾/過量)' : ''}</th>${showOh ? '<th class="num">有效治療(估)</th><th class="num">過量%(估)</th>' : ''}<th class="num">護盾量(估)</th><th class="num">次數</th><th class="num">平均治療</th><th class="num">最大治療</th><th class="num">暴擊%</th></tr>
             </thead>
             <tbody>
-              ${sel.skillsList.map(s => {
+              ${skList.map(s => {
                 const sOhPct = s.total ? (s.overheal / s.total * 100) : 0;
                 const sEffW = (s.effective / maxSk * 100).toFixed(1);
-                const sTotW = (s.total / maxSk * 100).toFixed(1);
                 const sShW = ((s.shieldApplied || 0) / maxSk * 100).toFixed(1);
                 const sOhW = (s.overheal / maxSk * 100).toFixed(1);
-                const estInfo = s.estTicks > 0 ? `<span class="t-dim" style="font-size:11px;margin-left:5px">(含估 ${fmtInt(s.estAmt)}·${s.estTicks}跳)</span>` : '';
+                const sPct = showOh
+                  ? (sel.total ? (s.total / sel.total * 100) : 0)
+                  : (sel.effective ? (s.effective / sel.effective * 100) : 0);
+                const estShowAmt = showOh ? s.estAmt : (s.estEff || 0);
+                const estInfo = s.estTicks > 0 ? `<span class="t-dim" style="font-size:11px;margin-left:5px">(含估 ${fmtInt(estShowAmt)}·${s.estTicks}跳)</span>` : '';
                 const hitLabel = s.hits > 0 ? (s.estTicks > 0 ? `${s.hits} (+${s.estTicks}跳)` : s.hits) : `${s.estTicks}跳(估)`;
-                const avgVal = s.hits > 0 ? fmtInt((s.directTotal ?? s.total) / s.hits) : (s.estTicks > 0 ? fmtInt(s.total / s.estTicks) : '-');
+                const avgVal = s.hits > 0 ? fmtInt((s.directTotal ?? s.total) / s.hits) : (s.estTicks > 0 ? fmtInt((showOh ? s.total : s.effective) / s.estTicks) : '-');
                 const sBarHtml = showOh
                   ? `<div class="bar-track" title="有效 ${fmtInt(s.effective)} / 護盾 ${fmtInt(s.shieldApplied || 0)} / 過量 ${fmtInt(s.overheal)}"><div class="bar-fill bar-heal" style="width:${sEffW}%"></div><div class="bar-fill-sh" style="width:${sShW}%"></div><div class="bar-fill-oh" style="width:${sOhW}%"></div></div>`
-                  : `<div class="bar-track" title="總治療 ${fmtInt(s.total)} / 護盾 ${fmtInt(s.shieldApplied || 0)}"><div class="bar-fill bar-heal" style="width:${sTotW}%"></div><div class="bar-fill-sh" style="width:${sShW}%"></div></div>`;
+                  : `<div class="bar-track" title="有效治療 ${fmtInt(s.effective)} / 護盾 ${fmtInt(s.shieldApplied || 0)}"><div class="bar-fill bar-heal" style="width:${sEffW}%"></div><div class="bar-fill-sh" style="width:${sShW}%"></div></div>`;
                 return `
                 <tr>
                   <td><strong>${escHtml(s.skill)}</strong>${renderSkillEffectTag(s.skill, 'heal')}${estInfo}</td>
-                  ${showOh ? `<td class="num t-good t-bold">${fmtInt(s.effective)}</td>` : ''}
-                  <td class="num">${fmtInt(s.total)}</td>
-                  <td class="bar-cell"><div class="bar-wrap">${sBarHtml}<span class="pct-text">${(s.total / sel.total * 100).toFixed(1)}%</span></div></td>
-                  ${showOh ? `<td class="num ${ohClass(sOhPct)}">${sOhPct.toFixed(1)}%</td>` : ''}
+                  <td class="num">${fmtInt(showOh ? s.total : s.effective)}</td>
+                  <td class="bar-cell"><div class="bar-wrap">${sBarHtml}<span class="pct-text">${sPct.toFixed(1)}%</span></div></td>
+                  ${showOh ? `<td class="num t-good t-bold">${fmtInt(s.effective)}</td><td class="num ${ohClass(sOhPct)}">${sOhPct.toFixed(1)}%</td>` : ''}
                   <td class="num ${s.shieldApplied ? 't-shield' : 't-dim'}">${s.shieldApplied ? fmtInt(s.shieldApplied) : '-'}</td>
                   <td class="num">${hitLabel}</td>
                   <td class="num">${avgVal}</td>
@@ -3903,7 +3950,7 @@
 
     const tbody = $('healTable').querySelector('tbody');
     if (!list.length) {
-      tbody.innerHTML = `<tr><td colspan="${showOh ? 11 : 9}" class="empty-msg">此區段沒有本小隊治療紀錄</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="${showOh ? 12 : 9}" class="empty-msg">此區段沒有本小隊治療紀錄</td></tr>`;
       $('healDetail').classList.add('hidden');
     } else {
       tbody.innerHTML = renderHealRows(list, maxBar, hasAlliance);
@@ -3914,10 +3961,14 @@
     const allyCard = $('allianceHealCard');
     if (!hasAlliance) { allyCard.classList.add('hidden'); return; }
     allyCard.classList.remove('hidden');
-    const aList = sortHeal(a.allianceHealList);
-    const aMaxBar = Math.max(1, ...aList.map(r => r.total + (r.shieldApplied || 0)));
-    const aShare = a.totalRaidHeal ? (a.totalAllianceHeal / a.totalRaidHeal * 100).toFixed(1) : '0.0';
-    $('allianceHealSummaryText').textContent = `${aList.length} 位其他小隊治療者 · 總治療 ${fmtInt(a.totalAllianceHeal)}（佔全團 ${aShare}%）`;
+    const aList = a.allianceHealList;
+    const aMaxBar = Math.max(1, ...aList.map(r => (showOh ? r.total : r.effective) + (r.shieldApplied || 0)));
+    const aShare = showOh
+      ? (a.totalRaidHeal ? (a.totalAllianceHeal / a.totalRaidHeal * 100).toFixed(1) : '0.0')
+      : (a.totalRaidEff ? (a.totalAllianceEff / a.totalRaidEff * 100).toFixed(1) : '0.0');
+    $('allianceHealSummaryText').textContent = showOh
+      ? `${aList.length} 位其他小隊治療者 · 總治療 ${fmtInt(a.totalAllianceHeal)}（佔全團 ${aShare}%）`
+      : `${aList.length} 位其他小隊治療者 · 有效治療 ${fmtInt(a.totalAllianceEff)}（佔全團 ${aShare}%）`;
     const aTbody = $('allianceHealTable').querySelector('tbody');
     aTbody.innerHTML = renderHealRows(aList, aMaxBar, false);
     bindRowSelect(aTbody, 'data-player', 'selectedHealPlayer', renderHealTable, false);
@@ -5147,6 +5198,8 @@
   });
   on('showOverhealCheck', 'change', e => {
     state.showOverheal = e.target.checked;
+    const enc = state.encounters.find(x => x.id === state.currentEncId) || state.encounters[0];
+    if (enc) renderKPIs(enc);
     renderHealTable();
   });
   on('mergeAllianceCheck', 'change', e => {
