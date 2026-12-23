@@ -3593,7 +3593,7 @@
       : `已載入 <strong>${state.parsed.fileCount}</strong> 個 .log 檔（共 ${fmtInt(state.parsed.totalEntries)} 筆紀錄） · 本場次橫跨：<strong>${escHtml(formatFileRange(enc.files))}</strong>（${formatDateTime(a.firstDmgTs)} ~ ${formatTime(a.lastDmgTs)}）`;
     const rightInfo = state.isSingleSlice
       ? `原生 .log 不含 DoT 跳傷數值 · 本報告僅包含此單場戰鬥紀錄`
-      : `原生 .log 不含 DoT 跳傷數值；點右上角「匯出此場 HTML 報告」只會包含目前選取的這場戰鬥紀錄。`;
+      : `原生 .log 不含 DoT 跳傷數值；點選下方「匯出此場 HTML 報告」只會包含目前選取的這場戰鬥紀錄。`;
     $('metaNotice').innerHTML = `
       <div>${leftInfo}</div>
       <div>${rightInfo}</div>
