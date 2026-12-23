@@ -706,6 +706,9 @@
         <label class="toggle" id="mergePetWrap" title="將召喚物/寵物傷害合併至對應職業玩家">
           <input type="checkbox" id="mergePetCheck" checked> 合併寵物傷害
         </label>
+        <label class="toggle" id="showOverhealWrap" title="顯示依隊友累計承傷推算的有效治療、過量比例與過量分段條（僅供參考）">
+          <input type="checkbox" id="showOverhealCheck"> 顯示過量資料
+        </label>
         <label class="toggle hidden" id="mergeAllianceWrap" title="將 24 人團隊副本的本小隊與其他聯盟小隊合併於同一排行表">
           <input type="checkbox" id="mergeAllianceCheck"> 合併團隊排行
         </label>
@@ -789,8 +792,8 @@
           <h3>治療量排行 (點選玩家列展開技能明細)</h3>
           <span class="t-sub" id="healSummaryText"></span>
         </div>
-        <div style="padding:7px 16px;font-size:12px;color:var(--text-3);background:var(--bg-2);border-bottom:1px solid var(--border)">
-          ※ <strong>有效治療 / 護盾 / 過量%(估)</strong> 依「隊友累計承傷缺血量」與護盾技能倍率推算（<span style="color:var(--good);font-weight:600">亮綠</span>＝有效治療、<span style="color:var(--shield);font-weight:600">黃色</span>＝護盾量、<span style="color:rgba(34,197,94,0.6)">淡綠</span>＝估算過量）。護盾倍率含鼓舞 180%/暴擊 360%、士氣高揚 160%、均衡診斷 180%/360%、均衡預後 320%、天星交錯 200%、慰藉 100%，數值皆僅供參考。
+        <div id="healEstNote" style="padding:7px 16px;font-size:12px;color:var(--text-3);background:var(--bg-2);border-bottom:1px solid var(--border)">
+          ※ <strong>護盾量(估)</strong> 依盾補技能倍率推算（<span style="color:var(--good);font-weight:600">亮綠</span>＝總治療、<span style="color:var(--shield);font-weight:600">黃色</span>＝護盾量）。護盾倍率含鼓舞 180%/暴擊 360%、士氣高揚 160%、均衡診斷 180%/360%、均衡預後 320%、天星交錯 200%、慰藉 100%，數值皆僅供參考。
         </div>
         <div class="table-wrap">
           <table id="healTable">
@@ -3256,6 +3259,7 @@
     encListCollapsed: false,
     mergePets: true,
     estDotHot: true,
+    showOverheal: false,
     mergeAlliance: false,
     analysis: null,
     selectedDmgPlayer: null,
@@ -3764,8 +3768,12 @@
 
   function renderHealTable() {
     const a = state.analysis;
+    const showOh = state.showOverheal;
     const hasAlliance = !state.mergeAlliance && a.allianceHealList && a.allianceHealList.length > 0;
-    const list = hasAlliance ? a.partyHealList : a.healList;
+    const sortHeal = rows => [...rows].sort((x, y) => showOh
+      ? (y.effective - x.effective || y.total - x.total)
+      : (y.total - x.total));
+    const list = sortHeal(hasAlliance ? a.partyHealList : a.healList);
     const maxBar = Math.max(1, ...list.map(r => r.total + (r.shieldApplied || 0)));
     const totalEff = list.reduce((s, r) => s + r.effective, 0);
     const totalShield = list.reduce((s, r) => s + (r.shieldApplied || 0), 0);
@@ -3773,19 +3781,44 @@
     const totalOhPct = baseTotal ? ((baseTotal - totalEff) / baseTotal * 100) : 0;
     const ohClass = pct => pct >= 50 ? 'oh-high' : (pct >= 25 ? 'oh-mid' : 'oh-low');
 
+    const noteEl = $('healEstNote');
+    if (noteEl) {
+      noteEl.innerHTML = showOh
+        ? '※ <strong>有效治療 / 護盾 / 過量%(估)</strong> 依「隊友累計承傷缺血量」與護盾技能倍率推算（<span style="color:var(--good);font-weight:600">亮綠</span>＝有效治療、<span style="color:var(--shield);font-weight:600">黃色</span>＝護盾量、<span style="color:rgba(34,197,94,0.6)">淡綠</span>＝估算過量）。護盾倍率含鼓舞 180%/暴擊 360%、士氣高揚 160%、均衡診斷 180%/360%、均衡預後 320%、天星交錯 200%、慰藉 100%，數值皆僅供參考。'
+        : '※ <strong>護盾量(估)</strong> 依盾補技能倍率推算（<span style="color:var(--good);font-weight:600">亮綠</span>＝總治療、<span style="color:var(--shield);font-weight:600">黃色</span>＝護盾量）。護盾倍率含鼓舞 180%/暴擊 360%、士氣高揚 160%、均衡診斷 180%/360%、均衡預後 320%、天星交錯 200%、慰藉 100%，數值皆僅供參考。';
+    }
+
+    const buildHealThead = isAlly => `<tr>
+      <th>#</th>
+      <th>玩家 / 職業</th>
+      ${showOh ? '<th class="num" title="扣除估算過量後的有效 HPS">有效 HPS(估)</th><th class="num" title="未扣過量的原始總 HPS">原始 HPS</th>' : '<th class="num">HPS</th>'}
+      <th class="num">總治療量</th>
+      <th class="bar-cell">${isAlly ? '佔全團比' : '佔比'}${showOh ? ' (有效/護盾/過量)' : ''}</th>
+      ${showOh ? '<th class="num" title="估算過量治療比例">過量%(估)</th>' : ''}
+      <th class="num" title="依盾補技能倍率估算的護盾總量（滑鼠移至數值可看提前破盾吸收與 0 傷抵銷次數）">護盾量(估)</th>
+      <th class="num">治療次數</th>
+      <th class="num">暴擊%</th>
+      <th class="num">最大治療</th>
+    </tr>`;
+    $('healTable').querySelector('thead').innerHTML = buildHealThead(false);
+    $('allianceHealTable').querySelector('thead').innerHTML = buildHealThead(true);
+
     const lbHealSummary = (a.lbEvents && a.lbEvents.length > 0)
       ? ` · LB：${a.lbEvents.map(l => `${stripServer(l.actor)}(${l.skill})`).join('、')}`
       : '';
     const hotNote = (state.estDotHot && a.totalEstHot > 0) ? ' · 含估算 HoT' : '';
+    const ohSummary = showOh ? ` · 有效 HPS(估) ${fmtDec(totalEff / a.duration, 1)} · 過量(估) ${totalOhPct.toFixed(1)}%` : '';
     $('healSummaryText').textContent = (hasAlliance
-      ? `本小隊治療 ${fmtInt(a.totalPartyHeal)}（全團 ${fmtInt(a.totalRaidHeal)}）· 有效 HPS(估) ${fmtDec(totalEff / a.duration, 1)} · 過量(估) ${totalOhPct.toFixed(1)}%`
-      : `總治療 ${fmtInt(a.totalRaidHeal)} · 有效 HPS(估) ${fmtDec(totalEff / a.duration, 1)} · 過量(估) ${totalOhPct.toFixed(1)}%`) +
+      ? `本小隊治療 ${fmtInt(a.totalPartyHeal)}（全團 ${fmtInt(a.totalRaidHeal)}）`
+      : `總治療 ${fmtInt(a.totalRaidHeal)}`) +
+      ohSummary +
       (totalShield > 0 ? ` · 護盾總量(估) ${fmtInt(totalShield)}` : '') +
       hotNote +
       (a.totalRevives > 0 ? ` · 團隊拉人 ${a.totalRevives} 次` : '') + lbHealSummary;
 
     const renderHealRows = (rows, maxV, usePartyPct) => rows.map((r, idx) => {
       const effW = (r.effective / maxV * 100).toFixed(1);
+      const totW = (r.total / maxV * 100).toFixed(1);
       const shW = ((r.shieldApplied || 0) / maxV * 100).toFixed(1);
       const ohW = (r.overheal / maxV * 100).toFixed(1);
       const pctVal = usePartyPct ? r.partyPct : r.pct;
@@ -3796,24 +3829,22 @@
         ? `<span class="t-shield" title="${shTip}">${fmtInt(r.shieldApplied)}</span>` +
           (r.shieldBlocks > 0 ? `<span class="maxhit-skill" title="0傷完全抵銷次數">(${r.shieldBlocks}擋)</span>` : '')
         : '<span class="t-dim">-</span>';
+      const barHtml = showOh
+        ? `<div class="bar-track" title="有效 ${fmtInt(r.effective)} / 護盾 ${fmtInt(r.shieldApplied || 0)} / 過量 ${fmtInt(r.overheal)}"><div class="bar-fill bar-heal" style="width:${effW}%"></div><div class="bar-fill-sh" style="width:${shW}%"></div><div class="bar-fill-oh" style="width:${ohW}%"></div></div>`
+        : `<div class="bar-track" title="總治療 ${fmtInt(r.total)} / 護盾 ${fmtInt(r.shieldApplied || 0)}"><div class="bar-fill bar-heal" style="width:${totW}%"></div><div class="bar-fill-sh" style="width:${shW}%"></div></div>`;
       return `
       <tr class="player-row ${state.selectedHealPlayer === r.name ? 'selected' : ''}" data-player="${escHtml(r.name)}">
         <td class="t-dim">${idx + 1}</td>
         <td>${renderPlayerName(r.name, r.jobCode, r.job, r.isPet, state.parsed.selfName, r.ambiguousPet)}${renderActorBadges(r.name, a, true)}</td>
-        <td class="num dps-val t-good">${fmtDec(r.effHps, 1)}</td>
-        <td class="num t-muted">${fmtDec(r.hps, 1)}</td>
+        ${showOh ? `<td class="num dps-val t-good">${fmtDec(r.effHps, 1)}</td><td class="num t-muted">${fmtDec(r.hps, 1)}</td>` : `<td class="num dps-val t-good">${fmtDec(r.hps, 1)}</td>`}
         <td class="num">${fmtInt(r.total)}</td>
         <td class="bar-cell">
           <div class="bar-wrap">
-            <div class="bar-track" title="有效 ${fmtInt(r.effective)} / 護盾 ${fmtInt(r.shieldApplied || 0)} / 過量 ${fmtInt(r.overheal)}">
-              <div class="bar-fill bar-heal" style="width:${effW}%"></div>
-              <div class="bar-fill-sh" style="width:${shW}%"></div>
-              <div class="bar-fill-oh" style="width:${ohW}%"></div>
-            </div>
+            ${barHtml}
             <span class="pct-text">${pctVal.toFixed(1)}%</span>
           </div>
         </td>
-        <td class="num ${ohClass(r.ohPct)}">${r.ohPct.toFixed(1)}%</td>
+        ${showOh ? `<td class="num ${ohClass(r.ohPct)}">${r.ohPct.toFixed(1)}%</td>` : ''}
         <td class="num">${shCell}</td>
         <td class="num">${fmtInt(r.hits)}</td>
         <td class="num crit-val">${r.critPct.toFixed(1)}%</td>
@@ -3834,24 +3865,28 @@
         <div class="table-wrap">
           <table>
             <thead>
-              <tr><th>技能名稱</th><th class="num">有效治療(估)</th><th class="num">總治療量</th><th class="bar-cell">佔比 (有效/護盾/過量)</th><th class="num">過量%(估)</th><th class="num">護盾量(估)</th><th class="num">次數</th><th class="num">平均治療</th><th class="num">最大治療</th><th class="num">暴擊%</th></tr>
+              <tr><th>技能名稱</th>${showOh ? '<th class="num">有效治療(估)</th>' : ''}<th class="num">總治療量</th><th class="bar-cell">佔比${showOh ? ' (有效/護盾/過量)' : ''}</th>${showOh ? '<th class="num">過量%(估)</th>' : ''}<th class="num">護盾量(估)</th><th class="num">次數</th><th class="num">平均治療</th><th class="num">最大治療</th><th class="num">暴擊%</th></tr>
             </thead>
             <tbody>
               ${sel.skillsList.map(s => {
                 const sOhPct = s.total ? (s.overheal / s.total * 100) : 0;
                 const sEffW = (s.effective / maxSk * 100).toFixed(1);
+                const sTotW = (s.total / maxSk * 100).toFixed(1);
                 const sShW = ((s.shieldApplied || 0) / maxSk * 100).toFixed(1);
                 const sOhW = (s.overheal / maxSk * 100).toFixed(1);
                 const estInfo = s.estTicks > 0 ? `<span class="t-dim" style="font-size:11px;margin-left:5px">(含估 ${fmtInt(s.estAmt)}·${s.estTicks}跳)</span>` : '';
                 const hitLabel = s.hits > 0 ? (s.estTicks > 0 ? `${s.hits} (+${s.estTicks}跳)` : s.hits) : `${s.estTicks}跳(估)`;
                 const avgVal = s.hits > 0 ? fmtInt((s.directTotal ?? s.total) / s.hits) : (s.estTicks > 0 ? fmtInt(s.total / s.estTicks) : '-');
+                const sBarHtml = showOh
+                  ? `<div class="bar-track" title="有效 ${fmtInt(s.effective)} / 護盾 ${fmtInt(s.shieldApplied || 0)} / 過量 ${fmtInt(s.overheal)}"><div class="bar-fill bar-heal" style="width:${sEffW}%"></div><div class="bar-fill-sh" style="width:${sShW}%"></div><div class="bar-fill-oh" style="width:${sOhW}%"></div></div>`
+                  : `<div class="bar-track" title="總治療 ${fmtInt(s.total)} / 護盾 ${fmtInt(s.shieldApplied || 0)}"><div class="bar-fill bar-heal" style="width:${sTotW}%"></div><div class="bar-fill-sh" style="width:${sShW}%"></div></div>`;
                 return `
                 <tr>
                   <td><strong>${escHtml(s.skill)}</strong>${renderSkillEffectTag(s.skill, 'heal')}${estInfo}</td>
-                  <td class="num t-good t-bold">${fmtInt(s.effective)}</td>
+                  ${showOh ? `<td class="num t-good t-bold">${fmtInt(s.effective)}</td>` : ''}
                   <td class="num">${fmtInt(s.total)}</td>
-                  <td class="bar-cell"><div class="bar-wrap"><div class="bar-track" title="有效 ${fmtInt(s.effective)} / 護盾 ${fmtInt(s.shieldApplied || 0)} / 過量 ${fmtInt(s.overheal)}"><div class="bar-fill bar-heal" style="width:${sEffW}%"></div><div class="bar-fill-sh" style="width:${sShW}%"></div><div class="bar-fill-oh" style="width:${sOhW}%"></div></div><span class="pct-text">${(s.total / sel.total * 100).toFixed(1)}%</span></div></td>
-                  <td class="num ${ohClass(sOhPct)}">${sOhPct.toFixed(1)}%</td>
+                  <td class="bar-cell"><div class="bar-wrap">${sBarHtml}<span class="pct-text">${(s.total / sel.total * 100).toFixed(1)}%</span></div></td>
+                  ${showOh ? `<td class="num ${ohClass(sOhPct)}">${sOhPct.toFixed(1)}%</td>` : ''}
                   <td class="num ${s.shieldApplied ? 't-shield' : 't-dim'}">${s.shieldApplied ? fmtInt(s.shieldApplied) : '-'}</td>
                   <td class="num">${hitLabel}</td>
                   <td class="num">${avgVal}</td>
@@ -3868,7 +3903,7 @@
 
     const tbody = $('healTable').querySelector('tbody');
     if (!list.length) {
-      tbody.innerHTML = `<tr><td colspan="11" class="empty-msg">此區段沒有本小隊治療紀錄</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="${showOh ? 11 : 9}" class="empty-msg">此區段沒有本小隊治療紀錄</td></tr>`;
       $('healDetail').classList.add('hidden');
     } else {
       tbody.innerHTML = renderHealRows(list, maxBar, hasAlliance);
@@ -3879,7 +3914,7 @@
     const allyCard = $('allianceHealCard');
     if (!hasAlliance) { allyCard.classList.add('hidden'); return; }
     allyCard.classList.remove('hidden');
-    const aList = a.allianceHealList;
+    const aList = sortHeal(a.allianceHealList);
     const aMaxBar = Math.max(1, ...aList.map(r => r.total + (r.shieldApplied || 0)));
     const aShare = a.totalRaidHeal ? (a.totalAllianceHeal / a.totalRaidHeal * 100).toFixed(1) : '0.0';
     $('allianceHealSummaryText').textContent = `${aList.length} 位其他小隊治療者 · 總治療 ${fmtInt(a.totalAllianceHeal)}（佔全團 ${aShare}%）`;
@@ -5109,6 +5144,10 @@
   on('mergePetCheck', 'change', e => {
     state.mergePets = e.target.checked;
     recomputeAndRender();
+  });
+  on('showOverhealCheck', 'change', e => {
+    state.showOverheal = e.target.checked;
+    renderHealTable();
   });
   on('mergeAllianceCheck', 'change', e => {
     state.mergeAlliance = e.target.checked;
