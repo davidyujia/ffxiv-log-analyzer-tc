@@ -1105,7 +1105,7 @@
 
   // ===== 1. App Config, Version & FFXIV TC Game Data =====
   // 語意化版本 (Semantic Versioning): https://semver.org/lang/zh-TW/
-  const APP_VERSION = '1.6.2';
+  const APP_VERSION = '1.6.3';
   const APP_UPDATED_DATE = '2026-12-27';
   const GAME_PATCH_VERSION = '7.3';
   const $ = id => document.getElementById(id);
@@ -2713,13 +2713,19 @@
     '極炎法': 295, '死炎法': 280, '魔炎法': 240, '氣炎法': 220, '大毀滅': 200,
     '注藥III': 360, '注藥II': 320, '注藥': 300,
     '落陷凶星': 270, '煞星': 250, '禍星': 220, '凶星': 150, '兇星': 150,
-    '重斬': 220, '吸收斬': 320, '噬魂斬': 480, '雙刃旋': 220, '旋風刃': 440
+    '重斬': 220, '吸收斬': 320, '噬魂斬': 480, '雙刃旋': 220, '旋風刃': 440,
+    '利刃斬': 200, '殘暴彈': 300, '迅連斬': 460,
+    '先鋒劍': 220, '暴亂劍': 330, '王權劍': 460,
+    '重劈': 220, '凶殘裂': 330, '兇殘裂': 330, '暴風斬': 440,
+    '瀑瀉': 220, '噴泉': 280,
+    '星極脈衝': 440, '靈極脈衝': 540
   };
   const CALIB_HEAL_POTENCY = {
     '救療': 800, '安慰之心': 800, '療傷': 500, '醫治': 400, '醫養': 250, '醫濟': 250,
     '吉星': 500, '陽星': 400, '陽星合相': 250, '陽星相位': 250, '吉星相位': 250, '天星衝日': 200,
     '診斷': 450, '預後': 300, '均衡預後II': 100, '均衡預後': 100,
-    '鼓舞激勵之策': 300, '士氣高揚之策': 200, '意氣軒昂之策': 200, '生命活性法': 600, '不屈不撓之策': 400
+    '鼓舞激勵之策': 300, '士氣高揚之策': 200, '意氣軒昂之策': 200, '生命活性法': 600, '不屈不撓之策': 400,
+    '殘暴彈': 200, '暴風斬': 250, '泰然自若': 1200, '深仁厚澤': 1000, '治療之華爾滋': 300
   };
 
   function applyEstimatedDotHot(enc, firstDmgTs, lastDmgTs, mergePets, jobMap, ownPartySet, alliancePartySet, dmgMap, healMap, getDmgRec, getHealRec) {
@@ -2826,8 +2832,8 @@
     // 3. Apply estimated DoT ticks to dmgMap & timeline
     let totalEstDot = 0;
     for (const inst of finishedDots) {
-      const rec = getDmgRec(inst.actor, inst.isPet, inst.isAlliance);
-      const existingSr = rec.skills.get(inst.skillLabel);
+      const existingRec = dmgMap.get(inst.actor);
+      const existingSr = existingRec ? existingRec.skills.get(inst.skillLabel) : null;
       let tickDmg = 0;
       if (inst.spec.direct > 0 && existingSr && existingSr.hits > 0) {
         const directAvg = (existingSr.directTotal ?? existingSr.total) / existingSr.hits;
@@ -2836,6 +2842,7 @@
         tickDmg = Math.round(dmgUnit.get(inst.actor) * inst.spec.tick);
       }
       if (tickDmg <= 0) continue;
+      const rec = getDmgRec(inst.actor, inst.isPet, inst.isAlliance);
       const addAmt = tickDmg * inst.ticks;
       totalEstDot += addAmt;
       rec.total += addAmt;
@@ -2857,8 +2864,8 @@
     const estHotTicks = [];
     let totalEstHot = 0;
     for (const inst of finishedHots) {
-      const rec = getHealRec(inst.actor, inst.isPet, inst.ambiguousPet, inst.isAlliance);
-      const existingSr = rec.skills.get(inst.skillLabel);
+      const existingRec = healMap.get(inst.actor);
+      const existingSr = existingRec ? existingRec.skills.get(inst.skillLabel) : null;
       let tickHeal = 0;
       if (inst.spec.direct > 0 && existingSr && existingSr.hits > 0) {
         const directAvg = (existingSr.directTotal ?? existingSr.total) / existingSr.hits;
@@ -3112,7 +3119,7 @@
     const totalRaidTaken = [...takenMap.values()].reduce((s, r) => s + r.total, 0);
     const totalDeaths = [...deathsMap.values()].reduce((s, c) => s + c, 0);
 
-    const dmgList = [...dmgMap.values()].map(r => {
+    const dmgList = [...dmgMap.values()].filter(r => r.total > 0).map(r => {
       const jobCode = jobMap.get(r.name) || null;
       return {
         ...r, jobCode, job: jobCode ? JOBS[jobCode] : null,
@@ -3131,7 +3138,7 @@
 
     const isAllianceMember = name => ownPartySet.size > 0 && !ownPartySet.has(name);
 
-    const healList = [...healMap.values()].map(r => {
+    const healList = [...healMap.values()].filter(r => r.total > 0 || (r.shieldApplied || 0) > 0).map(r => {
       const jobCode = jobMap.get(r.name) || null;
       const isAlliance = r.isAlliance || (!r.isPet && isAllianceMember(r.name));
       return {
