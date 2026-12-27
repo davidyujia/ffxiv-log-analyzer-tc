@@ -32,11 +32,11 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .agents\skills\audit-ffxiv-l
 **重要原則**：只要使用者未限定特定職業，就必須**在同一輪內把以下全部 10 項發現到的真實缺漏一次補進 `index.html`**，不可只列出摘要讓使用者逐一要求檢查。
 
 1. **`STATIC CHECK: HALF-WIDTH MIDDLE DOT`**：
-   - 台服繁中 log 一律使用全形中點 `・`（U+30FB），不可只列半形 `·`（U+00B7）。凡出現此警告的 `JOBS` 或 `PET_TO_JOB` 條目，一律補齊全形 `・` 譯名（可保留原條目向下相容或直接補齊）。
+   - 繁中版 log 一律使用全形中點 `・`（U+30FB），不可只列半形 `·`（U+00B7）。凡出現此警告的 `JOBS` 或 `PET_TO_JOB` 條目，一律補齊全形 `・` 譯名（可保留原條目向下相容或直接補齊）。
 2. **`STATIC CHECK: DUPLICATE SKILLS ACROSS JOBS`**：
    - 同一個技能不可出現在兩個以上職業的 `JOBS.<CODE>.skills`（否則 `SKILL_TO_JOB` 會互蓋）。若屬跨職業共有技能（如秘術師／學者／召喚士共用的 `吸取能量`、`能量吸收`、`毀滅`、`復生` 等），請移至 `SHARED_FALLBACK_SKILLS` 或通用清單，不可重複寫在多個職業內。
 3. **`UNKNOWN PETS`**：
-   - 確認台服繁中官方寵物名稱，補入 `PET_TO_JOB`（對應 `SMN`、`SCH`、`MCH`、`NIN`、`DRK`、`WHM`、`AST`）。
+   - 確認繁中版官方寵物名稱，補入 `PET_TO_JOB`（對應 `SMN`、`SCH`、`MCH`、`NIN`、`DRK`、`WHM`、`AST`）。
 4. **`PLAYERS WITH NO MATCHED JOB (PVE)`**：
    - 檢查未辨識出職業的玩家施放技能，將專屬技能補入 `JOBS.<CODE>.skills`（或劇情 NPC 加入 `TRUST_NPCS`）。
 5. **`CROSS-JOB ACTIONS (POSSIBLE UNLISTED LB / ROLE / SHARED)`**：
