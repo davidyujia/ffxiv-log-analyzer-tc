@@ -1,10 +1,10 @@
 ---
-name: sync-ffxiv-patch-potency
+name: ffxiv-sync-patch-potency
 description: >-
   Checks the official FFXIV Traditional Chinese patch notes (https://www.ffxiv.com.tw/web/special/patchnote_log/)
   for any game patches newer than GAME_PATCH_VERSION in index.html, extracts job skill potency,
   DoT/HoT duration, shield multiplier, and new skill/raid updates, and applies them to index.html. Use when the user asks to sync FFXIV patch notes, update skill potencies for a new
-  patch, or invokes sync-ffxiv-patch-potency.
+  patch, or invokes ffxiv-sync-patch-potency.
 ---
 
 # FFXIV 繁中版更新筆記技能威力同步流程

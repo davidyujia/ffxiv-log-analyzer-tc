@@ -1,12 +1,12 @@
 ---
-name: audit-ffxiv-logs
+name: ffxiv-audit-logs
 description: >-
   Audits all of the user's FFXIV Traditional Chinese (.log) files against index.html
   in one full pass to detect and batch-patch all missing job skills across all 21 jobs,
   half-width/full-width punctuation mismatches, duplicate job skills, pure-heal NON_DMG_SKILLS,
   pets, revive/LB/mitigation buffs, and combat/heal/death/loot/chat/PvP/zone rules.
   Use when the user asks to check new FFXIV logs, audit a specific job's skills,
-  find parsing gaps, or invokes audit-ffxiv-logs.
+  find parsing gaps, or invokes ffxiv-audit-logs.
 ---
 
 # FFXIV 繁中原生 `.log` 全面檢查與自動補齊流程
@@ -20,10 +20,10 @@ description: >-
 
 ```powershell
 # 預設：一次掃描全部 log 檔與全部 21 職業（切勿預設只掃少數小時或單一職業）
-powershell -NoProfile -ExecutionPolicy Bypass -File .agents\skills\audit-ffxiv-logs\scripts\audit-logs.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File .agents\skills\ffxiv-audit-logs\scripts\audit-logs.ps1
 
 # 僅在使用者明確指定時才加上條件篩選
-powershell -NoProfile -ExecutionPolicy Bypass -File .agents\skills\audit-ffxiv-logs\scripts\audit-logs.ps1 -HoursBack 12 -JobFilter RDM
+powershell -NoProfile -ExecutionPolicy Bypass -File .agents\skills\ffxiv-audit-logs\scripts\audit-logs.ps1 -HoursBack 12 -JobFilter RDM
 ```
 
 > 腳本會自動尋找本機最新修改的 `FINAL FANTASY XIV - TC\FFXIV_CHR*\log` 資料夾，並自動按副本／時間區段切分玩家紀錄（即使同一玩家換職業也不會漏掃），同時完整隔離 PvP 區域以免 PvP 技能混入 PvE 職業清單。
@@ -54,6 +54,15 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .agents\skills\audit-ffxiv-l
    - 檢查是否出現新的繁中句型（格擋／招架、特殊機制、擲骰或 LB 譯名），補齊對應正規表達式或 `LB_SKILLS`。
 10. **`UNMAPPED LOW CODES` / `ZONE SYS` / `DUTIES / PVP`**：
    - 檢查是否出現未登錄的聊天頻道代碼、新 PvP 戰場據點播報、多波次 Boss 副本或新區域／住宅區訊息，補入 `getChatChannel`、`RE_PVP_ENTER`、`resolvePvpLabel`、`buildChatLocations` 或 `RE_BOSS_DUTY`。
+11. **場次切分與結構異常體檢（8 項自動巡檢）**：
+   - **`SUSPICIOUS UNPAIRED UNSEAL / SEAL`**：凡前面沒有「被封鎖」卻命中 `RE_UNSEAL_SYS`／`RE_ARENA_SEAL` 的系統訊息（例如舊副本道中拿鑰匙開門的裸「`封鎖解除了……`」），必須收緊正規表達式，避免把道中小怪誤判成 Boss 戰。
+   - **`POSSIBLE UNLISTED SINGLE-BOSS DUTIES`**：全程無場地封鎖訊息且不在 `RE_BOSS_DUTY` 的副本（若屬單王討伐戰／高難／團本），補入 `RE_BOSS_DUTY`。
+   - **`LONG COMBAT GAPS IN BOSS/SEALED DUTY (>=55s)`**：檢查長轉場／演出階段是否已被 `inSealedArena` 或 `RE_BOSS_DUTY` 保護，避免被預設 60 秒脫戰間隔誤拆。
+   - **`POSSIBLE MISSING DOT/HOT CALIBRATION`**：若玩家施放了 `direct: 0` 的 DoT／HoT 卻沒有任何命中 `CALIB_DMG_POTENCY`／`CALIB_HEAL_POTENCY` 的基準技能，補齊該職業的威力校準基準。
+   - **`POSSIBLE UNLISTED TRUST NPCS`**：檢查未收錄的劇情輔助幻體 NPC 名稱，補入 `TRUST_NPCS`。
+   - **`DOT/HOT STATUS NAME MISMATCH`**：檢查 `DOT_SPEC`／`HOT_SPEC` 中被施放 ≥2 次卻從未在 2 秒內出現預期狀態名的技能，對照實際附加的狀態名補上 `status` 欄位，避免該 DoT／HoT 靜默估算為 0 跳。
+   - **`BOSS ENCOUNTERS WITHOUT CLEAR/KILL/WIPE`**：檢查結束時既無擊殺、無通關訊息／寶箱、也無滅團的 Boss 戰（如雙王戰或退場型 Boss）。
+   - **`UNATTRIBUTED PVE SKILL DMG`**：檢查無近期 `0x2B` 可歸屬而落入「未知技能」的高頻延遲傷害或特殊機制。
 
 ### 3. 強制複驗與隱私檢核
 批次修改完 `index.html` 後，**必須重跑一次 `audit-logs.ps1`** 驗證：

@@ -238,6 +238,34 @@ $lbSkills = New-Object System.Collections.Generic.HashSet[string]
 $lbBlock  = [regex]::Match($html, 'const LB_SKILLS = new Map\(\[[\s\S]*?\]\);').Value
 foreach ($m in [regex]::Matches($lbBlock, "\['([^']+)'")) { [void]$lbSkills.Add($m.Groups[1].Value) }
 
+$extractJsRegex = {
+  param([string]$varName)
+  $m = [regex]::Match($html, "const $varName = /(.+?)/;")
+  if ($m.Success) { return [regex]$m.Groups[1].Value }
+  return [regex]'^$'
+}
+$reUnsealSysHtml = & $extractJsRegex 'RE_UNSEAL_SYS'
+$reArenaSealHtml = & $extractJsRegex 'RE_ARENA_SEAL'
+$reBossDutyHtml  = & $extractJsRegex 'RE_BOSS_DUTY'
+
+$calibSkills = New-Object System.Collections.Generic.HashSet[string]
+foreach ($blkPat in @('const CALIB_DMG_POTENCY = \{[\s\S]*?\n  \};', 'const CALIB_HEAL_POTENCY = \{[\s\S]*?\n  \};')) {
+  $blk = [regex]::Match($html, $blkPat).Value
+  foreach ($m in [regex]::Matches($blk, "'([^']+)'\s*:")) { [void]$calibSkills.Add($m.Groups[1].Value) }
+}
+$noDirectDotHot = New-Object System.Collections.Generic.HashSet[string]
+$dotHotExpectedStatus = @{} # skill -> expected status name
+foreach ($blkPat in @('const DOT_SPEC = \{[\s\S]*?\n  \};', 'const HOT_SPEC = \{[\s\S]*?\n  \};')) {
+  $blk = [regex]::Match($html, $blkPat).Value
+  foreach ($m in [regex]::Matches($blk, "'([^']+)'\s*:\s*\{([^}]+)\}")) {
+    $skName = $m.Groups[1].Value
+    $specBody = $m.Groups[2].Value
+    if ($specBody -match 'direct:\s*0\b') { [void]$noDirectDotHot.Add($skName) }
+    $sm = [regex]::Match($specBody, "status:\s*'([^']+)'")
+    $dotHotExpectedStatus[$skName] = if ($sm.Success) { $sm.Groups[1].Value } else { $skName }
+  }
+}
+
 # True cross-job role / universal actions (never job-exclusive)
 $commonRoleSkills = [System.Collections.Generic.HashSet[string]]::new([string[]]@(
   '攻擊','自動攻擊','返回','傳送','衝刺','坐騎',
@@ -306,6 +334,30 @@ $pveProcHealSkills  = New-Object System.Collections.Generic.HashSet[string]
 $pveDirHealCounts   = @{} # skill -> immediate-next-line heal hit count (reduces party-group false positives)
 $lastActMetaByHi    = @{} # hi -> @{ Skill; Ts; Seq }
 $pveSkillBuffs      = @{} # skill -> HashSet of friendly buffs it applies
+$suspiciousUnseal   = New-Object System.Collections.Generic.List[string]
+$longBossGaps       = New-Object System.Collections.Generic.List[string]
+$unlistedBossDuties = New-Object System.Collections.Generic.HashSet[string]
+$unlistedTrustNpcs  = New-Object System.Collections.Generic.HashSet[string]
+$curDuty            = ''
+$inSealed           = $false
+$curDutyHadSeal     = $false
+$curDutyHasDmg      = $false
+$lastBossDmgTs      = 0
+$dotHotCastCounts   = @{} # skill -> PvE cast count
+$dotHotMatched      = New-Object System.Collections.Generic.HashSet[string]
+$dotHotSeenBuffs    = @{} # skill -> HashSet[string] of buffs seen within 2s of cast
+$recentDotHotCasts  = New-Object System.Collections.Generic.List[hashtable]
+$unattribDmgCount   = 0
+$unattribHealCount  = 0
+$unattribSamples    = New-Object System.Collections.Generic.List[string]
+$bossNoOutcomeList  = New-Object System.Collections.Generic.List[string]
+$curBossActive      = $false
+$curBossStartDt     = ''
+$curBossHasClear    = $false
+$curBossHasKill     = $false
+$curBossHasWipe     = $false
+$curBossLastFile    = ''
+$pendingUnsealCheck = $null # @{ File; StartDt; UnsealDt; Duty; Ts }
 
 # Segment-scoped player skill tracking (handles players switching jobs across duties & cleanly isolates PvP)
 $segId          = 0
@@ -324,6 +376,10 @@ foreach ($f in $files) {
     $scannedEntries++
     $ts = $e.Ts; $code = $e.Code; $ev = $e.Ev; $hi = $e.Hi; $body = $e.Body
 
+    if ($pendingUnsealCheck -and ($ts - $pendingUnsealCheck.Ts) -gt 10) {
+      $bossNoOutcomeList.Add("$($pendingUnsealCheck.File) $($pendingUnsealCheck.StartDt) | [$($pendingUnsealCheck.Duty)] (unsealed at $($pendingUnsealCheck.UnsealDt) without kill/clear/wipe)")
+      $pendingUnsealCheck = $null
+    }
     if ($lastTs -gt 0 -and ($ts - $lastTs) -gt 180) {
       $segId++
       $segIsPvp[$segId] = $inPvp
@@ -337,19 +393,58 @@ foreach ($f in $files) {
 
     switch ($ev) {
       0x39 {
+        $dtSys = [DateTimeOffset]::FromUnixTimeSeconds($ts).ToLocalTime().ToString('MM/dd HH:mm:ss')
         if ($rePvpEnter.IsMatch($body)) {
           if (-not $inPvp) { $segId++; $inPvp = $true; $segIsPvp[$segId] = $true }
+          $curDuty = ''; $inSealed = $false; $lastBossDmgTs = 0
         } elseif ($rePvpExit.IsMatch($body)) {
           if ($inPvp) { $segId++; $inPvp = $false; $segIsPvp[$segId] = $false }
-        } elseif ($body -match '任務開始|開始攻略') {
+          $curDuty = ''; $inSealed = $false; $lastBossDmgTs = 0
+        } elseif ($body -match '^(?:「(.+?)」任務開始|開始攻略「(.+?)」)') {
           $segId++; $inPvp = $false; $segIsPvp[$segId] = $false
+          $curDuty = if ($matches[1]) { $matches[1].Trim() } else { $matches[2].Trim() }
+          $inSealed = $false; $curDutyHadSeal = $false; $curDutyHasDmg = $false; $lastBossDmgTs = 0
+        } elseif ($body -match '^(?:「(.+?)」任務結束了|結束了「(.+?)」的攻略)') {
+          $endedName = if ($matches[1]) { $matches[1].Trim() } elseif ($matches[2]) { $matches[2].Trim() } else { $curDuty }
+          if ($curBossActive -and (-not $curBossHasClear) -and (-not $curBossHasKill) -and (-not $curBossHasWipe)) {
+            $bossNoOutcomeList.Add("$curBossLastFile $curBossStartDt | [$endedName] (ended at duty_end without kill/clear/wipe)")
+          }
+          if ($endedName -and $curDutyHasDmg -and (-not $curDutyHadSeal) -and (-not $reBossDutyHtml.IsMatch($endedName))) {
+            [void]$unlistedBossDuties.Add($endedName)
+          }
+          $segId++; $segIsPvp[$segId] = $inPvp
+          $curDuty = ''; $inSealed = $false; $curDutyHadSeal = $false; $curDutyHasDmg = $false; $lastBossDmgTs = 0
+          $curBossActive = $false; $curBossHasClear = $false; $curBossHasKill = $false; $curBossHasWipe = $false
         } elseif ($reSegSplit.IsMatch($body)) {
           $segId++; $segIsPvp[$segId] = $inPvp
         }
 
+        if (-not $inPvp -and $body -match '小隊全員|全部.*?陷入無法戰鬥|返回開始地點|重新挑戰|攻略失敗|已全滅') {
+          $curBossHasWipe = $true
+        }
+        if (-not $inPvp -and $body -match '任務完成|已達成目標|攻略成功|攻略完成|獲得了新的戰利品') {
+          $curBossHasClear = $true
+          $pendingUnsealCheck = $null
+        }
+
+        if (-not $inPvp -and $body -match '被封鎖還有\d+秒|將於\d+秒後封鎖|已被封鎖') {
+          $inSealed = $true; $curDutyHadSeal = $true; $lastBossDmgTs = 0
+          if (-not $curBossActive) {
+            $curBossActive = $true; $curBossStartDt = $dtSys; $curBossLastFile = $f.Name
+            $curBossHasClear = $false; $curBossHasKill = $false; $curBossHasWipe = $false
+          }
+        } elseif (-not $inPvp -and $body -notmatch '任務結束了|攻略結束' -and ($reUnsealSysHtml.IsMatch($body) -or $reArenaSealHtml.IsMatch($body))) {
+          if (-not $inSealed) {
+            $suspiciousUnseal.Add("$($f.Name) $dtSys | [$curDuty] $body")
+          } elseif ($curBossActive -and (-not $curBossHasClear) -and (-not $curBossHasKill) -and (-not $curBossHasWipe)) {
+            $pendingUnsealCheck = @{ File = $f.Name; StartDt = $curBossStartDt; UnsealDt = $dtSys; Duty = $curDuty; Ts = $ts }
+          }
+          $inSealed = $false; $lastBossDmgTs = 0
+          $curBossActive = $false; $curBossHasClear = $false; $curBossHasKill = $false; $curBossHasWipe = $false
+        }
+
         if ($body -match '任務開始|任務結束|開始攻略|結束了.*攻略|進入了PvP|離開了PvP') {
-          $dt = [DateTimeOffset]::FromUnixTimeSeconds($ts).ToLocalTime().ToString('MM/dd HH:mm:ss')
-          $duties.Add("$($f.Name) $dt | $body")
+          $duties.Add("$($f.Name) $dtSys | $body")
         }
         if ($body -match '移動到了|副本區為|第\d+區$|進入了.+區|離開了.+區') {
           [void]$zoneSys.Add($body)
@@ -372,12 +467,21 @@ foreach ($f in $files) {
         if ($m.Success) {
           $actor = $m.Groups[1].Value.Trim()
           $sk    = $m.Groups[2].Value.Trim()
+          if ($actor -match '的幻體$') {
+            $npcBase = $actor -replace '的幻體$', ''
+            if (-not $trustNpcs.Contains($npcBase)) { [void]$unlistedTrustNpcs.Add($npcBase) }
+          }
           if ($hi -eq 0x0800 -or $hi -eq 0x1000 -or $hi -eq 0x1800) {
             if ($pvpOnlySkills.Contains($sk)) { $segIsPvp[$segId] = $true }
             if (-not $e.IsStart) {
               $lastActByHi[$hi] = $sk
               $lastActMetaByHi[$hi] = @{ Skill = $sk; Ts = $ts; Seq = $scannedEntries }
               $lastFriendly = @{ Skill = $sk; Ts = $ts }
+              if (-not $segIsPvp[$segId] -and $dotHotExpectedStatus.ContainsKey($sk)) {
+                $dotHotCastCounts[$sk] = ($dotHotCastCounts[$sk] + 1)
+                $recentDotHotCasts.Add(@{ Skill = $sk; Ts = $ts })
+                if ($recentDotHotCasts.Count -gt 24) { $recentDotHotCasts.RemoveAt(0) }
+              }
             }
             if ($segIsPvp[$segId]) {
               [void]$pvpSkillSet.Add($sk)
@@ -396,6 +500,29 @@ foreach ($f in $files) {
         }
       }
       0x29 {
+        if (-not $segIsPvp[$segId]) {
+          if ($curDuty) { $curDutyHasDmg = $true }
+          if ($inSealed -or ($curDuty -and $reBossDutyHtml.IsMatch($curDuty))) {
+            if (-not $curBossActive) {
+              $curBossActive = $true
+              $curBossStartDt = [DateTimeOffset]::FromUnixTimeSeconds($ts).ToLocalTime().ToString('MM/dd HH:mm:ss')
+              $curBossLastFile = $f.Name
+              $curBossHasClear = $false; $curBossHasKill = $false; $curBossHasWipe = $false
+            }
+            if ($lastBossDmgTs -gt 0 -and ($ts - $lastBossDmgTs) -ge 55 -and ($ts - $lastBossDmgTs) -le 600) {
+              $dtGap = [DateTimeOffset]::FromUnixTimeSeconds($ts).ToLocalTime().ToString('MM/dd HH:mm:ss')
+              $longBossGaps.Add("$($f.Name) $dtGap | [$curDuty] gap=$($ts - $lastBossDmgTs)s (sealed=$inSealed)")
+            }
+            $lastBossDmgTs = $ts
+          }
+          if (($hi -eq 0x0800 -or $hi -eq 0x1000 -or $hi -eq 0x1800) -and (-not $reAutoDmg.IsMatch($body)) -and $reSkillDmg.IsMatch($body)) {
+            $lm = $lastActMetaByHi[$hi]
+            if (-not $lm -or ($ts - $lm.Ts) -gt 6) {
+              $unattribDmgCount++
+              if ($unattribSamples.Count -lt 8) { $unattribSamples.Add("DMG 0x$('{0:X4}' -f $code) | $body") }
+            }
+          }
+        }
         if ($body.Contains('點傷害') -or $body.Contains('HP變成了1')) {
           if (-not $reAutoDmg.IsMatch($body)) {
             if ($reSkillDmg.IsMatch($body)) {
@@ -431,6 +558,14 @@ foreach ($f in $files) {
         $mb = $reBuffApply.Match($body)
         if ($mb.Success -and -not $segIsPvp[$segId]) {
           $bn = $mb.Groups[2].Value.Trim()
+          for ($ci = $recentDotHotCasts.Count - 1; $ci -ge 0; $ci--) {
+            $rc = $recentDotHotCasts[$ci]
+            if (($ts - $rc.Ts) -gt 2) { continue }
+            $rsk = $rc.Skill
+            if ($dotHotExpectedStatus[$rsk] -eq $bn) { [void]$dotHotMatched.Add($rsk) }
+            if (-not $dotHotSeenBuffs.ContainsKey($rsk)) { $dotHotSeenBuffs[$rsk] = New-Object System.Collections.Generic.HashSet[string] }
+            if ($dotHotSeenBuffs[$rsk].Count -lt 6) { [void]$dotHotSeenBuffs[$rsk].Add($bn) }
+          }
           if ($bn -eq '復活' -and $lastFriendly -and ($ts - $lastFriendly.Ts) -le 3) {
             if (-not $reviveSkills.Contains($lastFriendly.Skill)) {
               [void]$unlistedRevives.Add($lastFriendly.Skill)
@@ -447,6 +582,10 @@ foreach ($f in $files) {
         }
       }
       0x3A {
+        if (-not $segIsPvp[$segId] -and $reKill.IsMatch($body)) {
+          $curBossHasKill = $true
+          if ($pendingUnsealCheck -and ($ts - $pendingUnsealCheck.Ts) -le 5) { $pendingUnsealCheck = $null }
+        }
         if ($body -notmatch '察覺到了敵人的氣息|破壞了|敵人發起了攻擊') {
           if (-not $reDeath.IsMatch($body) -and -not $reDeathNoKiller.IsMatch($body) -and -not $reFallen.IsMatch($body) -and -not $reKill.IsMatch($body) -and -not $reRevive.IsMatch($body)) {
             if ($unmatchedDeath.Count -lt 15) { $unmatchedDeath.Add("0x$('{0:X4}' -f $code) | $body") }
@@ -466,15 +605,16 @@ foreach ($kv in $skillToJobs.GetEnumerator()) {
 }
 
 # Per-segment PvE player job & unlisted skill analysis
-$unknownJobActors = @{}
-$unlistedByJob    = @{}
+$unknownJobActors  = @{}
+$unlistedByJob     = @{}
+$missingCalibItems = New-Object System.Collections.Generic.HashSet[string]
 
 foreach ($kv in $segPlayers.GetEnumerator()) {
   $parts = $kv.Key.Split('|', 2)
   $sId   = [int]$parts[0]
   $actor = $parts[1]
   if ($segIsPvp[$sId]) { continue }
-  $base  = ($actor -split '@')[0]
+  $base  = ($actor -split '@')[0] -replace '的幻體$', ''
   if ($trustNpcs.Contains($base)) { continue }
 
   $jobVotes = @{}
@@ -495,7 +635,12 @@ foreach ($kv in $segPlayers.GetEnumerator()) {
     $jc = ($jobVotes.Keys | Select-Object -First 1)
     if ($JobFilter -and $jc -ne $JobFilter) { continue }
     $knownForJob = $jobSkillsMap[$jc]
+    $hasCalib = $false
+    foreach ($sk in $kv.Value) { if ($calibSkills.Contains($sk)) { $hasCalib = $true; break } }
     foreach ($sk in $kv.Value) {
+      if (-not $hasCalib -and $noDirectDotHot.Contains($sk)) {
+        [void]$missingCalibItems.Add("$jc => $sk")
+      }
       if (-not $knownForJob.Contains($sk) -and -not $commonRoleSkills.Contains($sk) -and -not $lbSkills.Contains($sk) -and -not $sharedFallback.Contains($sk)) {
         if (-not $unlistedByJob.ContainsKey($jc)) { $unlistedByJob[$jc] = New-Object System.Collections.Generic.HashSet[string] }
         [void]$unlistedByJob[$jc].Add($sk)
@@ -562,6 +707,29 @@ Write-Host "=== CROSS-JOB ACTIONS (POSSIBLE UNLISTED LB / ROLE / SHARED) ($($cro
 $crossJobCandidates | ForEach-Object { Write-Host $_ }
 Write-Host "=== POSSIBLE UNLISTED LB (正在發動) ($($possibleUnlistedLb.Count)) ==="
 $possibleUnlistedLb | Sort-Object | ForEach-Object { Write-Host "LB_CANDIDATE: $_" }
+Write-Host "=== SUSPICIOUS UNPAIRED UNSEAL / SEAL ($($suspiciousUnseal.Count)) ==="
+$suspiciousUnseal | ForEach-Object { Write-Host $_ }
+Write-Host "=== POSSIBLE UNLISTED SINGLE-BOSS DUTIES (NO SEAL & NOT IN RE_BOSS_DUTY) ($($unlistedBossDuties.Count)) ==="
+$unlistedBossDuties | Sort-Object | ForEach-Object { Write-Host $_ }
+Write-Host "=== LONG COMBAT GAPS IN BOSS/SEALED DUTY (>=55s) ($($longBossGaps.Count)) ==="
+$longBossGaps | ForEach-Object { Write-Host $_ }
+Write-Host "=== POSSIBLE MISSING DOT/HOT CALIBRATION ($($missingCalibItems.Count)) ==="
+$missingCalibItems | Sort-Object | ForEach-Object { Write-Host $_ }
+Write-Host "=== POSSIBLE UNLISTED TRUST NPCS ($($unlistedTrustNpcs.Count)) ==="
+$unlistedTrustNpcs | Sort-Object | ForEach-Object { Write-Host $_ }
+$dotHotMismatches = New-Object System.Collections.Generic.List[string]
+foreach ($kv in ($dotHotCastCounts.GetEnumerator() | Sort-Object Name)) {
+  if ($kv.Value -ge 2 -and (-not $dotHotMatched.Contains($kv.Key))) {
+    $seen = if ($dotHotSeenBuffs.ContainsKey($kv.Key)) { ($dotHotSeenBuffs[$kv.Key] | Sort-Object) -join ', ' } else { '(none)' }
+    $dotHotMismatches.Add("$($kv.Key) (casts=$($kv.Value), expected='$($dotHotExpectedStatus[$kv.Key])', seen=[$seen])")
+  }
+}
+Write-Host "=== DOT/HOT STATUS NAME MISMATCH ($($dotHotMismatches.Count)) ==="
+$dotHotMismatches | ForEach-Object { Write-Host $_ }
+Write-Host "=== BOSS ENCOUNTERS WITHOUT CLEAR/KILL/WIPE ($($bossNoOutcomeList.Count)) ==="
+$bossNoOutcomeList | ForEach-Object { Write-Host $_ }
+Write-Host "=== UNATTRIBUTED PVE SKILL DMG (NO RECENT 0x2B >6s) ($unattribDmgCount) ==="
+$unattribSamples | ForEach-Object { Write-Host $_ }
 Write-Host '=== PLAYERS WITH NO MATCHED JOB (PVE) ==='
 foreach ($kv in ($unknownJobActors.GetEnumerator() | Sort-Object Name)) {
   Write-Host "UNKNOWN JOB: $($kv.Key) => $(($kv.Value | Sort-Object | Select-Object -First 10) -join ', ')"
