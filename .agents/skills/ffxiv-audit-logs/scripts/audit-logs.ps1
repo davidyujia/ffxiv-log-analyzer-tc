@@ -586,7 +586,7 @@ foreach ($f in $files) {
           $curBossHasKill = $true
           if ($pendingUnsealCheck -and ($ts - $pendingUnsealCheck.Ts) -le 5) { $pendingUnsealCheck = $null }
         }
-        if ($body -notmatch '察覺到了敵人的氣息|破壞了|敵人發起了攻擊') {
+        if ($body -notmatch '察覺到了敵人的氣息|破壞了|敵人發起了攻擊|出現了\d*個?新敵人') {
           if (-not $reDeath.IsMatch($body) -and -not $reDeathNoKiller.IsMatch($body) -and -not $reFallen.IsMatch($body) -and -not $reKill.IsMatch($body) -and -not $reRevive.IsMatch($body)) {
             if ($unmatchedDeath.Count -lt 15) { $unmatchedDeath.Add("0x$('{0:X4}' -f $code) | $body") }
           }
