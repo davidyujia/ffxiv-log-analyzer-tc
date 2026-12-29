@@ -587,6 +587,7 @@
   <div class="header-actions">
     <input type="file" id="fileInput" accept=".log" multiple class="hidden" aria-label="開啟 .log 檔案">
     <input type="file" id="folderInput" webkitdirectory directory multiple class="hidden" aria-label="選擇 log 資料夾">
+    <a class="btn hidden" id="btnGithubLink" target="_blank" rel="noopener noreferrer" title="前往 GitHub 專案頁面" aria-label="前往 GitHub 專案頁面" style="text-decoration:none;display:inline-flex;align-items:center;gap:6px"><svg viewBox="0 0 16 16" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span>GitHub</span></a>
     <button class="btn" id="btnThemeToggle" title="切換淺色 / 深色主題" aria-label="切換淺色或深色主題">☀️</button>
   </div>
 </header>
@@ -1129,6 +1130,25 @@
   if ($('verBadge')) $('verBadge').textContent = `v${APP_VERSION}`;
   if ($('landingFooterVer')) $('landingFooterVer').textContent = `FFXIV Combat Log Analyzer · v${APP_VERSION} (${APP_UPDATED_DATE}) · 對應遊戲版本 Patch ${GAME_PATCH_VERSION}`;
   if ($('estDotHotWrap')) $('estDotHotWrap').title = `依實測直傷／主力技能威力比（基準：Patch ${GAME_PATCH_VERSION}）與狀態持續時間，估算原生 .log 缺少的 DoT 跳傷與 HoT 跳血（僅供參考）`;
+  (() => {
+    const ghBtn = $('btnGithubLink');
+    if (!ghBtn || !location || !location.hostname) return;
+    const host = location.hostname.toLowerCase();
+    const segs = (location.pathname || '').split('/').filter(Boolean);
+    let repoUrl = '';
+    const mPages = host.match(/^([^.]+)\.github\.io$/);
+    if (mPages) {
+      const owner = mPages[1];
+      const repo = segs[0] && !/\.html?$/i.test(segs[0]) ? segs[0] : `${owner}.github.io`;
+      repoUrl = `https://github.com/${owner}/${repo}`;
+    } else if ((host === 'github.com' || host === 'raw.githubusercontent.com') && segs.length >= 2) {
+      repoUrl = `https://github.com/${segs[0]}/${segs[1]}`;
+    }
+    if (repoUrl) {
+      ghBtn.href = repoUrl;
+      ghBtn.classList.remove('hidden');
+    }
+  })();
 
   const JOBS = {
     PLD: { name: '騎士', short: '騎士', role: 'tank', color: '#60a5fa', skills: ['先鋒劍','暴亂劍','戰女神之怒','王權劍','贖罪劍','償贖劍','葬送劍','聖靈','悔罪','神聖領域','武裝戍衛','安魂祈禱','聖環','強盾猛擊','盾陣','聖盾陣','盾牌猛擊','投盾','盾牌投擲','瀝血劍','信念之劍','真理之劍','英勇之劍','榮耀之劍','厄運流轉','深奧之靈','日全蝕','全蝕斬','日珥斬','聖光幕簾','干預','祈告劍','凱旋劍','絕對統治','極致防禦','預警','壁壘','調停','戰逃反應','鋼鐵信念','解除鋼鐵信念','深仁厚澤'] },
