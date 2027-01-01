@@ -264,6 +264,16 @@
     border-color: rgba(52, 211, 153, 0.82);
     font-weight: 600;
   }
+  .db-bar.mit {
+    background: linear-gradient(90deg, rgba(59, 130, 246, 0.48), rgba(37, 99, 235, 0.62));
+    border-color: rgba(96, 165, 250, 0.78);
+    color: #eff6ff;
+  }
+  .db-bar.mit.stacked {
+    background: linear-gradient(90deg, rgba(37, 99, 235, 0.62), rgba(29, 78, 216, 0.74));
+    border-color: rgba(147, 197, 253, 0.88);
+    font-weight: 600;
+  }
   .db-bar.cleansed {
     background: linear-gradient(90deg, rgba(239, 68, 68, 0.5), rgba(6, 182, 212, 0.55));
     border-color: rgba(34, 211, 238, 0.75);
@@ -300,6 +310,7 @@
   .db-swatch { width: 18px; height: 10px; border-radius: 3px; display: inline-block; }
   .db-swatch.normal { background: linear-gradient(90deg, rgba(239, 68, 68, 0.55), rgba(249, 115, 22, 0.65)); border: 1px solid rgba(248, 113, 113, 0.65); }
   .db-swatch.buff { background: linear-gradient(90deg, rgba(34, 197, 94, 0.36), rgba(16, 185, 129, 0.46)); border: 1px solid rgba(74, 222, 128, 0.65); }
+  .db-swatch.mit { background: linear-gradient(90deg, rgba(59, 130, 246, 0.48), rgba(37, 99, 235, 0.62)); border: 1px solid rgba(96, 165, 250, 0.78); }
   .db-swatch.cleansed { background: linear-gradient(90deg, rgba(239, 68, 68, 0.5), rgba(6, 182, 212, 0.55)); border: 1px solid rgba(34, 211, 238, 0.75); border-right: 3px solid #22d3ee; }
   .db-swatch.pin { width: 8px; height: 8px; background: #22d3ee; border: 1.5px solid #083344; transform: rotate(45deg); border-radius: 1px; }
   .db-swatch.death-pin { width: 8px; height: 8px; background: #c084fc; border: 1.5px solid #3b0764; transform: rotate(45deg); border-radius: 1px; }
@@ -307,6 +318,8 @@
   html[data-theme="light"] .db-bar.stacked { color: #881337; background: linear-gradient(90deg, rgba(220, 38, 38, 0.34), rgba(190, 24, 93, 0.38)); border-color: rgba(225, 29, 72, 0.65); }
   html[data-theme="light"] .db-bar.buff { color: #14532d; background: linear-gradient(90deg, rgba(34, 197, 94, 0.22), rgba(16, 185, 129, 0.3)); border-color: rgba(22, 163, 74, 0.55); }
   html[data-theme="light"] .db-bar.buff.stacked { color: #064e3b; background: linear-gradient(90deg, rgba(22, 163, 74, 0.32), rgba(13, 148, 136, 0.38)); }
+  html[data-theme="light"] .db-bar.mit { color: #1e3a8a; background: linear-gradient(90deg, rgba(59, 130, 246, 0.24), rgba(37, 99, 235, 0.32)); border-color: rgba(37, 99, 235, 0.58); }
+  html[data-theme="light"] .db-bar.mit.stacked { color: #1e3a8a; background: linear-gradient(90deg, rgba(37, 99, 235, 0.34), rgba(29, 78, 216, 0.42)); }
   html[data-theme="light"] .db-bar.cleansed { color: #083344; background: linear-gradient(90deg, rgba(239, 68, 68, 0.22), rgba(6, 182, 212, 0.32)); border-right-color: #0891b2; }
   html[data-theme="light"] .db-bar.death-end { border-right-color: #9333ea; }
   html[data-theme="light"] .db-cleanse-pin::before { background: #06b6d4; border-color: #fff; }
@@ -321,6 +334,7 @@
   }
   .db-tooltip .dbt-head { font-weight: 700; color: #fca5a5; }
   .db-tooltip .dbt-head.buff { color: #86efac; }
+  .db-tooltip .dbt-head.mit { color: #93c5fd; }
   .db-tooltip .dbt-head.death { color: #d8b4fe; }
   .db-tooltip .dbt-time { color: #cbd5e1; font-variant-numeric: tabular-nums; }
   .db-tooltip .dbt-cleanse { color: #67e8f9; font-weight: 600; margin-top: 2px; }
@@ -338,6 +352,7 @@
   }
   html[data-theme="light"] .db-tooltip .dbt-head { color: #b91c1c; }
   html[data-theme="light"] .db-tooltip .dbt-head.buff { color: #15803d; }
+  html[data-theme="light"] .db-tooltip .dbt-head.mit { color: #1d4ed8; }
   html[data-theme="light"] .db-tooltip .dbt-head.death { color: #7e22ce; }
   html[data-theme="light"] .db-tooltip .dbt-time { color: #475569; }
   html[data-theme="light"] .db-tooltip .dbt-cleanse { color: #0e7490; }
@@ -390,6 +405,7 @@
   .sf-item .sf-tag-dot { width: 8px; height: 8px; border-radius: 2px; flex: 0 0 8px; }
   .sf-item .sf-tag-dot.debuff { background: #f87171; }
   .sf-item .sf-tag-dot.buff { background: #4ade80; }
+  .sf-item .sf-tag-dot.mit { background: #3b82f6; }
   .sf-item .sf-tag-dot.death { background: #c084fc; transform: rotate(45deg); border-radius: 1px; }
   .sf-item .sf-tag-dot.cleanse { background: #22d3ee; transform: rotate(45deg); border-radius: 1px; }
   .chat-sender.clickable { cursor: pointer; }
@@ -1391,7 +1407,7 @@
 
   // ===== 1. App Config, Version & FFXIV TC Game Data =====
   // 語意化版本 (Semantic Versioning): https://semver.org/lang/zh-TW/
-  const APP_VERSION = '1.7.0';
+  const APP_VERSION = '1.7.1';
   const APP_UPDATED_DATE = '2027-01-02';
   const GAME_PATCH_VERSION = '7.3';
   const $ = id => document.getElementById(id);
@@ -5068,7 +5084,7 @@
           ${visDebuffs.length > 0 ? `<label class="sf-sec-head"><input type="checkbox" data-sfkind="cat-debuff" ${debuffAllChecked ? 'checked' : ''}><span class="sf-tag-dot debuff"></span><span>Debuff</span><span class="sf-cnt" id="sfDebuffCatCnt">${selDebuffCount}/${allDebuffNames.length}</span></label>` +
             visDebuffs.map(([dn, cnt]) => `<label class="sf-item sub"><input type="checkbox" data-sfkind="debuff" data-sfname="${escHtml(dn)}" ${selDebuffSet.has(dn) ? 'checked' : ''}><span class="sf-tag-dot debuff"></span><span>${escHtml(dn)}</span><span class="sf-cnt">${cnt}</span></label>`).join('') : ''}
           ${visBuffs.length > 0 ? `<label class="sf-sec-head"><input type="checkbox" data-sfkind="cat-buff" ${buffAllChecked ? 'checked' : ''}><span class="sf-tag-dot buff"></span><span>Buff</span><span class="sf-cnt" id="sfBuffCatCnt">${selBuffCount}/${allBuffNames.length}</span></label>` +
-            visBuffs.map(([bn, cnt]) => `<label class="sf-item sub"><input type="checkbox" data-sfkind="buff" data-sfname="${escHtml(bn)}" ${selBuffSet.has(bn) ? 'checked' : ''}><span class="sf-tag-dot buff"></span><span>${escHtml(bn)}</span><span class="sf-cnt">${cnt}</span></label>`).join('') : ''}
+            visBuffs.map(([bn, cnt]) => `<label class="sf-item sub"><input type="checkbox" data-sfkind="buff" data-sfname="${escHtml(bn)}" ${selBuffSet.has(bn) ? 'checked' : ''}><span class="sf-tag-dot ${MITIGATION_BUFFS.has(bn) ? 'mit' : 'buff'}"></span><span>${escHtml(bn)}</span><span class="sf-cnt">${cnt}</span></label>`).join('') : ''}
         </div>`;
     }
     syncMasterCheckbox(menuEl, 'input[data-sfkind="cat-debuff"]', 'sfDebuffCatCnt', selDebuffCount, allDebuffNames.length);
@@ -5245,6 +5261,7 @@
         <div class="db-lane">
           ${lane.items.map(({ d, leftPct, widthPct, endPct }) => {
             const isBuff = d.kind === 'buff';
+            const isMit = isBuff && MITIGATION_BUFFS.has(d.debuff);
             const spanSec = Math.max(0, d.endTs - d.startTs);
             const st = d.stacks || 1;
             const headText = st > 1 ? `${d.debuff}（連續附加 ${st} 次）` : d.debuff;
@@ -5277,7 +5294,10 @@
             }
             const noteFull = [stackText, noteText].filter(Boolean).join('｜');
             let cls = 'db-bar';
-            if (isBuff) {
+            if (isMit) {
+              cls = st > 1 ? 'db-bar mit stacked' : 'db-bar mit';
+              if (d.endedByDeath && sf.showDeaths) cls += ' death-end';
+            } else if (isBuff) {
               cls = st > 1 ? 'db-bar buff stacked' : 'db-bar buff';
               if (d.endedByDeath && sf.showDeaths) cls += ' death-end';
             } else if (d.cleansed) {
@@ -5298,7 +5318,7 @@
               if (dr) matchedDeathIds.add(dr.id);
               pinHtml = makeDeathPin(endPct, dr, false);
             }
-            return `<div class="${cls}" style="left:${leftPct.toFixed(2)}%;width:${widthPct.toFixed(2)}%" data-kind="${isBuff ? 'buff' : 'debuff'}" data-debuff="${escHtml(headText)}" data-time="${escHtml(timeText)}" data-cleanse="${escHtml(cleanseText)}" data-note="${escHtml(noteFull)}">${escHtml(label)}</div>${pinHtml}`;
+            return `<div class="${cls}" style="left:${leftPct.toFixed(2)}%;width:${widthPct.toFixed(2)}%" data-kind="${isMit ? 'mit' : (isBuff ? 'buff' : 'debuff')}" data-debuff="${escHtml(headText)}" data-time="${escHtml(timeText)}" data-cleanse="${escHtml(cleanseText)}" data-note="${escHtml(noteFull)}">${escHtml(label)}</div>${pinHtml}`;
           }).join('')}
         </div>
       `).join('');
@@ -5331,7 +5351,8 @@
       </div>
       <div class="db-legend">
         <span class="db-legend-item"><span class="db-swatch normal"></span>Debuff</span>
-        <span class="db-legend-item"><span class="db-swatch buff"></span>Buff</span>
+        <span class="db-legend-item"><span class="db-swatch mit"></span>減傷／護盾 Buff</span>
+        <span class="db-legend-item"><span class="db-swatch buff"></span>其他 Buff</span>
         <span class="db-legend-item"><span class="db-swatch cleansed"></span><span class="db-swatch pin"></span>已驅散（青藍菱形）</span>
         <span class="db-legend-item"><span class="db-swatch death-pin"></span>死亡時間點（紫菱形）</span>
       </div>`;
@@ -6369,7 +6390,7 @@
       const tm = bar.getAttribute('data-time') || '';
       const cl = bar.getAttribute('data-cleanse') || '';
       const nt = bar.getAttribute('data-note') || '';
-      const headCls = kind === 'buff' ? 'dbt-head buff' : (kind === 'death' ? 'dbt-head death' : 'dbt-head');
+      const headCls = kind === 'mit' ? 'dbt-head mit' : (kind === 'buff' ? 'dbt-head buff' : (kind === 'death' ? 'dbt-head death' : 'dbt-head'));
       tipEl.innerHTML =
         `<div class="${headCls}">${escHtml(dn)}</div>` +
         `<div class="dbt-time">${escHtml(tm)}</div>` +
