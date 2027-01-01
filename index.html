@@ -102,7 +102,6 @@
   html[data-theme="light"] .mode-btn.active { color: #1e3a8a; background: rgba(37, 99, 235, 0.14); }
   html[data-theme="light"] .mode-btn.active .mode-count { color: #1d4ed8; background: rgba(37, 99, 235, 0.18); }
   html[data-theme="light"] .guide-step { color: #1d4ed8; }
-  html[data-theme="light"] .self-tag { color: #92400e; background: rgba(245, 158, 11, 0.2); border-color: rgba(217, 119, 6, 0.45); }
   html[data-theme="light"] .ver-badge { color: #1d4ed8; background: rgba(37, 99, 235, 0.12); border-color: rgba(37, 99, 235, 0.3); }
   html[data-theme="light"] .duty-tag { color: #1d4ed8; background: rgba(37, 99, 235, 0.1); border-color: rgba(37, 99, 235, 0.28); }
   html[data-theme="light"] .enc-badge.eb-clear { color: #15803d; }
@@ -141,8 +140,258 @@
     font-size: 10.5px; font-weight: 700; color: #86efac; background: rgba(34, 197, 94, 0.18);
     border: 1px solid rgba(34, 197, 94, 0.4); padding: 1px 5px; border-radius: 4px; margin-left: 6px;
   }
+  .cleanse-tag {
+    font-size: 10.5px; font-weight: 700; color: #67e8f9; background: rgba(6, 182, 212, 0.18);
+    border: 1px solid rgba(6, 182, 212, 0.4); padding: 1px 5px; border-radius: 4px; margin-left: 6px;
+  }
+  .cleanse-detail {
+    margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border);
+  }
+  .cleanse-detail-title {
+    font-size: 12.5px; font-weight: 600; color: var(--text-2); margin-bottom: 8px;
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  }
+  .cleanse-list {
+    display: flex; flex-wrap: wrap; gap: 6px;
+  }
+  .cleanse-pill {
+    font-size: 12px; padding: 3px 8px; border-radius: 6px;
+    background: rgba(6, 182, 212, 0.12); border: 1px solid rgba(6, 182, 212, 0.32);
+    color: var(--text-1); display: inline-flex; align-items: center; gap: 5px;
+  }
+  .cleanse-pill .ct-time { color: var(--text-3); font-variant-numeric: tabular-nums; font-size: 11px; }
+  .cleanse-pill .ct-debuff { color: #67e8f9; font-weight: 600; }
   html[data-theme="light"] .lb-tag { color: #92400e; }
   html[data-theme="light"] .rev-tag { color: #15803d; }
+  html[data-theme="light"] .cleanse-tag { color: #0e7490; }
+  html[data-theme="light"] .cleanse-pill .ct-debuff { color: #0e7490; }
+  .db-timeline {
+    background: var(--bg-2); border: 1px solid var(--border); border-radius: 8px;
+    padding: 0; overflow-x: auto; box-sizing: border-box;
+  }
+  .db-inner {
+    min-width: 598px;
+  }
+  .db-axis-row {
+    display: flex; align-items: center; padding: 8px 0 7px;
+    border-bottom: 1px solid var(--border); font-size: 11px; color: var(--text-3);
+    font-family: Consolas, monospace; background: rgba(15, 23, 42, 0.25);
+  }
+  html[data-theme="light"] .db-axis-row { background: rgba(15, 23, 42, 0.04); }
+  .db-label-col {
+    width: 135px; flex: 0 0 135px; padding: 0 8px 0 10px; box-sizing: border-box;
+    display: flex; align-items: center; gap: 4px; overflow: hidden; white-space: nowrap;
+    border-right: 1px solid var(--border); font-size: 12px;
+  }
+  .db-axis-row .db-label-col {
+    font-family: inherit; font-size: 11.5px; color: var(--text-3);
+  }
+  .db-label-col strong {
+    overflow: hidden; text-overflow: ellipsis; min-width: 0;
+  }
+  .db-label-col .job-badge { flex: 0 0 auto; }
+  .db-track-col {
+    flex: 1; margin-right: 19px; position: relative;
+  }
+  .db-axis-track {
+    height: 16px; position: relative;
+  }
+  .db-tick-label {
+    position: absolute; top: 0; transform: translateX(-50%); white-space: nowrap;
+  }
+  .db-body {
+    position: relative;
+  }
+  .db-grid-overlay {
+    position: absolute; top: 0; bottom: 0; left: 135px; right: 19px;
+    pointer-events: none; z-index: 0;
+  }
+  .db-crosshair-overlay {
+    position: absolute; top: 0; bottom: 0; left: 135px; right: 19px;
+    pointer-events: none; z-index: 4;
+  }
+  .db-player-row {
+    display: flex; align-items: stretch; position: relative; z-index: 1;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.1); transition: background 0.08s;
+  }
+  .db-player-row:nth-child(even) { background: rgba(148, 163, 184, 0.045); }
+  .db-player-row:hover { background: rgba(96, 165, 250, 0.12); }
+  .db-player-row:last-child { border-bottom: none; }
+  html[data-theme="light"] .db-player-row:nth-child(even) { background: rgba(15, 23, 42, 0.03); }
+  html[data-theme="light"] .db-player-row:hover { background: rgba(37, 99, 235, 0.09); }
+  .db-lanes {
+    position: relative; padding: 5px 0;
+  }
+  .db-gridline {
+    position: absolute; top: 0; bottom: 0; width: 1px;
+    background: rgba(148, 163, 184, 0.13); pointer-events: none;
+  }
+  .db-crosshair {
+    position: absolute; top: 0; bottom: 0; width: 0;
+    border-left: 1px dashed rgba(148, 163, 184, 0.65);
+    pointer-events: none; z-index: 5;
+  }
+  .db-crosshair-lbl {
+    position: absolute; top: -21px; left: 0; transform: translateX(-50%);
+    background: var(--accent); color: #fff; font-size: 10.5px; font-weight: 600;
+    font-family: Consolas, monospace; padding: 1px 5px; border-radius: 4px;
+    white-space: nowrap; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+  }
+  .db-lane {
+    position: relative; height: 22px; margin-bottom: 3px;
+  }
+  .db-lane:last-child { margin-bottom: 0; }
+  .db-bar {
+    position: absolute; top: 2px; height: 18px; min-width: 6px; border-radius: 4px;
+    background: linear-gradient(90deg, rgba(239, 68, 68, 0.55), rgba(249, 115, 22, 0.65));
+    border: 1px solid rgba(248, 113, 113, 0.65);
+    color: #fff; font-size: 11px; line-height: 16px; padding: 0 5px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    cursor: default; box-sizing: border-box;
+  }
+  .db-bar.stacked {
+    background: linear-gradient(90deg, rgba(220, 38, 38, 0.72), rgba(190, 24, 93, 0.78));
+    border-color: rgba(251, 113, 133, 0.85);
+    font-weight: 600;
+  }
+  .db-bar.buff {
+    background: linear-gradient(90deg, rgba(34, 197, 94, 0.36), rgba(16, 185, 129, 0.46));
+    border-color: rgba(74, 222, 128, 0.65);
+    color: #ecfdf5;
+  }
+  .db-bar.buff.stacked {
+    background: linear-gradient(90deg, rgba(22, 163, 74, 0.52), rgba(13, 148, 136, 0.62));
+    border-color: rgba(52, 211, 153, 0.82);
+    font-weight: 600;
+  }
+  .db-bar.cleansed {
+    background: linear-gradient(90deg, rgba(239, 68, 68, 0.5), rgba(6, 182, 212, 0.55));
+    border-color: rgba(34, 211, 238, 0.75);
+    border-right: 3px solid #22d3ee;
+  }
+  .db-bar.death-end {
+    border-right: 3px solid #c084fc;
+  }
+  .db-cleanse-pin {
+    position: absolute; top: 0; height: 22px; width: 0; pointer-events: none; z-index: 2;
+  }
+  .db-cleanse-pin::before {
+    content: ''; position: absolute; left: -4px; top: 7px; width: 7px; height: 7px;
+    background: #22d3ee; border: 1.5px solid #083344; transform: rotate(45deg);
+    box-shadow: 0 0 6px rgba(34, 211, 238, 0.85);
+  }
+  .db-death-pin {
+    position: absolute; top: 0; height: 22px; width: 12px; margin-left: -6px;
+    z-index: 3; cursor: default;
+  }
+  .db-death-pin::before {
+    content: ''; position: absolute; left: 2px; top: 7px; width: 7px; height: 7px;
+    background: #c084fc; border: 1.5px solid #3b0764; transform: rotate(45deg);
+    box-shadow: 0 0 6px rgba(192, 132, 252, 0.9);
+  }
+  .db-death-pin.standalone {
+    top: 50%; margin-top: -11px;
+  }
+  .db-legend {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 14px;
+    margin-top: 10px; font-size: 11.5px; color: var(--text-2);
+  }
+  .db-legend-item { display: inline-flex; align-items: center; gap: 6px; }
+  .db-swatch { width: 18px; height: 10px; border-radius: 3px; display: inline-block; }
+  .db-swatch.normal { background: linear-gradient(90deg, rgba(239, 68, 68, 0.55), rgba(249, 115, 22, 0.65)); border: 1px solid rgba(248, 113, 113, 0.65); }
+  .db-swatch.buff { background: linear-gradient(90deg, rgba(34, 197, 94, 0.36), rgba(16, 185, 129, 0.46)); border: 1px solid rgba(74, 222, 128, 0.65); }
+  .db-swatch.cleansed { background: linear-gradient(90deg, rgba(239, 68, 68, 0.5), rgba(6, 182, 212, 0.55)); border: 1px solid rgba(34, 211, 238, 0.75); border-right: 3px solid #22d3ee; }
+  .db-swatch.pin { width: 8px; height: 8px; background: #22d3ee; border: 1.5px solid #083344; transform: rotate(45deg); border-radius: 1px; }
+  .db-swatch.death-pin { width: 8px; height: 8px; background: #c084fc; border: 1.5px solid #3b0764; transform: rotate(45deg); border-radius: 1px; }
+  html[data-theme="light"] .db-bar { color: #7f1d1d; background: linear-gradient(90deg, rgba(239, 68, 68, 0.25), rgba(249, 115, 22, 0.32)); }
+  html[data-theme="light"] .db-bar.stacked { color: #881337; background: linear-gradient(90deg, rgba(220, 38, 38, 0.34), rgba(190, 24, 93, 0.38)); border-color: rgba(225, 29, 72, 0.65); }
+  html[data-theme="light"] .db-bar.buff { color: #14532d; background: linear-gradient(90deg, rgba(34, 197, 94, 0.22), rgba(16, 185, 129, 0.3)); border-color: rgba(22, 163, 74, 0.55); }
+  html[data-theme="light"] .db-bar.buff.stacked { color: #064e3b; background: linear-gradient(90deg, rgba(22, 163, 74, 0.32), rgba(13, 148, 136, 0.38)); }
+  html[data-theme="light"] .db-bar.cleansed { color: #083344; background: linear-gradient(90deg, rgba(239, 68, 68, 0.22), rgba(6, 182, 212, 0.32)); border-right-color: #0891b2; }
+  html[data-theme="light"] .db-bar.death-end { border-right-color: #9333ea; }
+  html[data-theme="light"] .db-cleanse-pin::before { background: #06b6d4; border-color: #fff; }
+  html[data-theme="light"] .db-death-pin::before { background: #9333ea; border-color: #fff; }
+  .db-tooltip {
+    position: fixed; z-index: 9999; pointer-events: none;
+    max-width: 340px; padding: 7px 10px; border-radius: 7px;
+    background: rgba(15, 23, 42, 0.96); color: #f8fafc;
+    border: 1px solid rgba(148, 163, 184, 0.35);
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
+    font-size: 12px; line-height: 1.5; white-space: normal;
+  }
+  .db-tooltip .dbt-head { font-weight: 700; color: #fca5a5; }
+  .db-tooltip .dbt-head.buff { color: #86efac; }
+  .db-tooltip .dbt-head.death { color: #d8b4fe; }
+  .db-tooltip .dbt-time { color: #cbd5e1; font-variant-numeric: tabular-nums; }
+  .db-tooltip .dbt-cleanse { color: #67e8f9; font-weight: 600; margin-top: 2px; }
+  .db-tooltip .dbt-note { color: #94a3b8; margin-top: 2px; }
+  .db-tooltip .dbt-srv-row { display: inline-flex; align-items: center; gap: 6px; }
+  .db-tooltip .dbt-srv {
+    font-size: 11px; padding: 1px 6px; border-radius: 4px;
+    background: rgba(96, 165, 250, 0.2); color: #93c5fd; border: 1px solid rgba(96, 165, 250, 0.35);
+    font-weight: 600;
+  }
+  html[data-theme="light"] .db-tooltip .dbt-srv { background: rgba(37, 99, 235, 0.12); color: #1d4ed8; border-color: rgba(37, 99, 235, 0.3); }
+  html[data-theme="light"] .db-tooltip {
+    background: rgba(255, 255, 255, 0.98); color: #0f172a;
+    border-color: rgba(15, 23, 42, 0.18); box-shadow: 0 8px 22px rgba(15, 23, 42, 0.16);
+  }
+  html[data-theme="light"] .db-tooltip .dbt-head { color: #b91c1c; }
+  html[data-theme="light"] .db-tooltip .dbt-head.buff { color: #15803d; }
+  html[data-theme="light"] .db-tooltip .dbt-head.death { color: #7e22ce; }
+  html[data-theme="light"] .db-tooltip .dbt-time { color: #475569; }
+  html[data-theme="light"] .db-tooltip .dbt-cleanse { color: #0e7490; }
+  html[data-theme="light"] .db-tooltip .dbt-note { color: #64748b; }
+  #debuffTimelineCard { overflow: visible; }
+  #debuffTimelineCard > .card-header { border-radius: var(--radius) var(--radius) 0 0; }
+  .sf-wrap { position: relative; display: inline-block; }
+  .sf-btn {
+    background: var(--bg-3); color: var(--text-1); border: 1px solid var(--border);
+    border-radius: 6px; padding: 5px 10px; font-size: 12.5px; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
+  }
+  .sf-btn:hover { border-color: var(--accent); }
+  .sf-menu {
+    position: absolute; right: 0; top: calc(100% + 6px); z-index: 80;
+    width: 320px; max-height: 420px; display: flex; flex-direction: column;
+    background: var(--bg-1); border: 1px solid var(--border); border-radius: 9px;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45); padding: 10px;
+  }
+  .sf-menu.open-up { top: auto; bottom: calc(100% + 6px); }
+  html[data-theme="light"] .sf-menu { box-shadow: 0 12px 28px rgba(15, 23, 42, 0.18); }
+  .sf-search {
+    width: 100%; box-sizing: border-box; margin-bottom: 8px;
+    background: var(--bg-2); color: var(--text-1); border: 1px solid var(--border);
+    border-radius: 6px; padding: 5px 8px; font-size: 12px;
+  }
+  .sf-sec-head {
+    display: flex; align-items: center; gap: 7px; padding: 4px; margin: 6px 0 2px;
+    border-radius: 5px; font-size: 12px; font-weight: 700; color: var(--text-2);
+    cursor: pointer; user-select: none; background: var(--bg-2);
+  }
+  .sf-sec-head:hover { color: var(--text-1); }
+  .sf-sec-head input { margin: 0; accent-color: var(--accent); cursor: pointer; }
+  .sf-sec-head .sf-cnt { margin-left: auto; font-size: 11px; font-weight: 500; color: var(--text-3); font-variant-numeric: tabular-nums; }
+  .sf-item.sub { padding-left: 20px; }
+  .sf-scroll { overflow-y: auto; flex: 1; padding-right: 4px; }
+  .sf-sec-title {
+    font-size: 11px; font-weight: 700; color: var(--text-3);
+    margin: 6px 0 4px; text-transform: uppercase; letter-spacing: 0.4px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .sf-sec-title:first-child { margin-top: 0; }
+  .sf-item {
+    display: flex; align-items: center; gap: 7px; padding: 3px 4px; border-radius: 5px;
+    font-size: 12.5px; color: var(--text-1); cursor: pointer; user-select: none;
+  }
+  .sf-item:hover { background: var(--bg-2); }
+  .sf-item input { margin: 0; accent-color: var(--accent); cursor: pointer; }
+  .sf-item .sf-cnt { margin-left: auto; font-size: 11px; color: var(--text-3); font-variant-numeric: tabular-nums; }
+  .sf-item .sf-tag-dot { width: 8px; height: 8px; border-radius: 2px; flex: 0 0 8px; }
+  .sf-item .sf-tag-dot.debuff { background: #f87171; }
+  .sf-item .sf-tag-dot.buff { background: #4ade80; }
+  .sf-item .sf-tag-dot.death { background: #c084fc; transform: rotate(45deg); border-radius: 1px; }
+  .sf-item .sf-tag-dot.cleanse { background: #22d3ee; transform: rotate(45deg); border-radius: 1px; }
   .chat-sender.clickable { cursor: pointer; }
   .chat-sender.clickable:hover { text-decoration: underline; }
   .chat-row.highlighted {
@@ -402,10 +651,6 @@
     font-size: 11px; color: var(--text-3); background: var(--bg-2);
     border: 1px solid var(--border); padding: 1px 5px; border-radius: 4px; margin-left: 6px;
   }
-  .self-tag {
-    font-size: 10px; color: #fde68a; background: rgba(245, 158, 11, 0.2);
-    border: 1px solid rgba(245, 158, 11, 0.4); padding: 1px 5px; border-radius: 4px; margin-left: 6px;
-  }
   .bar-cell { min-width: 140px; width: 180px; }
   .bar-wrap { display: flex; align-items: center; gap: 8px; }
   .bar-track { flex: 1; height: 10px; background: var(--bg-3); border-radius: 5px; overflow: hidden; display: flex; }
@@ -426,7 +671,7 @@
   .detail-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
   .detail-header h4 { margin: 0; font-size: 14.5px; }
   .chart-box { padding: 16px; position: relative; }
-  canvas#dpsChart { width: 100%; height: 340px; display: block; }
+  canvas#dpsChart, canvas#hpsChart, canvas#dtpsChart { width: 100%; height: 340px; display: block; }
   .chart-legend {
     display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px;
     padding-top: 10px; border-top: 1px solid var(--border);
@@ -622,7 +867,7 @@
       <div class="guide-card">
         <h3><span class="guide-step">3</span>檢視戰鬥、對話或戰利品</h3>
         <p>
-          可切換 <strong>戰鬥紀錄</strong>（DPS、治療過量／護盾、承傷、死亡減傷回顧、時間軸與拓荒趨勢）、<strong>對話紀錄</strong> 與 <strong>戰利品</strong>；支援一鍵複製 Discord 文字戰報或匯出純戰鬥單場 HTML 報告。
+          可切換 <strong>戰鬥紀錄</strong>（DPS、治療過量／護盾／驅散明細、承傷、死亡減傷回顧、DPS／HPS／DTPS 與 Buff／Debuff／死亡同步時間軸及拓荒趨勢）、<strong>對話紀錄</strong> 與 <strong>戰利品</strong>；支援一鍵複製 Discord 文字戰報或匯出純戰鬥單場 HTML 報告。
         </p>
       </div>
     </div>
@@ -632,7 +877,7 @@
         <li><strong>100% 本機離線運算與隱私隔離</strong>：所有 <code>.log</code> 檔案只在你的瀏覽器記憶體中解析，不會上傳任何資料；「對話紀錄」僅供本機檢視，「匯出此場 HTML 報告」僅保留該場戰鬥紀錄頁面，會自動剔除所有對話與戰利品並隱藏來源 <code>.log</code> 檔名。</li>
         <li><strong>原生 <code>.log</code> 寫入與重置時機</strong>：FFXIV 不會逐行即時寫入硬碟，通常每累積滿 <strong>1,000 筆</strong>訊息才寫出一個 <code>.log</code> 檔，尾段不滿 1,000 筆時不一定每次都會即時寫出；若剛打完副本想確保取得完整結尾，建議出本後透過打木人或產生系統／對話訊息讓新紀錄湊滿 1,000 筆觸發寫檔，並以<strong>正常登出／關閉遊戲</strong>結束。另每次<strong>重新啟動遊戲或重新登入角色</strong>後，寫入新紀錄時會清空舊檔並從 <code>00000000.log</code> 重新編號，建議先匯出 HTML 報告或備份資料夾。</li>
         <li><strong>遊戲內紀錄設定提醒</strong>：分析器僅能解析遊戲實際寫入的內容；若需要更詳細的紀錄（如隊友／聯盟小隊的傷害、治療、技能發動、狀態增減益或戰利品擲骰），請於遊戲內「角色設定 → 聊天訊息視窗設定 → 紀錄過濾」中勾選更多需要紀錄的項目（未勾選時畫面可能只看得到自己）。</li>
-        <li><strong>原生紀錄格式限制</strong>：FFXIV 遊戲主程式原生 <code>.log</code> 不含實際 DoT 跳傷、HoT 跳血與玩家實際最大／剩餘 HP，因此 DoT/HoT 跳數、過量治療與護盾吸收皆為依技能威力比與累計承傷推算的估算值（可透過工具列開關自由切換）；場上同職業超過 1 人時，非本人召喚物將獨立顯示並標註「同職多人」。</li>
+        <li><strong>原生紀錄格式限制</strong>：FFXIV 遊戲主程式原生 <code>.log</code> 不含實際 DoT 跳傷、HoT 跳血、玩家實際最大／剩餘 HP 與狀態層數上限，因此 DoT/HoT 跳數、過量治療與護盾吸收皆為依技能威力比與累計承傷推算的估算值（可透過工具列開關自由切換）；場上同職業超過 1 人時，非本人召喚物將獨立顯示並標註「同職多人」。另本小隊同服伺服器名會於紀錄湊齊其餘 6 個繁中服時自動推斷補齊，24 人本其他聯盟小隊則因原生紀錄未附帶伺服器資訊而不做推斷。</li>
         <li><strong>24 人團隊副本支援</strong>：系統會自動將「本小隊」與「其他聯盟小隊」的傷害、治療、承傷與死亡紀錄分離顯示，並支援「合併團隊排行」開關與全團總量統計。</li>
       </ul>
     </div>
@@ -725,7 +970,7 @@
       <button class="tab" data-tab="heal">治療量 (HPS)</button>
       <button class="tab" data-tab="taken">承受傷害 (DTPS)</button>
       <button class="tab" data-tab="deaths" id="tabBtnDeaths">死亡紀錄 (0)</button>
-      <button class="tab" data-tab="timeline">DPS 時間軸圖表</button>
+      <button class="tab" data-tab="timeline">時間軸圖表</button>
       <button class="tab" data-tab="log">戰鬥紀錄明細</button>
     </div>
 
@@ -971,6 +1216,46 @@
         </div>
       </div>
 
+      <div class="card" id="hpsChartCard">
+        <div class="card-header">
+          <h3 id="hpsTimelineTitle">團隊與個人有效 HPS 時間軸 (每 5 秒滑動平均)</h3>
+          <span class="t-sub">點選下方圖例可切換顯示玩家曲線</span>
+        </div>
+        <div class="chart-box">
+          <canvas id="hpsChart"></canvas>
+          <div class="chart-legend" id="hpsChartLegend"></div>
+        </div>
+      </div>
+
+      <div class="card" id="dtpsChartCard">
+        <div class="card-header">
+          <h3 id="dtpsTimelineTitle">團隊與個人 DTPS 時間軸 (每 5 秒滑動平均)</h3>
+          <span class="t-sub">點選下方圖例可切換顯示玩家曲線</span>
+        </div>
+        <div class="chart-box">
+          <canvas id="dtpsChart"></canvas>
+          <div class="chart-legend" id="dtpsChartLegend"></div>
+        </div>
+      </div>
+
+      <div class="card hidden" id="debuffTimelineCard">
+        <div class="card-header">
+          <h3 id="debuffTimelineTitle">我方 Buff / Debuff / 驅散 / 死亡時間軸</h3>
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+            <div class="sf-wrap" id="playerFilterWrap">
+              <button type="button" class="sf-btn" id="playerFilterBtn" aria-haspopup="true" aria-expanded="false">玩家 ▾</button>
+              <div class="sf-menu hidden" id="playerFilterMenu" style="width:260px"></div>
+            </div>
+            <div class="sf-wrap" id="statusFilterWrap">
+              <button type="button" class="sf-btn" id="statusFilterBtn" aria-haspopup="true" aria-expanded="false">篩選狀態 ▾</button>
+              <div class="sf-menu hidden" id="statusFilterMenu"></div>
+            </div>
+            <span class="t-sub" id="debuffSummaryText"></span>
+          </div>
+        </div>
+        <div class="chart-box" id="debuffTimelineBox"></div>
+      </div>
+
       <div class="card hidden" id="progressCard">
         <div class="card-header">
           <h3 id="progressTitle">同目標拓荒進度趨勢</h3>
@@ -1106,11 +1391,31 @@
 
   // ===== 1. App Config, Version & FFXIV TC Game Data =====
   // 語意化版本 (Semantic Versioning): https://semver.org/lang/zh-TW/
-  const APP_VERSION = '1.6.10';
+  const APP_VERSION = '1.7.0';
   const APP_UPDATED_DATE = '2027-01-02';
   const GAME_PATCH_VERSION = '7.3';
   const $ = id => document.getElementById(id);
   const stripServer = name => (name ? String(name).split('@')[0] : '');
+  const TC_WORLDS = ['伊弗利特', '迦樓羅', '利維坦', '鳳凰', '奧汀', '巴哈姆特', '泰坦'];
+  const RE_TC_WORLD_TAG = /@(伊弗利特|迦樓羅|利維坦|鳳凰|奧汀|巴哈姆特|泰坦)/g;
+  function detectHomeWorld(entries) {
+    const observed = new Set();
+    for (const e of entries) {
+      if (e.sender) {
+        let m; RE_TC_WORLD_TAG.lastIndex = 0;
+        while ((m = RE_TC_WORLD_TAG.exec(e.sender))) observed.add(m[1]);
+      }
+      if (e.text) {
+        let m; RE_TC_WORLD_TAG.lastIndex = 0;
+        while ((m = RE_TC_WORLD_TAG.exec(e.text))) observed.add(m[1]);
+      }
+      if (observed.size >= TC_WORLDS.length) return '';
+    }
+    if (observed.size === TC_WORLDS.length - 1) {
+      return TC_WORLDS.find(w => !observed.has(w)) || '';
+    }
+    return '';
+  }
   const getThemeColors = () => {
     const isLight = document.documentElement.getAttribute('data-theme') === 'light';
     return {
@@ -1806,7 +2111,7 @@
     '吉星','福星','吉星相位','陽星','陽星相位','陽星合相','星位合圖','先天稟賦','占卜','中間學派','光速','靈極抽卡','星極抽卡','世界樹之幹','命運之輪','天星交錯','天星衝日','天星沖日','太陽星座','擢升','小宇宙','王冠之貴婦','天宮圖',
     '診斷','預後','均衡診斷','均衡預後','均衡預後II','靈橡清汁','寄生清汁','白牛清汁','堅角清汁','自生','自生II','活化','泛輸血','整體論','輸血','消化','智慧之愛','神翼','心關','均衡','術道恆久',
     '深仁厚澤','聖光幕簾','武裝戍衛','盾陣','壁壘','極致防禦','戰逃反應','復仇','戰慄','泰然自若','戮罪','擺脫','暗影衛','暗黑佈道','獻奉','大星雲','剛玉之心','朝日召喚','真言','金剛周天','行吟','策動','抗死','蘇生之炎','守護之光','日光普照','坦培拉塗層','油性坦培拉塗層','多變療傷','多變鐵壁','血盟中療傷',
-    '赤治療','赤療傷','赤復活','復活','復生','復甦','生辰','復原','營救','治療之華爾滋','即興表演','即興表演結束','防守之桑巴','標準舞步','小鳥交疊跳','整備','蛇行','龍神迸發','速塗','靈極魂','心眼','天眼通','天之印','地之印','人之印','醒夢','即刻詠唱','衝刺','鐵壁','挑釁','防禦','自癒','淨化','軍用聖靈藥'
+    '赤治療','赤療傷','赤復活','復活','復生','復甦','生辰','復原','光陰神的禮讚凱歌','營救','治療之華爾滋','即興表演','即興表演結束','防守之桑巴','標準舞步','小鳥交疊跳','整備','蛇行','龍神迸發','速塗','靈極魂','心眼','天眼通','天之印','地之印','人之印','醒夢','即刻詠唱','衝刺','鐵壁','挑釁','防禦','自癒','淨化','軍用聖靈藥'
   ]);
 
   function parseCombatEvents(entries) {
@@ -2503,6 +2808,36 @@
   ]);
   const ENEMY_MIT_DEBUFFS = new Set(['雪仇','牽制','昏亂','昏沉','武裝解除','武器卸除']);
   const REVIVE_SKILLS = new Set(['復活','復生','復甦','赤復活','生辰','天使的呢喃']);
+  const CLEANSE_SKILLS = new Set(['復原','光陰神的禮讚凱歌']);
+  const BUFF_TO_JOB = {
+    '舞伴': 'DNC', '標準舞步結束': 'DNC', '技巧舞步結束': 'DNC', '進攻之探戈': 'DNC', '伶俐': 'DNC', '防守之桑巴': 'DNC', '即興表演': 'DNC', '即興表演結束': 'DNC',
+    '賢者的敘事謠': 'BRD', '軍神的讚美歌': 'BRD', '放浪神的小步舞曲': 'BRD', '戰鬥之聲': 'BRD', '光明神的最終樂章': 'BRD', '行吟': 'BRD', '大地神的抒情戀歌': 'BRD', '光陰神的禮讚凱歌': 'BRD',
+    '策動': 'MCH',
+    '星空': 'PCT', '星空之繪': 'PCT', '坦培拉塗層': 'PCT', '油性坦培拉塗層': 'PCT',
+    '灼熱之光': 'SMN', '守護之光': 'SMN', '蘇生之炎': 'SMN', '日光普照': 'SMN',
+    '鼓勵': 'RDM', '抗死': 'RDM',
+    '戰鬥連禱': 'DRG', '巨龍左眼': 'DRG', '巨龍右眼': 'DRG',
+    '義結金蘭': 'MNK', '義結金蘭：鬥氣': 'MNK', '義結金蘭：攻擊': 'MNK', '真言': 'MNK',
+    '神秘環': 'RPR', '祭祀之環': 'RPR', '神秘紋': 'RPR',
+    '再生': 'WHM', '醫濟': 'WHM', '庇護所': 'WHM', '節制': 'WHM', '水流幕': 'WHM', '神祝禱': 'WHM', '神愛撫': 'WHM', '全大赦': 'WHM', '禮儀之鈴': 'WHM',
+    '鼓舞': 'SCH', '激勵': 'SCH', '異想的幻光': 'SCH', '熾天的幻光': 'SCH', '仙光的低語': 'SCH', '怒濤之計': 'SCH', '野戰治療陣': 'SCH', '深謀遠慮之策': 'SCH', '生命回生法': 'SCH', '慰藉': 'SCH',
+    '占卜': 'AST', '星力': 'AST', '陽星相位': 'AST', '吉星相位': 'AST', '命運之輪': 'AST', '天星交錯': 'AST', '太陽星座': 'AST', '擢升': 'AST', '天宮圖': 'AST', '天宮圖（強化）': 'AST', '世界樹之幹': 'AST', '世界樹之幹（抽卡）': 'AST', '太陽神之衡': 'AST', '戰爭神之槍': 'AST', '放浪神之箭': 'AST', '建築神之塔': 'AST', '河流神之瓶': 'AST', '衝鋒神之矛': 'AST',
+    '整體盾': 'SGE', '整體論': 'SGE', '心關': 'SGE', '心關【被】': 'SGE', '均衡預後': 'SGE', '均衡診斷': 'SGE', '自生': 'SGE', '自生II': 'SGE', '堅角清汁': 'SGE', '堅角清汁[回]': 'SGE', '泛輸血': 'SGE', '輸血': 'SGE', '智慧之愛': 'SGE',
+    '極致護盾': 'PLD', '聖光幕簾': 'PLD', '騎士的加護': 'PLD', '武裝戍衛': 'PLD', '干預': 'PLD', '保護': 'PLD',
+    '擺脫': 'WAR', '原初的勇猛': 'WAR', '原初的血氣': 'WAR',
+    '暗黑佈道': 'DRK', '至黑之夜': 'DRK', '獻奉': 'DRK', '影衛': 'DRK',
+    '剛玉之心': 'GNB', '剛玉之清': 'GNB', '光之心': 'GNB', '極光': 'GNB', '石之心': 'GNB'
+  };
+  const PERSIST_ON_DEATH_BUFFS = new Set(['舞伴', '閉式舞姿', '心關', '心關【被】', '鋼鐵意志', '守護', '深惡痛絕', '王室親衛', '進食']);
+  const PER_CASTER_BUFFS = new Set([
+    '醫濟', '再生', '庇護所', '陽星相位', '吉星相位', '命運之輪', '自生', '自生II', '堅角清汁', '堅角清汁[回]',
+    '仙光的低語', '極光', '舞伴', '心關【被】', '神祝禱', '輸血', '泛輸血', '原初的勇猛', '獻奉', '至黑之夜',
+    '剛玉之心', '剛玉之清', '干預', '保護', '天星交錯', '擢升', '天宮圖', '天宮圖（強化）', '生命回生法', '深謀遠慮之策'
+  ]);
+  const MUTUAL_EXCLUSION_MAP = new Map();
+  for (const grp of [['防守之桑巴', '策動', '行吟'], ['鼓舞', '均衡診斷', '均衡預後']]) {
+    for (const name of grp) MUTUAL_EXCLUSION_MAP.set(name, grp);
+  }
   const LB_SKILLS = new Map([
     ['銅牆鐵盾','LB1'],['銅牆鐵壁','LB1'],['要塞','LB2'],['終極堡壘','LB3'],['原初大地','LB3'],['暗黑之力','LB3'],['槍刃靈魂','LB3'],
     ['治癒之風','LB1'],['生命之息','LB2'],['生命的鼓動','LB3'],['天使的羽翼','LB3'],['星天開門','LB3'],['術道恆久','LB3'],['靈魂之聲','LB3'],
@@ -2586,23 +2921,166 @@
     }
   }
 
-  function buildDeathAndUtilityStats(enc, firstDmgTs, jobMap, isAllianceMember) {
+  function buildDeathAndUtilityStats(enc, firstDmgTs, lastDmgTs, jobMap, isAllianceMember, friendlyPlayers) {
     const reBuffApply = /^▸?\s*對(.+?)附加了「(.+?)」的效果。$/;
-    const reBuffRemove = /^(.+?)的「(.+?)」狀態效果消失了。$/;
+    const reBuffRemove = /^(▸)?\s*(.+?)的「(.+?)」狀態效果消失了。$/;
     const activeBuffs = new Map();
     const reviveCounts = new Map();
+    const cleanseCounts = new Map();
+    const lastCleanseByGroup = {};
+    const openDebuffs = new Map();
+    const debuffIntervals = [];
+    const openBuffs = new Map();
+    const buffIntervals = [];
+    const recentActsByGroup = {};
+    const lastBuffSource = new Map();
     const lbEvents = [];
     const lbByActor = new Map();
     let lastReviveCaster = null;
     const deathRecords = [];
 
+    const resolveBuffSource = (ev, bn) => {
+      if (!isFriendlyGroup(ev.group)) return '';
+      const skKey = `${ev.group}|${bn}`;
+      const expectedJob = BUFF_TO_JOB[bn] || SKILL_TO_JOB[bn] || null;
+      const matchesJob = actor => !expectedJob || jobMap.get(actor) === expectedJob || PET_TO_JOB[actor] === expectedJob;
+      const acts = recentActsByGroup[ev.group] || [];
+
+      // 1. Exact skill name match within 3s in same group
+      for (let k = acts.length - 1; k >= 0; k--) {
+        const a = acts[k];
+        if (ev.ts - a.ts > 3) break;
+        if (a.skill === bn && matchesJob(a.actor)) {
+          lastBuffSource.set(skKey, { actor: a.actor, ts: ev.ts });
+          return stripServer(a.actor);
+        }
+      }
+      // 2. Partial skill/buff name match within 3s (e.g. 雙色標準舞步結束 -> 標準舞步結束, 均衡預後II -> 均衡預後)
+      if (bn.length >= 2) {
+        for (let k = acts.length - 1; k >= 0; k--) {
+          const a = acts[k];
+          if (ev.ts - a.ts > 3) break;
+          if ((a.skill.includes(bn) || bn.includes(a.skill)) && matchesJob(a.actor)) {
+            lastBuffSource.set(skKey, { actor: a.actor, ts: ev.ts });
+            return stripServer(a.actor);
+          }
+        }
+      }
+      // 3. Cached AoE buff caster within 2s in same group
+      const cached = lastBuffSource.get(skKey);
+      if (cached && (ev.ts - cached.ts) <= 2 && matchesJob(cached.actor)) {
+        return stripServer(cached.actor);
+      }
+      // 4. Recent action by the expected job within 2s in same group (e.g. 閉式舞姿 -> 舞伴, 雙色標準舞步結束 -> 伶俐)
+      if (expectedJob) {
+        for (let k = acts.length - 1; k >= 0; k--) {
+          const a = acts[k];
+          if (ev.ts - a.ts > 2) break;
+          if (matchesJob(a.actor)) {
+            lastBuffSource.set(skKey, { actor: a.actor, ts: ev.ts });
+            return stripServer(a.actor);
+          }
+        }
+      }
+      // 5. Self or Pet group codes definitively identify the source
+      if (ev.group === 'self' && state.parsed && state.parsed.selfName && matchesJob(state.parsed.selfName)) {
+        return stripServer(state.parsed.selfName);
+      }
+      if (isPetGroup(ev.group)) {
+        const last = acts.length ? acts[acts.length - 1] : null;
+        if (last && (ev.ts - last.ts) <= 2 && matchesJob(last.actor)) {
+          lastBuffSource.set(skKey, { actor: last.actor, ts: ev.ts });
+          return stripServer(last.actor);
+        }
+      }
+      return '';
+    };
+
+    const trackStatusApply = (openMap, tgt, bn, kind, ts, source = '', outArr = null) => {
+      const usePerCaster = kind === 'buff' && source && PER_CASTER_BUFFS.has(bn);
+      const k = usePerCaster ? `${tgt}|${bn}|${source}` : `${tgt}|${bn}`;
+      const curOff = Math.max(0, ts - firstDmgTs);
+      if (openMap.has(k)) {
+        const od = openMap.get(k);
+        // Raise ('復活') has a strict 60s cap; if re-applied after >60s, close the expired one first
+        if (bn === '復活' && (ts - od.startTs) > 60 && outArr) {
+          const capTs = od.startTs + 60;
+          outArr.push({ ...od, endTs: capTs, endOff: Math.max(od.startOff, capTs - firstDmgTs), cleansed: false, raiseExpired: true });
+          openMap.delete(k);
+        } else {
+          od.stacks = (od.stacks || 1) + 1;
+          od.stackTimes.push(curOff);
+          od.lastApplyTs = ts;
+          if (source && od.sources && !od.sources.includes(source)) od.sources.push(source);
+          return;
+        }
+      }
+      openMap.set(k, {
+        target: tgt, debuff: bn, kind,
+        startTs: ts, startOff: curOff, lastApplyTs: ts,
+        stacks: 1, stackTimes: [curOff],
+        sources: source ? [source] : [],
+        isAlliance: isAllianceMember(tgt)
+      });
+    };
+    const observedBuffMaxDur = new Map();
+    const recordObservedBuffDur = (bn, durSec) => {
+      if (durSec > 0 && durSec <= 180) {
+        const prev = observedBuffMaxDur.get(bn) || 0;
+        if (durSec > prev) observedBuffMaxDur.set(bn, durSec);
+      }
+    };
+    const closeOverwrittenBuffs = (tgt, newBn, ts) => {
+      const grp = MUTUAL_EXCLUSION_MAP.get(newBn);
+      if (!grp) return;
+      for (const other of grp) {
+        if (other === newBn) continue;
+        const ok = `${tgt}|${other}`;
+        if (openBuffs.has(ok)) {
+          const ob = openBuffs.get(ok);
+          openBuffs.delete(ok);
+          buffIntervals.push({ ...ob, endTs: ts, endOff: Math.max(ob.startOff, ts - firstDmgTs), cleansed: false, overwrittenBy: newBn });
+          if (activeBuffs.has(tgt)) activeBuffs.get(tgt).delete(other);
+        }
+      }
+    };
+    const closeVictimStatuses = (openMap, outArr, victim, ts) => {
+      for (const [k, od] of [...openMap.entries()]) {
+        if (od.target === victim) {
+          if (od.kind === 'buff' && PERSIST_ON_DEATH_BUFFS.has(od.debuff)) continue;
+          openMap.delete(k);
+          const isRaiseCap = od.debuff === '復活' && (ts - od.startTs) > 60;
+          const endTs = isRaiseCap ? (od.startTs + 60) : ts;
+          outArr.push({ ...od, endTs, endOff: Math.max(od.startOff, endTs - firstDmgTs), cleansed: false, endedByDeath: !isRaiseCap, raiseExpired: isRaiseCap });
+        }
+      }
+    };
+    const flushOpenStatuses = (openMap, outArr) => {
+      for (const od of openMap.values()) {
+        const rawEnd = Math.max(od.startTs, lastDmgTs);
+        const isRaiseCap = od.debuff === '復活' && (rawEnd - od.startTs) > 60;
+        const endTs = isRaiseCap ? (od.startTs + 60) : rawEnd;
+        outArr.push({ ...od, endTs, endOff: Math.max(od.startOff, endTs - firstDmgTs), cleansed: false, stillActive: !isRaiseCap, raiseExpired: isRaiseCap });
+      }
+      outArr.sort((a, b) => a.startOff - b.startOff || a.endOff - b.endOff);
+    };
+
     for (let i = 0; i < enc.events.length; i++) {
       const ev = enc.events[i];
       if (ev.type === 'act' && ev.actor && ev.skill && isFriendlyGroup(ev.group)) {
+        if (!recentActsByGroup[ev.group]) recentActsByGroup[ev.group] = [];
+        const q = recentActsByGroup[ev.group];
+        q.push({ actor: ev.actor, skill: ev.skill, ts: ev.ts });
+        if (q.length > 24) q.shift();
         if (REVIVE_SKILLS.has(ev.skill)) {
           if (!reviveCounts.has(ev.actor)) reviveCounts.set(ev.actor, { count: 0, targets: [] });
           reviveCounts.get(ev.actor).count++;
           lastReviveCaster = { actor: ev.actor, ts: ev.ts };
+        }
+        if (CLEANSE_SKILLS.has(ev.skill)) {
+          if (!cleanseCounts.has(ev.actor)) cleanseCounts.set(ev.actor, { casts: 0, success: 0, records: [] });
+          cleanseCounts.get(ev.actor).casts++;
+          lastCleanseByGroup[ev.group] = { actor: ev.actor, skill: ev.skill, ts: ev.ts };
         }
         if (LB_SKILLS.has(ev.skill) && !isPetGroup(ev.group) && !PET_TO_JOB[ev.actor]) {
           const item = { ts: ev.ts, offsetSec: Math.max(0, ev.ts - firstDmgTs), actor: ev.actor, skill: ev.skill, tier: LB_SKILLS.get(ev.skill) };
@@ -2621,18 +3099,126 @@
             const rc = reviveCounts.get(lastReviveCaster.actor);
             if (rc) rc.targets.push(stripServer(tgt));
           }
+          if (friendlyPlayers && friendlyPlayers.has(tgt) && !PET_TO_JOB[tgt]) {
+            const evCode = ev.code & 0x7F;
+            if (evCode === 0x2F) trackStatusApply(openDebuffs, tgt, bn, 'debuff', ev.ts, '', debuffIntervals);
+            else if (evCode === 0x2E) {
+              closeOverwrittenBuffs(tgt, bn, ev.ts);
+              trackStatusApply(openBuffs, tgt, bn, 'buff', ev.ts, resolveBuffSource(ev, bn), buffIntervals);
+            }
+          }
           continue;
         }
         const mr = ev.text.match(reBuffRemove);
         if (mr) {
-          const tgt = mr[1].trim(), bn = mr[2].trim();
+          const isCleansed = !!mr[1] && ((ev.code & 0x7F) === 0x31);
+          const tgt = mr[2].trim(), bn = mr[3].trim();
           if (activeBuffs.has(tgt)) activeBuffs.get(tgt).delete(bn);
+          let matchedCleanse = null;
+          if (isCleansed) {
+            const lc = lastCleanseByGroup[ev.group];
+            if (lc && (ev.ts - lc.ts) <= 2) {
+              matchedCleanse = lc;
+              const cc = cleanseCounts.get(lc.actor);
+              if (cc) {
+                cc.success++;
+                cc.records.push({
+                  ts: ev.ts,
+                  offsetSec: Math.max(0, ev.ts - firstDmgTs),
+                  skill: lc.skill,
+                  target: stripServer(tgt),
+                  debuff: bn
+                });
+              }
+            }
+          }
+          if ((ev.code & 0x7F) === 0x31) {
+            const dk = `${tgt}|${bn}`;
+            if (openDebuffs.has(dk)) {
+              const od = openDebuffs.get(dk);
+              openDebuffs.delete(dk);
+              const endOff = Math.max(od.startOff, ev.ts - firstDmgTs);
+              debuffIntervals.push({
+                ...od,
+                endTs: ev.ts,
+                endOff,
+                cleansed: !!matchedCleanse,
+                cleansedBy: matchedCleanse ? stripServer(matchedCleanse.actor) : null,
+                cleanseSkill: matchedCleanse ? matchedCleanse.skill : null,
+                reactionSec: matchedCleanse ? Math.max(0, ev.ts - od.startTs) : null
+              });
+            } else if (matchedCleanse && friendlyPlayers && friendlyPlayers.has(tgt) && !PET_TO_JOB[tgt]) {
+              const endOff = Math.max(0, ev.ts - firstDmgTs);
+              debuffIntervals.push({
+                target: tgt,
+                debuff: bn,
+                startTs: ev.ts,
+                startOff: Math.max(0, endOff - 1),
+                endTs: ev.ts,
+                endOff,
+                isAlliance: isAllianceMember(tgt),
+                cleansed: true,
+                cleansedBy: stripServer(matchedCleanse.actor),
+                cleanseSkill: matchedCleanse.skill,
+                reactionSec: null
+              });
+            }
+          } else if ((ev.code & 0x7F) === 0x30) {
+            let matchKey = null;
+            const directKey = `${tgt}|${bn}`;
+            if (openBuffs.has(directKey)) {
+              matchKey = directKey;
+            } else {
+              // For per-caster independent buffs (e.g. two WHMs casting 醫濟/再生), expire the instance with the earliest lastApplyTs
+              let oldestTs = Infinity;
+              for (const [k, ob] of openBuffs.entries()) {
+                if (ob.target === tgt && ob.debuff === bn) {
+                  const refTs = ob.lastApplyTs || ob.startTs;
+                  if (refTs < oldestTs) { oldestTs = refTs; matchKey = k; }
+                }
+              }
+            }
+            if (matchKey) {
+              const ob = openBuffs.get(matchKey);
+              openBuffs.delete(matchKey);
+              const lastApplyTs = ob.lastApplyTs || ob.startTs;
+              recordObservedBuffDur(bn, ev.ts - lastApplyTs);
+              buffIntervals.push({
+                ...ob,
+                endTs: ev.ts,
+                endOff: Math.max(ob.startOff, ev.ts - firstDmgTs),
+                cleansed: false,
+                normalFade: true
+              });
+            }
+          }
           continue;
         }
+      }
+      if (ev.type === 'revive' && ev.actor) {
+        const rk = `${ev.actor}|復活`;
+        if (openBuffs.has(rk)) {
+          const ob = openBuffs.get(rk);
+          openBuffs.delete(rk);
+          const endTs = Math.min(ev.ts, ob.startTs + 60);
+          buffIntervals.push({ ...ob, endTs, endOff: Math.max(ob.startOff, endTs - firstDmgTs), cleansed: false, acceptedRaise: true });
+        }
+        if (activeBuffs.has(ev.actor)) activeBuffs.get(ev.actor).delete('復活');
+        continue;
       }
       if (ev.type !== 'death') continue;
 
       const victim = ev.victim;
+      closeVictimStatuses(openDebuffs, debuffIntervals, victim, ev.ts);
+      closeVictimStatuses(openBuffs, buffIntervals, victim, ev.ts);
+      // FFXIV sometimes logs 0x31 debuff-lost 0-1s before the death line; tag those as endedByDeath too
+      for (let k = debuffIntervals.length - 1; k >= 0; k--) {
+        const prev = debuffIntervals[k];
+        if (ev.ts - prev.endTs > 1) break;
+        if (prev.target === victim && !prev.cleansed && Math.abs(ev.ts - prev.endTs) <= 1) {
+          prev.endedByDeath = true;
+        }
+      }
       const recap = [];
       let killingBlow = null;
       let dmg5s = 0, dmg5sHits = 0, heal5s = 0, heal5sHits = 0;
@@ -2688,12 +3274,30 @@
       });
     }
 
+    flushOpenStatuses(openDebuffs, debuffIntervals);
+    flushOpenStatuses(openBuffs, buffIntervals);
+
+    // Self-healing cap for buffs whose 0x30 fade was missed (e.g. consumed/out-of-range/platform split) using natural durations observed in this fight
+    for (const b of buffIntervals) {
+      if (b.normalFade || b.overwrittenBy || b.acceptedRaise || b.raiseExpired || PERSIST_ON_DEATH_BUFFS.has(b.debuff)) continue;
+      const obsMax = observedBuffMaxDur.get(b.debuff);
+      if (!obsMax) continue;
+      const lastApplyTs = Math.max(b.startTs, firstDmgTs + (b.stackTimes && b.stackTimes.length ? b.stackTimes[b.stackTimes.length - 1] : b.startOff));
+      if (b.endTs > lastApplyTs + obsMax + 2) {
+        b.endTs = lastApplyTs + obsMax;
+        b.endOff = Math.max(b.startOff, b.endTs - firstDmgTs);
+        b.endedByDeath = false;
+        b.stillActive = false;
+      }
+    }
+
     const totalRevives = [...reviveCounts.values()].reduce((s, r) => s + r.count, 0);
+    const totalCleanses = [...cleanseCounts.values()].reduce((s, c) => s + c.success, 0);
     return {
       deathRecords,
       partyDeathRecords: deathRecords.filter(d => !d.isAlliance),
       allianceDeathRecords: deathRecords.filter(d => d.isAlliance),
-      reviveCounts, totalRevives, lbEvents, lbByActor
+      reviveCounts, totalRevives, cleanseCounts, totalCleanses, debuffIntervals, buffIntervals, lbEvents, lbByActor
     };
   }
 
@@ -2974,7 +3578,7 @@
     };
     const getHealRec = (name, isPet, ambiguousPet, isAlliance) => {
       if (!healMap.has(name)) {
-        healMap.set(name, { name, isPet: !!isPet, ambiguousPet: !!ambiguousPet, isAlliance: !!isAlliance, total: 0, effective: 0, overheal: 0, shieldApplied: 0, shieldBroken: 0, shieldBlocks: 0, hits: 0, crits: 0, maxHit: 0, maxSkill: '', skills: new Map() });
+        healMap.set(name, { name, isPet: !!isPet, ambiguousPet: !!ambiguousPet, isAlliance: !!isAlliance, total: 0, effective: 0, overheal: 0, shieldApplied: 0, shieldBroken: 0, shieldBlocks: 0, hits: 0, crits: 0, maxHit: 0, maxSkill: '', skills: new Map(), timeline: new Map(), effTimeline: new Map() });
       }
       const rec = healMap.get(name);
       if (!isAlliance) rec.isAlliance = false;
@@ -2982,7 +3586,7 @@
     };
     const getTakenRec = (name) => {
       if (!takenMap.has(name)) {
-        takenMap.set(name, { name, total: 0, hits: 0, maxHit: 0, maxSource: '', sources: new Map() });
+        takenMap.set(name, { name, total: 0, hits: 0, maxHit: 0, maxSource: '', sources: new Map(), timeline: new Map() });
       }
       return takenMap.get(name);
     };
@@ -3080,6 +3684,8 @@
           const sr = rec.sources.get(srcKey);
           sr.total += ev.amount; sr.hits += 1;
           if (ev.amount > sr.maxHit) sr.maxHit = ev.amount;
+          const sec = Math.max(0, ev.ts - firstDmgTs);
+          rec.timeline.set(sec, (rec.timeline.get(sec) || 0) + ev.amount);
         }
       }
       if (ev.type === 'heal' && isFriendlyGroup(ev.group)) {
@@ -3131,6 +3737,9 @@
         missingHp.set(e.target, curMiss - eff);
         const rec = getHealRec(e.actor, e.isPet, e.ambiguousPet, e.isAlliance);
         rec.effective += eff; rec.overheal += oh;
+        const sec = Math.max(0, e.ts - firstDmgTs);
+        rec.timeline.set(sec, (rec.timeline.get(sec) || 0) + e.amount);
+        rec.effTimeline.set(sec, (rec.effTimeline.get(sec) || 0) + eff);
         const sr = rec.skills.get(e.skillLabel);
         if (sr) { sr.effective += eff; sr.overheal += oh; }
       } else if (e.kind === 'hot') {
@@ -3140,6 +3749,9 @@
         missingHp.set(e.target, curMiss - eff);
         const rec = getHealRec(e.actor, e.isPet, e.ambiguousPet, e.isAlliance);
         rec.total += e.amount; rec.effective += eff; rec.overheal += oh;
+        const sec = Math.max(0, e.ts - firstDmgTs);
+        rec.timeline.set(sec, (rec.timeline.get(sec) || 0) + e.amount);
+        rec.effTimeline.set(sec, (rec.effTimeline.get(sec) || 0) + eff);
         if (!rec.skills.has(e.skillLabel)) {
           rec.skills.set(e.skillLabel, { skill: e.skillLabel, total: 0, directTotal: 0, estAmt: 0, estEff: 0, estTicks: 0, effective: 0, overheal: 0, shieldApplied: 0, hits: 0, crits: 0, maxHit: 0 });
         }
@@ -3229,7 +3841,8 @@
     const totalAllianceTaken = allianceTakenList.reduce((s, r) => s + r.total, 0);
     for (const r of partyTakenList) r.partyPct = totalPartyTaken ? (r.total / totalPartyTaken) * 100 : 0;
 
-    const deathUtil = buildDeathAndUtilityStats(enc, firstDmgTs, jobMap, isAllianceMember);
+    const friendlyPlayers = new Set([...ownPartySet, ...alliancePartySet, ...dmgMap.keys(), ...healMap.keys(), ...takenMap.keys()]);
+    const deathUtil = buildDeathAndUtilityStats(enc, firstDmgTs, lastDmgTs, jobMap, isAllianceMember, friendlyPlayers);
 
     return {
       duration, firstDmgTs, lastDmgTs,
@@ -3237,7 +3850,7 @@
       raidDps: totalRaidDmg / duration, partyDps: totalPartyDmg / duration, raidHps: totalRaidHeal / duration, raidEffHps: totalRaidEff / duration,
       dmgList, partyDmgList, allianceDmgList, healList, partyHealList, allianceHealList,
       takenList, partyTakenList, allianceTakenList,
-      ...deathUtil, jobMap
+      ...deathUtil, jobMap, ownPartySet
     };
   }
 
@@ -3271,9 +3884,11 @@
   function escHtml(s) {
     return String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
   }
-  function renderPlayerName(name, jobCode, job, isPet, selfName, ambiguousPet) {
+  function renderPlayerName(name, jobCode, job, isPet, selfName, ambiguousPet, isAlliance = false) {
     const parts = name.split('@');
-    const base = parts[0], srv = parts[1] || '';
+    const base = parts[0];
+    const isNpc = isPet || !!TRUST_NPCS[base.replace(/的幻體$/, '')] || base === '其他小隊玩家';
+    const srv = parts[1] || (!isAlliance && !isNpc && state.parsed && state.parsed.homeWorld ? state.parsed.homeWorld : '');
     let roleCls = 'role-unknown', badgeText = '未知';
     if (isPet) { roleCls = 'role-pet'; badgeText = '寵物'; }
     else if (job) { roleCls = `role-${job.role}`; badgeText = job.short || job.name; }
@@ -3281,10 +3896,8 @@
       ? (ambiguousPet ? '同職業有多人，原生 .log 無法區分召喚物歸屬' : '召喚物 / 寵物')
       : (job ? `${job.name} (${jobCode})` : '未知職業');
     return `<span class="job-badge ${roleCls}" title="${escHtml(title)}">${escHtml(badgeText)}</span>` +
-      `<strong>${escHtml(base)}</strong>` +
-      (srv ? `<span class="server-tag">${escHtml(srv)}</span>` : '') +
-      (ambiguousPet ? `<span class="server-tag" title="場上有多位同職業玩家，無法單獨歸屬">同職多人</span>` : '') +
-      (name === selfName ? `<span class="self-tag">你</span>` : '');
+      `<strong class="player-name-text" data-pname="${escHtml(base)}"${srv ? ` data-srv="${escHtml(srv)}"` : ''}>${escHtml(base)}</strong>` +
+      (ambiguousPet ? `<span class="server-tag" title="場上有多位同職業玩家，無法單獨歸屬">同職多人</span>` : '');
   }
   function getBarColor(r) {
     if (r.isPet) return 'var(--pet)';
@@ -3336,6 +3949,12 @@
       const tip = rc.targets.length ? `復活目標：${rc.targets.join('、')}` : `施放復活 ${rc.count} 次`;
       html += `<span class="rev-tag" title="${escHtml(tip)}">拉人×${rc.count}</span>`;
     }
+    const cc = a.cleanseCounts && a.cleanseCounts.get(name);
+    if (cc && cc.success > 0) {
+      const detail = cc.records.map(r => `${formatDur(r.offsetSec)} ${r.target}「${r.debuff}」`).join(' / ');
+      const tip = `成功驅散 ${cc.success} 次（施放 ${cc.casts} 次）：${detail}`;
+      html += `<span class="cleanse-tag" title="${escHtml(tip)}">驅散×${cc.success}</span>`;
+    }
     return html;
   }
 
@@ -3364,6 +3983,9 @@
     sortAsc: false,
     timelineWin: 5,
     hiddenSeries: new Set(),
+    hiddenHpsSeries: new Set(),
+    hiddenDtpsSeries: new Set(),
+    statusFilter: { showDeaths: true, onlyCleansed: false, debuffs: null, buffs: new Set(), players: null, search: '', encKey: '' },
     viewMode: 'combat',
     chatLocations: [],
     currentChatLocId: '__ALL__',
@@ -3414,6 +4036,7 @@
     mergedEntries.sort((a, b) => (a.ts - b.ts) || (a.seq - b.seq));
 
     state.parsed = parseCombatEvents(mergedEntries);
+    state.parsed.homeWorld = detectHomeWorld(mergedEntries);
     state.parsed.fileCount = parsedLogs.length;
     state.parsed.fileNames = parsedLogs.map(p => p.fileName);
     state.parsed.totalEntries = mergedEntries.length;
@@ -3467,6 +4090,7 @@
     if (!entries.length) return;
 
     state.parsed = parseCombatEvents(entries);
+    state.parsed.homeWorld = slice.homeWorld || detectHomeWorld(entries);
     state.parsed.fileCount = (slice.files && slice.files.length) || 1;
     state.parsed.fileNames = slice.files || [];
     state.parsed.totalEntries = entries.length;
@@ -3502,6 +4126,8 @@
     state.selectedTakenPlayer = null;
     state.selectedDeathId = null;
     state.hiddenSeries.clear();
+    state.hiddenHpsSeries.clear();
+    state.hiddenDtpsSeries.clear();
 
     $('dropzone')?.classList.add('hidden');
     $('landingGuide')?.classList.add('hidden');
@@ -3614,6 +4240,8 @@
     state.selectedTakenPlayer = null;
     state.selectedDeathId = null;
     state.hiddenSeries.clear();
+    state.hiddenHpsSeries.clear();
+    state.hiddenDtpsSeries.clear();
     renderEncounterList();
     if (visible.length) recomputeAndRender();
   }
@@ -3657,6 +4285,8 @@
         state.selectedHealPlayer = null;
         state.selectedTakenPlayer = null;
         state.hiddenSeries.clear();
+    state.hiddenHpsSeries.clear();
+    state.hiddenDtpsSeries.clear();
         renderEncounterList();
         recomputeAndRender();
       });
@@ -3675,8 +4305,7 @@
     renderHealTable();
     renderTakenTable();
     renderDeathsTable();
-    renderTimelineChart();
-    renderProgressChart();
+    renderAllTimelines({ includeStatus: true, includeProgress: true });
     renderCombatLog(enc);
   }
 
@@ -3725,7 +4354,7 @@
       <div class="kpi">
         <div class="label">隊伍死亡次數</div>
         <div class="value" style="color:${a.totalDeaths > 0 ? 'var(--warn)' : 'var(--text-2)'}">${a.totalDeaths}</div>
-        <div class="sub">總承傷 ${fmtInt(a.totalRaidTaken)}${a.totalRevives > 0 ? ` · 拉人 ${a.totalRevives} 次` : ''}${a.lbEvents && a.lbEvents.length > 0 ? ` · LB ${a.lbEvents.length} 次` : ''}</div>
+        <div class="sub">總承傷 ${fmtInt(a.totalRaidTaken)}${a.totalRevives > 0 ? ` · 拉人 ${a.totalRevives} 次` : ''}${a.totalCleanses > 0 ? ` · 驅散 ${a.totalCleanses} 次` : ''}${a.lbEvents && a.lbEvents.length > 0 ? ` · LB ${a.lbEvents.length} 次` : ''}</div>
       </div>
     `;
   }
@@ -3766,7 +4395,7 @@
       return `
       <tr class="player-row ${state.selectedDmgPlayer === r.name ? 'selected' : ''}" data-player="${escHtml(r.name)}">
         <td class="t-dim">${idx + 1}</td>
-        <td>${renderPlayerName(r.name, r.jobCode, r.job, r.isPet, state.parsed.selfName, r.ambiguousPet)}${renderActorBadges(r.name, a, true)}</td>
+        <td>${renderPlayerName(r.name, r.jobCode, r.job, r.isPet, state.parsed.selfName, r.ambiguousPet, r.isAlliance)}${renderActorBadges(r.name, a, true)}</td>
         <td class="num dps-val">${fmtDec(r.dps, 1)}</td>
         <td class="num">${fmtInt(r.total)}</td>
         <td class="bar-cell">
@@ -3791,7 +4420,7 @@
       const maxSk = Math.max(1, ...sel.skillsList.map(s => s.total));
       detailEl.innerHTML = `
         <div class="detail-header">
-          <h4>${renderPlayerName(sel.name, sel.jobCode, sel.job, sel.isPet, state.parsed.selfName, sel.ambiguousPet)} — 技能傷害明細</h4>
+          <h4>${renderPlayerName(sel.name, sel.jobCode, sel.job, sel.isPet, state.parsed.selfName, sel.ambiguousPet, sel.isAlliance)} — 技能傷害明細</h4>
           <button class="btn" id="${closeBtnId}">收合</button>
         </div>
         <div class="table-wrap">
@@ -3907,7 +4536,8 @@
         : `有效治療 ${fmtInt(a.totalRaidEff)}`)) +
       (totalShield > 0 ? ` · 護盾總量(估) ${fmtInt(totalShield)}` : '') +
       hotNote +
-      (a.totalRevives > 0 ? ` · 團隊拉人 ${a.totalRevives} 次` : '') + lbHealSummary;
+      (a.totalRevives > 0 ? ` · 團隊拉人 ${a.totalRevives} 次` : '') +
+      (a.totalCleanses > 0 ? ` · 團隊驅散 ${a.totalCleanses} 次` : '') + lbHealSummary;
 
     const renderHealRows = (rows, maxV, usePartyPct) => rows.map((r, idx) => {
       const effW = (r.effective / maxV * 100).toFixed(1);
@@ -3929,7 +4559,7 @@
       return `
       <tr class="player-row ${state.selectedHealPlayer === r.name ? 'selected' : ''}" data-player="${escHtml(r.name)}">
         <td class="t-dim">${idx + 1}</td>
-        <td>${renderPlayerName(r.name, r.jobCode, r.job, r.isPet, state.parsed.selfName, r.ambiguousPet)}${renderActorBadges(r.name, a, true)}</td>
+        <td>${renderPlayerName(r.name, r.jobCode, r.job, r.isPet, state.parsed.selfName, r.ambiguousPet, r.isAlliance)}${renderActorBadges(r.name, a, true)}</td>
         ${showOh ? `<td class="num dps-val t-good">${fmtDec(r.effHps, 1)}</td><td class="num t-muted">${fmtDec(r.hps, 1)}</td>` : `<td class="num dps-val t-good">${fmtDec(r.effHps, 1)}</td>`}
         <td class="num">${fmtInt(showOh ? r.total : r.effective)}</td>
         <td class="bar-cell">
@@ -3956,7 +4586,7 @@
       const maxSk = Math.max(1, ...skList.map(s => (showOh ? s.total : s.effective) + (s.shieldApplied || 0)));
       detailEl.innerHTML = `
         <div class="detail-header">
-          <h4>${renderPlayerName(sel.name, sel.jobCode, sel.job, sel.isPet, state.parsed.selfName, sel.ambiguousPet)} — 治療技能明細</h4>
+          <h4>${renderPlayerName(sel.name, sel.jobCode, sel.job, sel.isPet, state.parsed.selfName, sel.ambiguousPet, sel.isAlliance)} — 治療技能明細</h4>
           <button class="btn" id="${closeBtnId}">收合</button>
         </div>
         <div class="table-wrap">
@@ -3996,6 +4626,14 @@
             </tbody>
           </table>
         </div>
+        ${(() => {
+          const cc = a.cleanseCounts && a.cleanseCounts.get(sel.name);
+          if (!cc || (!cc.success && !cc.casts)) return '';
+          const pills = cc.records.length
+            ? cc.records.map(r => `<span class="cleanse-pill" title="${escHtml(`${formatDur(r.offsetSec)} ${r.skill} → ${r.target}「${r.debuff}」`)}"><span class="ct-time">${formatDur(r.offsetSec)}</span><span>${escHtml(r.target)}</span><span class="ct-debuff">「${escHtml(r.debuff)}」</span></span>`).join('')
+            : '<span class="t-dim" style="font-size:12px">施放時目標已無可解除的 Debuff</span>';
+          return `<div class="cleanse-detail"><div class="cleanse-detail-title"><span>驅散（解除 Debuff）明細</span><span class="t-dim" style="font-weight:400">成功 ${cc.success} 次 / 施放 ${cc.casts} 次</span></div><div class="cleanse-list">${pills}</div></div>`;
+        })()}
       `;
       $(closeBtnId).addEventListener('click', () => { state.selectedHealPlayer = null; renderHealTable(); });
     };
@@ -4041,7 +4679,7 @@
       return `
       <tr class="player-row ${state.selectedTakenPlayer === r.name ? 'selected' : ''}" data-player="${escHtml(r.name)}">
         <td class="t-dim">${idx + 1}</td>
-        <td>${renderPlayerName(r.name, r.jobCode, r.job, false, state.parsed.selfName)}</td>
+        <td>${renderPlayerName(r.name, r.jobCode, r.job, false, state.parsed.selfName, false, r.isAlliance)}</td>
         <td class="num dps-val t-warn">${fmtDec(r.dtps, 1)}</td>
         <td class="num">${fmtInt(r.total)}</td>
         <td class="bar-cell">
@@ -4063,7 +4701,7 @@
       const maxSk = Math.max(1, ...sel.sourcesList.map(s => s.total));
       detailEl.innerHTML = `
         <div class="detail-header">
-          <h4>${renderPlayerName(sel.name, sel.jobCode, sel.job, false, state.parsed.selfName)} — 承受傷害來源明細</h4>
+          <h4>${renderPlayerName(sel.name, sel.jobCode, sel.job, false, state.parsed.selfName, false, sel.isAlliance)} — 承受傷害來源明細</h4>
           <button class="btn" id="${closeBtnId}">收合</button>
         </div>
         <div class="table-wrap">
@@ -4127,7 +4765,7 @@
       <tr class="player-row ${state.selectedDeathId === d.id ? 'selected' : ''}" data-did="${d.id}">
         <td class="t-dim">${idx + 1}</td>
         <td><strong>${formatDur(d.offsetSec)}</strong> <span class="t-sm t-dim">${formatTime(d.ts)}</span></td>
-        <td>${renderPlayerName(d.victim, d.jobCode, d.job, false, state.parsed.selfName)}</td>
+        <td>${renderPlayerName(d.victim, d.jobCode, d.job, false, state.parsed.selfName, false, d.isAlliance)}</td>
         <td class="t-warn">${escHtml(d.killer)}</td>
         <td><strong>${escHtml(d.killingSkill)}</strong></td>
         <td class="num death-val">${d.killingAmount ? fmtInt(d.killingAmount) : '-'}</td>
@@ -4149,7 +4787,7 @@
         : '<span class="mit-pill mit-none">無敵方減傷</span>';
       detailEl.innerHTML = `
         <div class="detail-header">
-          <h4>${renderPlayerName(sel.victim, sel.jobCode, sel.job, false, state.parsed.selfName)} — 死前 10 秒事件回顧（${formatTime(sel.ts)} 陣亡）</h4>
+          <h4>${renderPlayerName(sel.victim, sel.jobCode, sel.job, false, state.parsed.selfName, false, sel.isAlliance)} — 死前 10 秒事件回顧（${formatTime(sel.ts)} 陣亡）</h4>
           <button class="btn" id="${closeBtnId}">收合</button>
         </div>
         <div class="mit-bar">
@@ -4229,9 +4867,15 @@
   // ===== 8. Canvas Charts, Discord Summary & Theme Toggle =====
   const PALETTE = ['#ffffff','#ef4444','#f59e0b','#22c55e','#38bdf8','#a855f7','#ec4899','#14b8a6','#eab308','#60a5fa'];
 
-  function renderTimelineChart() {
-    const canvas = $('dpsChart'), a = state.analysis;
-    if (!a || !a.dmgList.length) return;
+  function renderMetricTimelineChart({ cardId, canvasId, legendId, titleId, titleText, list, partyList, allianceList, topList, tlKey = 'timeline', raidLabel, partyLabel, hiddenSet }) {
+    const card = cardId ? $(cardId) : null;
+    const canvas = $(canvasId), a = state.analysis;
+    if (!canvas) return;
+    if (!a || !list || !list.length) {
+      if (card) card.classList.add('hidden');
+      return;
+    }
+    if (card) card.classList.remove('hidden');
 
     const dpr = window.devicePixelRatio || 1;
     const rect = canvas.getBoundingClientRect();
@@ -4241,18 +4885,19 @@
     ctx.scale(dpr, dpr);
 
     const dur = Math.max(5, a.duration), win = state.timelineWin || 5;
-    if ($('timelineTitle')) {
-      $('timelineTitle').textContent = win === 1
-        ? '團隊與個人 DPS 時間軸 (每秒即時 DPS)'
-        : `團隊與個人 DPS 時間軸 (每 ${win} 秒滑動平均)`;
-    }
-    const series = [];
-    const raidArr = new Float64Array(dur + 1);
-    for (const p of a.dmgList) {
-      for (const [sec, amt] of p.timeline.entries()) {
-        if (sec >= 0 && sec <= dur) raidArr[sec] += amt;
+    if (titleId && $(titleId)) $(titleId).textContent = titleText;
+
+    const sumTimelines = rows => {
+      const arr = new Float64Array(dur + 1);
+      for (const p of rows) {
+        const tl = p[tlKey];
+        if (!tl) continue;
+        for (const [sec, amt] of tl.entries()) {
+          if (sec >= 0 && sec <= dur) arr[sec] += amt;
+        }
       }
-    }
+      return arr;
+    };
     const smooth = arr => {
       const out = new Float64Array(arr.length);
       for (let i = 0; i < arr.length; i++) {
@@ -4264,40 +4909,32 @@
     };
 
     const tc = getThemeColors();
-    series.push({ id: '__RAID__', label: '全團總 DPS', color: tc.primaryLine, width: 2.5, data: smooth(raidArr) });
-    if (a.allianceDmgList && a.allianceDmgList.length > 0) {
-      const partyArr = new Float64Array(dur + 1);
-      for (const p of a.partyDmgList) {
-        for (const [sec, amt] of p.timeline.entries()) {
-          if (sec >= 0 && sec <= dur) partyArr[sec] += amt;
-        }
-      }
-      series.push({ id: '__PARTY__', label: '本小隊總 DPS', color: '#38bdf8', width: 2.3, data: smooth(partyArr) });
+    const series = [{ id: '__RAID__', label: raidLabel, color: tc.primaryLine, width: 2.5, data: smooth(sumTimelines(list)) }];
+    if (allianceList && allianceList.length > 0) {
+      series.push({ id: '__PARTY__', label: partyLabel, color: '#38bdf8', width: 2.3, data: smooth(sumTimelines(partyList)) });
     }
-    (a.partyDmgList.length ? a.partyDmgList : a.dmgList).slice(0, 9).forEach((p, idx) => {
-      const arr = new Float64Array(dur + 1);
-      for (const [sec, amt] of p.timeline.entries()) {
-        if (sec >= 0 && sec <= dur) arr[sec] += amt;
-      }
+    (topList || (partyList && partyList.length ? partyList : list)).slice(0, 9).forEach((p, idx) => {
+      const tl = p[tlKey];
+      if (!tl || !tl.size) return;
       series.push({
         id: p.name, label: p.name.split('@')[0] + (p.job ? ` (${p.job.short})` : ''),
         color: p.job ? p.job.color : PALETTE[(idx + 1) % PALETTE.length],
-        width: 1.8, data: smooth(arr)
+        width: 1.8, data: smooth(sumTimelines([p]))
       });
     });
 
-    $('chartLegend').innerHTML = series.map(s => `
-      <span class="legend-item ${state.hiddenSeries.has(s.id) ? 'muted' : ''}" data-sid="${escHtml(s.id)}">
+    $(legendId).innerHTML = series.map(s => `
+      <span class="legend-item ${hiddenSet.has(s.id) ? 'muted' : ''}" data-sid="${escHtml(s.id)}">
         <span class="legend-dot" style="background:${s.color}"></span>${escHtml(s.label)}
       </span>
     `).join('');
 
-    const visible = series.filter(s => !state.hiddenSeries.has(s.id));
+    const visible = series.filter(s => !hiddenSet.has(s.id));
     let maxY = 100;
     for (const s of visible) for (let i = 0; i < s.data.length; i++) if (s.data[i] > maxY) maxY = s.data[i];
     maxY = Math.ceil(maxY * 1.12 / 100) * 100;
 
-    const pad = { top: 20, right: 20, bottom: 32, left: 64 };
+    const pad = { top: 20, right: 20, bottom: 32, left: 136 };
     const cw = W - pad.left - pad.right, ch = H - pad.top - pad.bottom;
 
     ctx.clearRect(0, 0, W, H);
@@ -4329,6 +4966,375 @@
       }
       ctx.stroke();
     }
+  }
+
+  function renderTimelineChart() {
+    const a = state.analysis, win = state.timelineWin || 5;
+    if (!a) return;
+    renderMetricTimelineChart({
+      canvasId: 'dpsChart', legendId: 'chartLegend', titleId: 'timelineTitle',
+      titleText: win === 1 ? '團隊與個人 DPS 時間軸 (每秒即時 DPS)' : `團隊與個人 DPS 時間軸 (每 ${win} 秒滑動平均)`,
+      list: a.dmgList, partyList: a.partyDmgList, allianceList: a.allianceDmgList,
+      raidLabel: '全團總 DPS', partyLabel: '本小隊總 DPS', hiddenSet: state.hiddenSeries
+    });
+  }
+
+  function renderHpsTimelineChart() {
+    const a = state.analysis, win = state.timelineWin || 5;
+    const showOh = state.showOverheal;
+    const metricName = showOh ? '總 HPS' : '有效 HPS';
+    const hotSuffix = (a && state.estDotHot && a.totalEstHot > 0) ? ' · 含估算 HoT' : '';
+    const baseList = a ? [...(a.partyHealList.length ? a.partyHealList : a.healList)]
+      .sort((x, y) => showOh ? (y.total - x.total) : (y.effective - x.effective || y.total - x.total)) : [];
+    renderMetricTimelineChart({
+      cardId: 'hpsChartCard', canvasId: 'hpsChart', legendId: 'hpsChartLegend', titleId: 'hpsTimelineTitle',
+      titleText: win === 1 ? `團隊與個人${metricName} 時間軸 (每秒即時${metricName}${hotSuffix})` : `團隊與個人${metricName} 時間軸 (每 ${win} 秒滑動平均${hotSuffix})`,
+      list: a && a.healList, partyList: a && a.partyHealList, allianceList: a && a.allianceHealList,
+      topList: baseList, tlKey: showOh ? 'timeline' : 'effTimeline',
+      raidLabel: `全團${metricName}`, partyLabel: `本小隊${metricName}`, hiddenSet: state.hiddenHpsSeries
+    });
+  }
+
+  function renderDtpsTimelineChart() {
+    const a = state.analysis, win = state.timelineWin || 5;
+    renderMetricTimelineChart({
+      cardId: 'dtpsChartCard', canvasId: 'dtpsChart', legendId: 'dtpsChartLegend', titleId: 'dtpsTimelineTitle',
+      titleText: win === 1 ? '團隊與個人 DTPS 時間軸 (每秒即時承傷)' : `團隊與個人 DTPS 時間軸 (每 ${win} 秒滑動平均)`,
+      list: a && a.takenList, partyList: a && a.partyTakenList, allianceList: a && a.allianceTakenList,
+      raidLabel: '全團總 DTPS', partyLabel: '本小隊總 DTPS', hiddenSet: state.hiddenDtpsSeries
+    });
+  }
+
+  function renderAllTimelines({ includeStatus = false, includeProgress = false } = {}) {
+    renderTimelineChart();
+    renderHpsTimelineChart();
+    renderDtpsTimelineChart();
+    if (includeStatus) renderDebuffTimeline();
+    if (includeProgress) renderProgressChart();
+  }
+
+  function syncMasterCheckbox(menuEl, selector, cntElId, selCount, totalCount) {
+    const cb = menuEl && menuEl.querySelector(selector);
+    if (cb) {
+      cb.checked = totalCount > 0 && selCount === totalCount;
+      cb.indeterminate = selCount > 0 && selCount < totalCount;
+    }
+    if (cntElId && $(cntElId)) $(cntElId).textContent = `${selCount}/${totalCount}`;
+  }
+
+  function renderStatusFilterDropdowns({ a, sf, rebuildMenu, allPlayerNames, selPlayerSet, allDebuffNames, sortedDebuffs, selDebuffSet, allBuffNames, sortedBuffs, selBuffSet, scopedDeaths, cleansedAll }) {
+    const selPlayerCount = allPlayerNames.filter(n => selPlayerSet.has(n)).length;
+    if ($('playerFilterBtn')) $('playerFilterBtn').textContent = `玩家：${selPlayerCount}/${allPlayerNames.length} ▾`;
+    const pfMenu = $('playerFilterMenu');
+    if (pfMenu && rebuildMenu) {
+      const allPChecked = allPlayerNames.length > 0 && selPlayerCount === allPlayerNames.length;
+      pfMenu.innerHTML = `
+        <div class="sf-scroll">
+          <label class="sf-sec-head" style="margin-top:0"><input type="checkbox" data-pfkind="cat-player" ${allPChecked ? 'checked' : ''}><span>全部玩家</span><span class="sf-cnt" id="pfCatCnt">${selPlayerCount}/${allPlayerNames.length}</span></label>
+          ${allPlayerNames.map(pn => {
+            const jc = a.jobMap.get(pn) || null;
+            const job = jc ? JOBS[jc] : null;
+            const isAlly = !!(a.ownPartySet && a.ownPartySet.size > 0 && !a.ownPartySet.has(pn));
+            return `<label class="sf-item sub"><input type="checkbox" data-pfkind="player" data-pfname="${escHtml(pn)}" ${selPlayerSet.has(pn) ? 'checked' : ''}><span>${renderPlayerName(pn, jc, job, false, state.parsed.selfName, false, isAlly)}</span></label>`;
+          }).join('')}
+        </div>`;
+    }
+    syncMasterCheckbox(pfMenu, 'input[data-pfkind="cat-player"]', 'pfCatCnt', selPlayerCount, allPlayerNames.length);
+
+    const selDebuffCount = allDebuffNames.filter(n => selDebuffSet.has(n)).length;
+    const selBuffCount = allBuffNames.filter(n => selBuffSet.has(n)).length;
+    if ($('statusFilterBtn')) {
+      const parts = [];
+      if (allDebuffNames.length) parts.push(`Debuff ${selDebuffCount}/${allDebuffNames.length}`);
+      if (allBuffNames.length) parts.push(`Buff ${selBuffCount}/${allBuffNames.length}`);
+      if (scopedDeaths.length) parts.push(`死亡 ${sf.showDeaths ? '✓' : '✗'}`);
+      $('statusFilterBtn').textContent = `篩選：${parts.join(' · ') || '無'} ▾`;
+    }
+
+    const menuEl = $('statusFilterMenu');
+    if (menuEl && rebuildMenu) {
+      const q = (sf.search || '').trim().toLowerCase();
+      const matchQ = name => !q || name.toLowerCase().includes(q);
+      const visDebuffs = sortedDebuffs.filter(([n]) => matchQ(n));
+      const visBuffs = sortedBuffs.filter(([n]) => matchQ(n));
+      const debuffAllChecked = allDebuffNames.length > 0 && selDebuffCount === allDebuffNames.length;
+      const buffAllChecked = allBuffNames.length > 0 && selBuffCount === allBuffNames.length;
+      menuEl.innerHTML = `
+        <input type="text" class="sf-search" id="sfSearchInput" placeholder="搜尋 Buff / Debuff..." value="${escHtml(sf.search || '')}">
+        <div class="sf-scroll">
+          ${(scopedDeaths.length > 0 || cleansedAll.length > 0) ? '<div class="sf-sec-title"><span>標記與條件</span></div>' : ''}
+          ${scopedDeaths.length > 0 ? `<label class="sf-item"><input type="checkbox" data-sfkind="death" ${sf.showDeaths ? 'checked' : ''}><span class="sf-tag-dot death"></span><span>死亡時間點</span><span class="sf-cnt">${scopedDeaths.length}</span></label>` : ''}
+          ${cleansedAll.length > 0 ? `<label class="sf-item"><input type="checkbox" data-sfkind="onlyCleansed" ${sf.onlyCleansed ? 'checked' : ''}><span class="sf-tag-dot cleanse"></span><span>僅顯示已驅散 Debuff</span><span class="sf-cnt">${cleansedAll.length}</span></label>` : ''}
+          ${visDebuffs.length > 0 ? `<label class="sf-sec-head"><input type="checkbox" data-sfkind="cat-debuff" ${debuffAllChecked ? 'checked' : ''}><span class="sf-tag-dot debuff"></span><span>Debuff</span><span class="sf-cnt" id="sfDebuffCatCnt">${selDebuffCount}/${allDebuffNames.length}</span></label>` +
+            visDebuffs.map(([dn, cnt]) => `<label class="sf-item sub"><input type="checkbox" data-sfkind="debuff" data-sfname="${escHtml(dn)}" ${selDebuffSet.has(dn) ? 'checked' : ''}><span class="sf-tag-dot debuff"></span><span>${escHtml(dn)}</span><span class="sf-cnt">${cnt}</span></label>`).join('') : ''}
+          ${visBuffs.length > 0 ? `<label class="sf-sec-head"><input type="checkbox" data-sfkind="cat-buff" ${buffAllChecked ? 'checked' : ''}><span class="sf-tag-dot buff"></span><span>Buff</span><span class="sf-cnt" id="sfBuffCatCnt">${selBuffCount}/${allBuffNames.length}</span></label>` +
+            visBuffs.map(([bn, cnt]) => `<label class="sf-item sub"><input type="checkbox" data-sfkind="buff" data-sfname="${escHtml(bn)}" ${selBuffSet.has(bn) ? 'checked' : ''}><span class="sf-tag-dot buff"></span><span>${escHtml(bn)}</span><span class="sf-cnt">${cnt}</span></label>`).join('') : ''}
+        </div>`;
+    }
+    syncMasterCheckbox(menuEl, 'input[data-sfkind="cat-debuff"]', 'sfDebuffCatCnt', selDebuffCount, allDebuffNames.length);
+    syncMasterCheckbox(menuEl, 'input[data-sfkind="cat-buff"]', 'sfBuffCatCnt', selBuffCount, allBuffNames.length);
+  }
+
+  function renderDebuffTimeline(rebuildMenu = true) {
+    const card = $('debuffTimelineCard');
+    const box = $('debuffTimelineBox');
+    const a = state.analysis;
+    if (!card || !box) return;
+    const allDebuffs = (a && a.debuffIntervals) ? a.debuffIntervals : [];
+    const allBuffs = (a && a.buffIntervals) ? a.buffIntervals : [];
+    const allDeaths = (a && a.deathRecords) ? a.deathRecords : [];
+    if (!a || (!allDebuffs.length && !allBuffs.length && !allDeaths.length)) {
+      card.classList.add('hidden');
+      return;
+    }
+
+    const showAllAlliance = state.mergeAlliance || (!allDebuffs.some(d => !d.isAlliance) && !allBuffs.some(b => !b.isAlliance) && !allDeaths.some(d => !d.isAlliance));
+    const scopedDebuffs = showAllAlliance ? allDebuffs : allDebuffs.filter(d => !d.isAlliance);
+    const scopedBuffs = showAllAlliance ? allBuffs : allBuffs.filter(b => !b.isAlliance);
+    const scopedDeaths = showAllAlliance ? allDeaths : allDeaths.filter(d => !d.isAlliance);
+    if (!scopedDebuffs.length && !scopedBuffs.length && !scopedDeaths.length) {
+      card.classList.add('hidden');
+      return;
+    }
+    card.classList.remove('hidden');
+
+    const debuffCounts = new Map();
+    for (const d of scopedDebuffs) debuffCounts.set(d.debuff, (debuffCounts.get(d.debuff) || 0) + 1);
+    const sortedDebuffs = [...debuffCounts.entries()].sort((x, y) => y[1] - x[1] || x[0].localeCompare(y[0], 'zh-Hant'));
+    const allDebuffNames = sortedDebuffs.map(x => x[0]);
+
+    const buffCounts = new Map();
+    for (const b of scopedBuffs) buffCounts.set(b.debuff, (buffCounts.get(b.debuff) || 0) + 1);
+    const sortedBuffs = [...buffCounts.entries()].sort((x, y) => y[1] - x[1] || x[0].localeCompare(y[0], 'zh-Hant'));
+    const allBuffNames = sortedBuffs.map(x => x[0]);
+
+    const allPlayerSet = new Set();
+    const addCombatPlayers = rows => {
+      for (const r of (rows || [])) {
+        if (!r.isPet && r.name && r.name !== '其他小隊玩家') allPlayerSet.add(r.name);
+      }
+    };
+    addCombatPlayers(showAllAlliance ? a.dmgList : a.partyDmgList);
+    addCombatPlayers(showAllAlliance ? a.healList : a.partyHealList);
+    addCombatPlayers(showAllAlliance ? a.takenList : a.partyTakenList);
+    for (const d of scopedDebuffs) allPlayerSet.add(d.target);
+    for (const b of scopedBuffs) allPlayerSet.add(b.target);
+    for (const dr of scopedDeaths) allPlayerSet.add(dr.victim);
+    const roleRank = name => {
+      const jc = a.jobMap.get(name);
+      const role = jc && JOBS[jc] ? JOBS[jc].role : '';
+      return role === 'tank' ? 0 : (role === 'healer' ? 1 : (role === 'dps' ? 2 : 3));
+    };
+    const allPlayerNames = [...allPlayerSet].sort((x, y) => roleRank(x) - roleRank(y) || x.localeCompare(y, 'zh-Hant'));
+
+    const sf = state.statusFilter;
+    const encKey = `${state.currentEncId}|${showAllAlliance ? 1 : 0}|${a.firstDmgTs}|${a.lastDmgTs}`;
+    if (sf.encKey !== encKey) {
+      sf.encKey = encKey;
+      sf.showDeaths = true;
+      sf.onlyCleansed = false;
+      sf.debuffs = null; // null = all debuffs selected by default
+      sf.buffs = new Set(); // buffs unchecked by default to keep timeline uncluttered
+      sf.players = null; // null = all players selected by default
+      sf.search = '';
+      rebuildMenu = true;
+    }
+    // Keep reference lists on state for event handlers
+    state._sfAllDebuffs = allDebuffNames;
+    state._sfAllBuffs = allBuffNames;
+    state._sfAllPlayers = allPlayerNames;
+
+    const selDebuffSet = sf.debuffs === null ? new Set(allDebuffNames) : sf.debuffs;
+    const selBuffSet = sf.buffs;
+    const selPlayerSet = sf.players === null ? new Set(allPlayerNames) : sf.players;
+
+    const cleansedAll = scopedDebuffs.filter(d => d.cleansed);
+    const reacted = cleansedAll.filter(d => d.reactionSec !== null);
+    const avgReact = reacted.length ? (reacted.reduce((s, d) => s + d.reactionSec, 0) / reacted.length).toFixed(1) : null;
+    if ($('debuffSummaryText')) {
+      $('debuffSummaryText').textContent = `Debuff ${scopedDebuffs.length} 次` +
+        (cleansedAll.length > 0 ? ` · 已驅散 ${cleansedAll.length} 次` + (avgReact !== null ? `（均 ${avgReact}s）` : '') : '') +
+        (scopedBuffs.length > 0 ? ` · Buff ${scopedBuffs.length} 次` : '') +
+        (scopedDeaths.length > 0 ? ` · 死亡 ${scopedDeaths.length} 次` : '') +
+        (!showAllAlliance && (allDebuffs.length > scopedDebuffs.length || allBuffs.length > scopedBuffs.length || allDeaths.length > scopedDeaths.length) ? ' · 僅本小隊' : '');
+    }
+
+    renderStatusFilterDropdowns({
+      a, sf, rebuildMenu,
+      allPlayerNames, selPlayerSet,
+      allDebuffNames, sortedDebuffs, selDebuffSet,
+      allBuffNames, sortedBuffs, selBuffSet,
+      scopedDeaths, cleansedAll
+    });
+
+    const filteredDebuffs = scopedDebuffs.filter(d => selPlayerSet.has(d.target) && selDebuffSet.has(d.debuff) && (!sf.onlyCleansed || d.cleansed));
+    const filteredBuffs = scopedBuffs.filter(b => selPlayerSet.has(b.target) && selBuffSet.has(b.debuff));
+    const filteredItems = [...filteredDebuffs, ...filteredBuffs].sort((x, y) => x.startOff - y.startOff || x.endOff - y.endOff);
+    const activeDeaths = sf.showDeaths ? scopedDeaths.filter(dr => selPlayerSet.has(dr.victim)) : [];
+
+    const deathsByPlayer = new Map();
+    for (const dr of activeDeaths) {
+      if (!deathsByPlayer.has(dr.victim)) deathsByPlayer.set(dr.victim, []);
+      deathsByPlayer.get(dr.victim).push(dr);
+    }
+
+    const dur = Math.max(5, a.duration);
+    const byPlayer = new Map();
+    for (const pn of allPlayerNames) {
+      if (selPlayerSet.has(pn)) byPlayer.set(pn, []);
+    }
+    if (!byPlayer.size) {
+      box.innerHTML = '<div class="empty-msg" style="padding:18px">目前未勾選任何玩家</div>';
+      return;
+    }
+    for (const d of filteredItems) {
+      if (byPlayer.has(d.target)) byPlayer.get(d.target).push(d);
+    }
+    const playerRows = [...byPlayer.entries()];
+
+    const xSteps = Math.min(10, Math.max(4, Math.floor(dur / 10)));
+    const ticks = [];
+    for (let i = 0; i <= xSteps; i++) {
+      const sec = Math.round(dur * i / xSteps);
+      const pct = (sec / dur) * 100;
+      ticks.push({ sec, pct });
+    }
+
+    const axisHtml = `
+      <div class="db-axis-row">
+        <div class="db-label-col">玩家 (${playerRows.length})</div>
+        <div class="db-track-col db-axis-track">
+          ${ticks.map(t => `<span class="db-tick-label" style="left:${t.pct.toFixed(2)}%">${formatDur(t.sec)}</span>`).join('')}
+        </div>
+      </div>`;
+
+    const gridHtml = ticks.map(t => `<div class="db-gridline" style="left:${t.pct.toFixed(2)}%"></div>`).join('');
+
+    const rowsHtml = playerRows.map(([name, items]) => {
+      const jobCode = a.jobMap.get(name) || null;
+      const job = jobCode ? JOBS[jobCode] : null;
+      const lanes = [];
+      for (const d of items) {
+        const leftPct = Math.min(99.2, Math.max(0, (d.startOff / dur) * 100));
+        const rawW = ((d.endOff - d.startOff) / dur) * 100;
+        const widthPct = Math.min(100 - leftPct, Math.max(0.8, rawW));
+        const endPct = leftPct + widthPct;
+        let placed = false;
+        for (const lane of lanes) {
+          if (leftPct >= lane.lastEnd + 0.3) {
+            lane.items.push({ d, leftPct, widthPct, endPct });
+            lane.lastEnd = endPct;
+            placed = true;
+            break;
+          }
+        }
+        if (!placed) lanes.push({ lastEnd: endPct, items: [{ d, leftPct, widthPct, endPct }] });
+      }
+
+      const pDeaths = deathsByPlayer.get(name) || [];
+      const matchedDeathIds = new Set();
+      const makeDeathPin = (pct, dr, isStandalone) => {
+        const dTime = `死亡時間：${formatDur(dr ? dr.offsetSec : Math.round(pct / 100 * dur))}`;
+        const dSrc = dr
+          ? `致命來源：${dr.killer ? dr.killer + ' · ' : ''}${dr.killingSkill}` + (dr.killingAmount > 0 ? `（${fmtInt(dr.killingAmount)} 傷害）` : '')
+          : '因無法戰鬥而結束';
+        return `<span class="db-death-pin${isStandalone ? ' standalone' : ''}" style="left:${Math.min(100, Math.max(0, pct)).toFixed(2)}%" data-kind="death" data-debuff="☠ 無法戰鬥" data-time="${escHtml(dTime)}" data-cleanse="" data-note="${escHtml(dSrc)}"></span>`;
+      };
+
+      const lanesHtml = lanes.map(lane => `
+        <div class="db-lane">
+          ${lane.items.map(({ d, leftPct, widthPct, endPct }) => {
+            const isBuff = d.kind === 'buff';
+            const spanSec = Math.max(0, d.endTs - d.startTs);
+            const st = d.stacks || 1;
+            const headText = st > 1 ? `${d.debuff}（連續附加 ${st} 次）` : d.debuff;
+            const timeText = `${formatDur(d.startOff)} ~ ${formatDur(d.endOff)}（持續 ${spanSec}s）`;
+            let stackText = '';
+            if (st > 1 && d.stackTimes && d.stackTimes.length > 1) {
+              const list = d.stackTimes.length > 8
+                ? [...d.stackTimes.slice(0, 5).map(t => formatDur(t)), `…共${st}次…`, ...d.stackTimes.slice(-2).map(t => formatDur(t))]
+                : d.stackTimes.map(t => formatDur(t));
+              stackText = `附加／刷新時間：${list.join(' → ')}`;
+            }
+            let cleanseText = '', noteText = '';
+            const tgtBase = stripServer(d.target);
+            const otherSources = isBuff ? (d.sources || []).filter(s => s && s !== tgtBase) : [];
+            if (isBuff && otherSources.length) {
+              cleanseText = `給予者：${otherSources.join('、')}`;
+            } else if (d.cleansed) {
+              cleanseText = `已由 ${d.cleansedBy} 以「${d.cleanseSkill}」於 ${formatDur(d.endOff)} 驅散` + (d.reactionSec !== null ? `（反應 ${d.reactionSec}s）` : '');
+            }
+            if (d.overwrittenBy) {
+              noteText = `被「${d.overwrittenBy}」覆蓋`;
+            } else if (d.acceptedRaise) {
+              noteText = `已接受復活並起身（等待 ${spanSec}s）`;
+            } else if (d.raiseExpired) {
+              noteText = '超過 60 秒到期（未接受）';
+            } else if (d.endedByDeath) {
+              noteText = '因無法戰鬥而結束';
+            } else if (d.stillActive) {
+              noteText = '持續至戰鬥結束';
+            }
+            const noteFull = [stackText, noteText].filter(Boolean).join('｜');
+            let cls = 'db-bar';
+            if (isBuff) {
+              cls = st > 1 ? 'db-bar buff stacked' : 'db-bar buff';
+              if (d.endedByDeath && sf.showDeaths) cls += ' death-end';
+            } else if (d.cleansed) {
+              cls = 'db-bar cleansed';
+            } else {
+              if (st > 1) cls += ' stacked';
+              if (d.endedByDeath && sf.showDeaths) cls += ' death-end';
+            }
+            const stackSuffix = st > 1 ? ` (${st}次)` : '';
+            const label = d.cleansed && d.reactionSec !== null
+              ? `${d.debuff}${stackSuffix} ${d.reactionSec}s解`
+              : `${d.debuff}${stackSuffix}`;
+            let pinHtml = '';
+            if (!isBuff && d.cleansed) {
+              pinHtml = `<span class="db-cleanse-pin" style="left:${Math.min(100, endPct).toFixed(2)}%"></span>`;
+            } else if (!isBuff && d.endedByDeath && sf.showDeaths) {
+              const dr = pDeaths.find(x => Math.abs(x.offsetSec - d.endOff) <= 2);
+              if (dr) matchedDeathIds.add(dr.id);
+              pinHtml = makeDeathPin(endPct, dr, false);
+            }
+            return `<div class="${cls}" style="left:${leftPct.toFixed(2)}%;width:${widthPct.toFixed(2)}%" data-kind="${isBuff ? 'buff' : 'debuff'}" data-debuff="${escHtml(headText)}" data-time="${escHtml(timeText)}" data-cleanse="${escHtml(cleanseText)}" data-note="${escHtml(noteFull)}">${escHtml(label)}</div>${pinHtml}`;
+          }).join('')}
+        </div>
+      `).join('');
+
+      const standaloneDeathPinsHtml = pDeaths
+        .filter(dr => !matchedDeathIds.has(dr.id))
+        .map(dr => makeDeathPin((dr.offsetSec / dur) * 100, dr, true))
+        .join('');
+      const finalLanesHtml = lanesHtml || '<div class="db-lane"></div>';
+
+      return `
+        <div class="db-player-row">
+          <div class="db-label-col">${renderPlayerName(name, jobCode, job, false, state.parsed.selfName, false, !!(a.ownPartySet && a.ownPartySet.size > 0 && !a.ownPartySet.has(name)))}</div>
+          <div class="db-track-col db-lanes">${finalLanesHtml}${standaloneDeathPinsHtml}</div>
+        </div>`;
+    }).join('');
+
+    box.innerHTML = `
+      <div class="db-timeline">
+        <div class="db-inner">
+          ${axisHtml}
+          <div class="db-body" data-dur="${dur}">
+            <div class="db-grid-overlay">${gridHtml}</div>
+            ${rowsHtml}
+            <div class="db-crosshair-overlay">
+              <div class="db-crosshair hidden" id="dbCrosshair"><span class="db-crosshair-lbl" id="dbCrosshairLbl"></span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="db-legend">
+        <span class="db-legend-item"><span class="db-swatch normal"></span>Debuff</span>
+        <span class="db-legend-item"><span class="db-swatch buff"></span>Buff</span>
+        <span class="db-legend-item"><span class="db-swatch cleansed"></span><span class="db-swatch pin"></span>已驅散（青藍菱形）</span>
+        <span class="db-legend-item"><span class="db-swatch death-pin"></span>死亡時間點（紫菱形）</span>
+      </div>`;
   }
 
   function renderProgressChart() {
@@ -4446,6 +5452,7 @@
       `**${title}** (Pull #${enc.pullNum} · ${outcomeText} · ${formatDur(a.duration)})`,
       `團隊總 DPS：${fmtDec(a.raidDps, 1)}（總傷害 ${fmtInt(a.totalRaidDmg)}）｜死亡：${a.totalDeaths} 次` +
         (a.totalRevives > 0 ? `｜拉人：${a.totalRevives} 次` : '') +
+        (a.totalCleanses > 0 ? `｜驅散：${a.totalCleanses} 次` : '') +
         (a.lbEvents && a.lbEvents.length > 0 ? `｜LB：${a.lbEvents.map(l => l.skill).join('、')}` : ''),
       '```'
     ];
@@ -4496,8 +5503,7 @@
     if (btn) btn.textContent = isLight ? '🌙' : '☀️';
     try { localStorage.setItem('ffxiv_log_theme', isLight ? 'light' : 'dark'); } catch (_) {}
     if (state.analysis && !$('tab-timeline').classList.contains('hidden')) {
-      renderTimelineChart();
-      renderProgressChart();
+      renderAllTimelines({ includeProgress: true });
     }
     if (state.viewMode === 'chat') {
       renderChatLocationList();
@@ -4615,8 +5621,7 @@
       renderLootDutyList();
       renderLootTable();
     } else if (!$('tab-timeline').classList.contains('hidden')) {
-      renderTimelineChart();
-      renderProgressChart();
+      renderAllTimelines({ includeProgress: true });
     }
   }
 
@@ -4768,17 +5773,16 @@
       return;
     }
 
-    const selfName = state.parsed?.selfName || '';
-    const selfBase = selfName.split('@')[0];
+    const homeWorld = state.parsed?.homeWorld || '';
     const slice = filtered.slice(0, 2000);
     listEl.innerHTML = slice.map(m => {
       const sp = m.sender.split('@');
-      const sName = sp[0], sSrv = sp[1] || '';
-      const isSelf = selfBase && sName === selfBase;
+      const sName = sp[0];
+      const sSrv = sp[1] || (m.channel.key !== 'npc' ? homeWorld : '');
       const isHl = hlBase && sName === hlBase;
       const chCol = getChatColor(m.channel.color);
       const senderHtml = m.sender
-        ? `<span class="chat-sender clickable" data-sender="${escHtml(sName)}" title="點選醒目標示「${escHtml(sName)}」的發言" style="color:${chCol}">${escHtml(sName)}${sSrv ? `<span class="server-tag">${escHtml(sSrv)}</span>` : ''}${isSelf ? '<span class="self-tag">你</span>' : ''}</span>`
+        ? `<span class="chat-sender clickable" data-sender="${escHtml(sName)}" data-pname="${escHtml(sName)}"${sSrv ? ` data-srv="${escHtml(sSrv)}"` : ''} style="color:${chCol}">${escHtml(sName)}</span>`
         : '';
       const locTag = isAll ? `<span class="chat-loc-tag">${escHtml(m.locName)}</span>` : '';
       return `<div class="chat-row ${isHl ? 'highlighted' : ''}">
@@ -5016,6 +6020,7 @@
       boss: enc.boss,
       outcome: enc.outcome,
       pullNum: enc.pullNum,
+      homeWorld: state.parsed?.homeWorld || null,
       dutyJobs: scopedDutyJobs,
       entries: combatOnlyEntries
     };
@@ -5226,7 +6231,7 @@
 
   on('timelineWinSelect', 'change', e => {
     state.timelineWin = parseInt(e.target.value, 10) || 5;
-    renderTimelineChart();
+    renderAllTimelines();
   });
   on('chartLegend', 'click', e => {
     const el = e.target.closest('.legend-item');
@@ -5235,6 +6240,193 @@
     if (state.hiddenSeries.has(sid)) state.hiddenSeries.delete(sid); else state.hiddenSeries.add(sid);
     renderTimelineChart();
   });
+  on('hpsChartLegend', 'click', e => {
+    const el = e.target.closest('.legend-item');
+    if (!el) return;
+    const sid = el.getAttribute('data-sid');
+    if (state.hiddenHpsSeries.has(sid)) state.hiddenHpsSeries.delete(sid); else state.hiddenHpsSeries.add(sid);
+    renderHpsTimelineChart();
+  });
+  on('dtpsChartLegend', 'click', e => {
+    const el = e.target.closest('.legend-item');
+    if (!el) return;
+    const sid = el.getAttribute('data-sid');
+    if (state.hiddenDtpsSeries.has(sid)) state.hiddenDtpsSeries.delete(sid); else state.hiddenDtpsSeries.add(sid);
+    renderDtpsTimelineChart();
+  });
+  const closeFilterMenus = exceptMenuId => {
+    [['playerFilterMenu', 'playerFilterBtn'], ['statusFilterMenu', 'statusFilterBtn']].forEach(([mid, bid]) => {
+      if (mid === exceptMenuId) return;
+      const m = $(mid), b = $(bid);
+      if (m && !m.classList.contains('hidden')) {
+        m.classList.add('hidden');
+        if (b) b.setAttribute('aria-expanded', 'false');
+      }
+    });
+  };
+  const toggleFilterMenu = (menuId, btnId) => {
+    const menu = $(menuId), btn = $(btnId);
+    if (!menu || !btn) return;
+    const willOpen = menu.classList.contains('hidden');
+    closeFilterMenus(willOpen ? menuId : null);
+    menu.classList.toggle('hidden', !willOpen);
+    btn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+    if (willOpen) {
+      const rect = btn.getBoundingClientRect();
+      const spaceBelow = window.innerHeight - rect.bottom;
+      const spaceAbove = rect.top;
+      menu.classList.toggle('open-up', spaceBelow < 280 && spaceAbove > spaceBelow);
+    }
+  };
+  on('playerFilterBtn', 'click', e => {
+    e.stopPropagation();
+    toggleFilterMenu('playerFilterMenu', 'playerFilterBtn');
+  });
+  on('statusFilterBtn', 'click', e => {
+    e.stopPropagation();
+    toggleFilterMenu('statusFilterMenu', 'statusFilterBtn');
+  });
+  document.addEventListener('click', e => {
+    const pw = $('playerFilterWrap'), sw = $('statusFilterWrap');
+    if (pw && !pw.contains(e.target) && sw && !sw.contains(e.target)) closeFilterMenus(null);
+  });
+  on('playerFilterMenu', 'change', e => {
+    const cb = e.target.closest('input[type="checkbox"]');
+    if (!cb) return;
+    const kind = cb.getAttribute('data-pfkind');
+    const name = cb.getAttribute('data-pfname');
+    const sf = state.statusFilter;
+    if (kind === 'cat-player') {
+      sf.players = cb.checked ? null : new Set();
+      $('playerFilterMenu').querySelectorAll('input[data-pfkind="player"]').forEach(el => { el.checked = cb.checked; });
+      renderDebuffTimeline(false);
+    } else if (kind === 'player') {
+      if (sf.players === null) sf.players = new Set(state._sfAllPlayers || []);
+      if (cb.checked) sf.players.add(name); else sf.players.delete(name);
+      renderDebuffTimeline(false);
+    }
+  });
+  on('statusFilterMenu', 'change', e => {
+    const cb = e.target.closest('input[type="checkbox"]');
+    if (!cb) return;
+    const kind = cb.getAttribute('data-sfkind');
+    const name = cb.getAttribute('data-sfname');
+    const sf = state.statusFilter;
+    if (kind === 'death') {
+      sf.showDeaths = cb.checked;
+      renderDebuffTimeline(false);
+    } else if (kind === 'onlyCleansed') {
+      sf.onlyCleansed = cb.checked;
+      renderDebuffTimeline(false);
+    } else if (kind === 'cat-debuff') {
+      sf.debuffs = cb.checked ? null : new Set();
+      $('statusFilterMenu').querySelectorAll('input[data-sfkind="debuff"]').forEach(el => { el.checked = cb.checked; });
+      renderDebuffTimeline(false);
+    } else if (kind === 'cat-buff') {
+      sf.buffs = cb.checked ? new Set(state._sfAllBuffs || []) : new Set();
+      $('statusFilterMenu').querySelectorAll('input[data-sfkind="buff"]').forEach(el => { el.checked = cb.checked; });
+      renderDebuffTimeline(false);
+    } else if (kind === 'debuff') {
+      if (sf.debuffs === null) sf.debuffs = new Set(state._sfAllDebuffs || []);
+      if (cb.checked) sf.debuffs.add(name); else sf.debuffs.delete(name);
+      renderDebuffTimeline(false);
+    } else if (kind === 'buff') {
+      if (cb.checked) sf.buffs.add(name); else sf.buffs.delete(name);
+      renderDebuffTimeline(false);
+    }
+  });
+  on('statusFilterMenu', 'input', e => {
+    if (e.target.id !== 'sfSearchInput') return;
+    const pos = e.target.selectionStart;
+    state.statusFilter.search = e.target.value;
+    renderDebuffTimeline(true);
+    const inp = $('sfSearchInput');
+    if (inp) { inp.focus(); try { inp.setSelectionRange(pos, pos); } catch (_) {} }
+  });
+  (() => {
+    const box = $('debuffTimelineBox');
+    if (!box) return;
+    let tipEl = $('dbTooltip');
+    if (!tipEl) {
+      tipEl = document.createElement('div');
+      tipEl.id = 'dbTooltip';
+      tipEl.className = 'db-tooltip hidden';
+      document.body.appendChild(tipEl);
+    }
+    const moveTip = e => {
+      const pad = 12;
+      const w = tipEl.offsetWidth || 220, h = tipEl.offsetHeight || 60;
+      const left = (e.clientX + pad + w > window.innerWidth) ? Math.max(8, e.clientX - w - pad) : (e.clientX + pad);
+      const top = (e.clientY + pad + h > window.innerHeight) ? Math.max(8, e.clientY - h - pad) : (e.clientY + pad);
+      tipEl.style.left = left + 'px';
+      tipEl.style.top = top + 'px';
+    };
+    box.addEventListener('mouseover', e => {
+      const bar = e.target.closest('.db-bar, .db-death-pin');
+      if (!bar) return;
+      const kind = bar.getAttribute('data-kind') || 'debuff';
+      const dn = bar.getAttribute('data-debuff') || '';
+      const tm = bar.getAttribute('data-time') || '';
+      const cl = bar.getAttribute('data-cleanse') || '';
+      const nt = bar.getAttribute('data-note') || '';
+      const headCls = kind === 'buff' ? 'dbt-head buff' : (kind === 'death' ? 'dbt-head death' : 'dbt-head');
+      tipEl.innerHTML =
+        `<div class="${headCls}">${escHtml(dn)}</div>` +
+        `<div class="dbt-time">${escHtml(tm)}</div>` +
+        (cl ? `<div class="dbt-cleanse">✦ ${escHtml(cl)}</div>` : '') +
+        (nt ? `<div class="dbt-note">${escHtml(nt)}</div>` : '');
+      tipEl.classList.remove('hidden');
+      moveTip(e);
+    });
+    box.addEventListener('mousemove', e => {
+      if (!tipEl.classList.contains('hidden')) moveTip(e);
+      const body = box.querySelector('.db-body');
+      const overlay = box.querySelector('.db-grid-overlay');
+      const ch = $('dbCrosshair'), lbl = $('dbCrosshairLbl');
+      if (body && overlay && ch && lbl) {
+        const rect = overlay.getBoundingClientRect();
+        if (rect.width > 0 && e.clientX >= rect.left && e.clientX <= rect.right && e.clientY >= rect.top && e.clientY <= rect.bottom) {
+          const ratio = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
+          const dur = parseFloat(body.getAttribute('data-dur')) || 1;
+          ch.style.left = (ratio * 100).toFixed(3) + '%';
+          lbl.textContent = formatDur(Math.round(ratio * dur));
+          ch.classList.remove('hidden');
+        } else {
+          ch.classList.add('hidden');
+        }
+      }
+    });
+    box.addEventListener('mouseout', e => {
+      const bar = e.target.closest('.db-bar, .db-death-pin');
+      if (bar && (!e.relatedTarget || !bar.contains(e.relatedTarget))) {
+        tipEl.classList.add('hidden');
+      }
+    });
+    box.addEventListener('mouseleave', () => {
+      tipEl.classList.add('hidden');
+      if ($('dbCrosshair')) $('dbCrosshair').classList.add('hidden');
+    });
+    document.addEventListener('mouseover', e => {
+      const pn = e.target.closest('.player-name-text[data-srv], .chat-sender[data-srv]');
+      if (!pn) return;
+      const pname = pn.getAttribute('data-pname') || pn.textContent || '';
+      const srv = pn.getAttribute('data-srv') || '';
+      if (!srv) return;
+      tipEl.innerHTML = `<div class="dbt-srv-row"><strong>${escHtml(pname)}</strong><span class="dbt-srv">${escHtml(srv)}</span></div>`;
+      tipEl.classList.remove('hidden');
+      moveTip(e);
+    });
+    document.addEventListener('mousemove', e => {
+      if (tipEl.classList.contains('hidden')) return;
+      if (e.target.closest('.player-name-text[data-srv], .chat-sender[data-srv]')) moveTip(e);
+    });
+    document.addEventListener('mouseout', e => {
+      const pn = e.target.closest('.player-name-text[data-srv], .chat-sender[data-srv]');
+      if (pn && (!e.relatedTarget || !pn.contains(e.relatedTarget))) {
+        tipEl.classList.add('hidden');
+      }
+    });
+  })();
   on('btnCopySummary', 'click', copyCombatSummary);
   on('btnThemeToggle', 'click', () => {
     const cur = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
@@ -5253,6 +6445,7 @@
     const enc = state.encounters.find(x => x.id === state.currentEncId) || state.encounters[0];
     if (enc) renderKPIs(enc);
     renderHealTable();
+    if (!$('tab-timeline').classList.contains('hidden')) renderHpsTimelineChart();
   });
   on('mergeAllianceCheck', 'change', e => {
     state.mergeAlliance = e.target.checked;
@@ -5260,6 +6453,7 @@
     renderHealTable();
     renderTakenTable();
     renderDeathsTable();
+    renderDebuffTimeline();
   });
 
   document.querySelectorAll('.tab').forEach(btn => {
@@ -5269,7 +6463,7 @@
       btn.classList.add('active');
       const id = btn.getAttribute('data-tab');
       $('tab-' + id).classList.remove('hidden');
-      if (id === 'timeline') { renderTimelineChart(); renderProgressChart(); }
+      if (id === 'timeline') renderAllTimelines({ includeStatus: true, includeProgress: true });
     });
   });
 
@@ -5291,7 +6485,7 @@
     if (enc) renderCombatLog(enc);
   });
   window.addEventListener('resize', () => {
-    if (!$('tab-timeline').classList.contains('hidden')) { renderTimelineChart(); renderProgressChart(); }
+    if (!$('tab-timeline').classList.contains('hidden')) renderAllTimelines({ includeProgress: true });
   });
 
   // Restore saved theme preference
