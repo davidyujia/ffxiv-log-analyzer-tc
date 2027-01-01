@@ -422,7 +422,7 @@ foreach ($f in $files) {
         if (-not $inPvp -and $body -match '小隊全員|全部.*?陷入無法戰鬥|返回開始地點|重新挑戰|攻略失敗|已全滅') {
           $curBossHasWipe = $true
         }
-        if (-not $inPvp -and $body -match '任務完成|已達成目標|攻略成功|攻略完成|獲得了新的戰利品') {
+        if (-not $inPvp -and $body -match '任務完成|已達成目標|攻略成功|攻略完成|獲得了新的戰利品|隊伍中有初次執行該任務的隊員') {
           $curBossHasClear = $true
           $pendingUnsealCheck = $null
         }
@@ -448,6 +448,12 @@ foreach ($f in $files) {
         }
         if ($body -match '移動到了|副本區為|第\d+區$|進入了.+區|離開了.+區') {
           [void]$zoneSys.Add($body)
+        }
+      }
+      0x3E {
+        if (-not $inPvp -and $body -match '^獲得了\d+個亞拉戈.+?神典石。$|^獲得了額外的[\d,]+Gil作為隨機任務的獎勵。$') {
+          $curBossHasClear = $true
+          $pendingUnsealCheck = $null
         }
       }
       0x41 {

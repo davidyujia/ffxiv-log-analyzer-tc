@@ -1106,8 +1106,8 @@
 
   // ===== 1. App Config, Version & FFXIV TC Game Data =====
   // 語意化版本 (Semantic Versioning): https://semver.org/lang/zh-TW/
-  const APP_VERSION = '1.6.8';
-  const APP_UPDATED_DATE = '2026-12-31';
+  const APP_VERSION = '1.6.9';
+  const APP_UPDATED_DATE = '2027-01-01';
   const GAME_PATCH_VERSION = '7.3';
   const $ = id => document.getElementById(id);
   const stripServer = name => (name ? String(name).split('@')[0] : '');
@@ -1786,7 +1786,8 @@
 
   // FFXIV TC system boundary patterns (only matched on genuine system event codes, never player chat)
   const RE_WIPE_SYS = /小隊全員|全部.*?陷入無法戰鬥|返回開始地點|重新挑戰|攻略失敗|已全滅|投票通過，隊伍已解散/;
-  const RE_CLEAR_SYS = /任務完成|已達成目標|攻略成功|攻略完成/;
+  const RE_CLEAR_SYS = /任務完成|已達成目標|攻略成功|攻略完成|隊伍中有初次執行該任務的隊員/;
+  const RE_CLEAR_REWARD = /^獲得了\d+個亞拉戈.+?神典石。$|^獲得了額外的[\d,]+Gil作為隨機任務的獎勵。$/;
   const RE_UNSEAL_SYS = /解除封鎖|封鎖已解除|.+的封鎖解除了|任務結束了|攻略結束/;
   const RE_PULL_SYS = /距離戰鬥開始還有|戰鬥開始！|將於\d+秒後封鎖|距.+?被封鎖還有\d+秒|已進入「|開始攻略「|任務開始。/;
   const RE_PVP_ENTER = /進入了PvP區域|參加了紛爭前線|水晶衝突|烈羽爭鋒|無垢的大地.*可契約|亞拉戈石文|亞拉戈(?:莊園遺跡|太陽神殿|市場遺跡)|塵封秘岩|昂薩哈凱爾|榮譽野|陣地戰/;
@@ -1805,7 +1806,7 @@
     '吉星','福星','吉星相位','陽星','陽星相位','陽星合相','星位合圖','先天稟賦','占卜','中間學派','光速','靈極抽卡','星極抽卡','世界樹之幹','命運之輪','天星交錯','天星衝日','天星沖日','太陽星座','擢升','小宇宙','王冠之貴婦','天宮圖',
     '診斷','預後','均衡診斷','均衡預後','均衡預後II','靈橡清汁','寄生清汁','白牛清汁','堅角清汁','自生','自生II','活化','泛輸血','整體論','輸血','消化','智慧之愛','神翼','心關','均衡','術道恆久',
     '深仁厚澤','聖光幕簾','武裝戍衛','盾陣','壁壘','極致防禦','戰逃反應','復仇','戰慄','泰然自若','戮罪','擺脫','暗影衛','暗黑佈道','獻奉','大星雲','剛玉之心','朝日召喚','真言','金剛周天','行吟','策動','抗死','蘇生之炎','守護之光','日光普照','坦培拉塗層','油性坦培拉塗層','多變療傷','多變鐵壁','血盟中療傷',
-    '赤治療','赤療傷','赤復活','復活','復生','復甦','生辰','復原','營救','治療之華爾滋','即興表演','即興表演結束','防守之桑巴','心眼','天眼通','天之印','地之印','人之印','醒夢','即刻詠唱','衝刺','鐵壁','挑釁','防禦','自癒','淨化','軍用聖靈藥'
+    '赤治療','赤療傷','赤復活','復活','復生','復甦','生辰','復原','營救','治療之華爾滋','即興表演','即興表演結束','防守之桑巴','標準舞步','小鳥交疊跳','整備','蛇行','龍神迸發','心眼','天眼通','天之印','地之印','人之印','醒夢','即刻詠唱','衝刺','鐵壁','挑釁','防禦','自癒','淨化','軍用聖靈藥'
   ]);
 
   function parseCombatEvents(entries) {
@@ -1899,6 +1900,12 @@
           events.push({ type: 'sys', sysKind: 'arena_seal', ts: e.ts, seq: e.seq, fileName: e.fileName, code: e.code, group, text: t });
           continue;
         }
+      }
+
+      // Tomestone / roulette reward on 0x3E confirms Boss / Duty clear (handles retreating Trials without kill lines or chests)
+      if (e.code > 0x001F && ev === 0x3E && RE_CLEAR_REWARD.test(t)) {
+        events.push({ type: 'sys', sysKind: 'clear_reward', ts: e.ts, seq: e.seq, fileName: e.fileName, code: e.code, group, text: t });
+        continue;
       }
 
       // Action execution / cast
@@ -2202,6 +2209,22 @@
           curEvents.push(ev);
           inSealedArena = false;
           flushEncounter('clear');
+          continue;
+        }
+        if (ev.sysKind === 'clear_reward') {
+          if (!inPvpZone) {
+            if (curHasDmg) {
+              curEvents.push(ev);
+              inSealedArena = false;
+              flushEncounter('clear');
+            } else if (rawEncs.length > 0) {
+              const prev = rawEncs[rawEncs.length - 1];
+              const lastEv = prev.events[prev.events.length - 1];
+              if (prev.outcome === 'pull' && !prev.isPvp && lastEv && (ev.ts - lastEv.ts) <= 10) {
+                prev.outcome = 'clear';
+              }
+            }
+          }
           continue;
         }
         if (ev.sysKind === 'unseal') {
